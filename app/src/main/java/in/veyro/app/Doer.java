@@ -151,6 +151,11 @@ final class Doer {
             case "tell_time": return "It's " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date()) + ".";
             case "tell_date": return "It's " + new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(new Date()) + ".";
             case "system_status": return status(c);
+            case "set_timer": {
+                int s = a.num("seconds", 60);
+                go(c, new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, s).putExtra(AlarmClock.EXTRA_MESSAGE, a.str("label").isEmpty() ? "Veyro" : a.str("label")).putExtra(AlarmClock.EXTRA_SKIP_UI, true));
+                return "Timer set for " + ((s >= 60 ? FocusEngine.mins(s / 60 * 60) : "") + (s >= 60 && s % 60 != 0 ? " and " : "") + (s % 60 != 0 ? s % 60 + " seconds" : "")) + ".";
+            }
             case "set_alarm": {
                 String[] t = a.str("at").split(":");
                 go(c, new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, Integer.parseInt(t[0])).putExtra(AlarmClock.EXTRA_MINUTES, Integer.parseInt(t[1])).putExtra(AlarmClock.EXTRA_SKIP_UI, true));

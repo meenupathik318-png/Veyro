@@ -45,7 +45,8 @@ final class Brain {
             App.MAIN.post(new Runnable() { @Override public void run() {
                 if (mine != turn) return;
                 if (busy) { if (text != null && isStop(text)) Job.halt(); return; }        // while working it only listens for "stop"
-                if (text == null) screen.veyro(reason, false); else if (text.isEmpty()) { if (got != null && got.onlyName) screen.afterName(); else screen.nothing(); } else handle(from, text, got, screen);
+                if (text == null) screen.veyro(reason, false); else if (got != null && !text.isEmpty() && got.acts.isEmpty() && got.say.isEmpty()) screen.nothing();      // people talking, not to Veyro
+                else if (text.isEmpty()) { if (got != null && got.onlyName) screen.afterName(); else screen.nothing(); } else handle(from, text, got, screen);
             } });
         } });
     }
@@ -126,7 +127,25 @@ final class Brain {
     private static boolean hands(Act x) { return x.is("do_on_phone", "reply_chat", "watch_shorts", "click_on", "browser_click", "type_text", "type_into", "scroll", "close_application", "close_window", "take_screenshot", "lock_pc", "find_website") || (x.is("send_text") && !x.str("app").equals("sms")) || (x.is("play_youtube", "phone_key") && Hands.ready()); }
     private static boolean slow(Act x) { return x.is("on_pc", "summarise_video", "ask_video", "find_in_video") || hands(x) || (looks(x) && Hands.ready()); }
 
-    private static void run(final Context from, final String text, final List<Act> acts, final String say, final boolean sure, final Screen screen) {
+    /** The PC's words for things that are different on a phone, and routines written out, so their steps can use the hands too. */
+    private static List<Act> plain(List<Act> acts, int depth) {
+        App a = App.get();
+        List<Act> out = new ArrayList<>();
+        for (Act x : acts) {
+            if (x.is("close_tabs") && a.apps.find(x.str("match")) != null) out.add(new Act("close_application", "name", x.str("match")));
+            else if (x.is("run_routine") && depth < 2 && a.store.routine(x.str("name")) != null) {
+                List<Act> steps;
+                try { steps = new in.veyro.core.Understander(a.store, new in.veyro.core.Understander.Clock() { @Override public long now() { return System.currentTimeMillis(); } }).read(a.store.routine(x.str("name"))); } catch (Refused e) { steps = new ArrayList<>(); }
+                boolean uses = false;
+                for (Act s : steps) uses |= slow(s) || s.is("close_tabs", "run_routine");
+                if (uses) out.addAll(plain(steps, depth + 1)); else out.add(x);
+            } else out.add(x);
+        }
+        return out;
+    }
+
+    private static void run(final Context from, final String text, final List<Act> asked, final String say, final boolean sure, final Screen screen) {
+        final List<Act> acts = plain(asked, 0);
         for (Act x : acts) {
             String ask = sure ? null : Doer.question(x);
             if (ask != null) { pending = acts; until = System.currentTimeMillis() + 30_000; screen.veyro(ask, true); screen.ask(); return; }
@@ -218,7 +237,7 @@ final class Brain {
             case "do_on_phone": return Skills.task(x.str("goal"), "Today is " + context().split("\n")[0] + ".");
             case "find_website": return Skills.task("Search Google for the " + x.str("query") + " website and open it.", "");
             case "close_application": case "close_window": if (!Hands.ready()) return Doer.run(a, x); return Skills.close(x.str("name"));
-            case "phone_key": if (x.str("key").equals("recents")) Hands.recents(); else Hands.home(); return "";
+            case "phone_key": if (x.str("key").equals("back")) Hands.back(); else if (x.str("key").equals("recents")) Hands.recents(); else Hands.home(); return "";
             case "take_screenshot": if (!Hands.ready()) return Doer.run(a, x); if (android.os.Build.VERSION.SDK_INT < 28) throw new Refused("This Android version doesn't let me take screenshots. Press power and volume down together."); Companion.hide(true); Hands.rest(200); Hands.global(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT); Hands.rest(900); Companion.hide(false); return "Screenshot taken.";
             case "lock_pc": if (!Hands.ready() || android.os.Build.VERSION.SDK_INT < 28) return Doer.run(a, x); Hands.global(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN); return "Locked.";
             case "click_on": case "browser_click": case "type_text": case "type_into": case "scroll": return Skills.step(x);

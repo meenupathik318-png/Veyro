@@ -5,7 +5,7 @@ from pathlib import Path
 pc = Path(sys.argv[1]).resolve(); sys.path.insert(0, str(pc))
 from ai.understand import Understander
 from tests.eval import dev, holdout
-PHONE = {"on_pc", "torch", "call", "send_text", "set_alarm", "set_brightness", "change_brightness", "do_not_disturb", "read_notifications", "open_panel", "phone_key", "play_on"}
+PHONE = {"on_pc", "torch", "call", "send_text", "set_alarm", "set_brightness", "change_brightness", "do_not_disturb", "read_notifications", "open_panel", "phone_key", "play_on", "watch_shorts", "set_timer", "click_on", "scroll", "describe_screen"}
 sents = set()
 for f in (pc / "tests").glob("**/*.py"):
     for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):

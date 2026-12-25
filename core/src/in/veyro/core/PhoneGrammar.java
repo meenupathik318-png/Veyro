@@ -19,7 +19,23 @@ final class PhoneGrammar {
             DND = Text.p("^(?:turn|switch) (on|off) (?:do not disturb|dnd|silent mode)$|^(?:do not disturb|dnd)(?: (on|off))?$"),
             NOTIF = Text.p("^(?:read|check|show|what are|any)(?: me)?(?: my| the)?(?: new| latest)? notifications$|^(?:what did i miss|any(?: new)? messages)$"),
             PANEL = Text.p("^(?:turn (?:on|off)|open|switch (?:on|off)|connect(?: to)?)(?: the| my)? (wi-?fi|bluetooth|mobile data|hotspot|location|airplane mode)(?: settings)?$"),
+            BACK = Text.p("^(?:go |press |tap )?back(?: button)?$|^(?:peeche|piche|pichhe|wapas) (?:jao|jaao|chalo|karo)$"),
+            TAP_HI = Text.p("^(.{2,40}?) (?:par|pe|ko|button) (?:tap|click|press|dabao|dabaao)(?: karo| kar do| kardo)?$|^(.{2,40}?) (?:dabao|dabaao|daba do)$"),
+            SCROLL_HI = Text.p("^(?:thoda |zara )?(neeche|niche|nichey|upar|up|down)(?: ki taraf)? scroll(?: karo| kar do| kardo)?$|^scroll (neeche|niche|upar)(?: karo| kar do)?$"),
+            SHORTS = Text.p("^(?:open |watch |scroll |play |show )?(?:through )?(?:(\\d{1,2}|one|a|two|do|three|teen|a few|some|kuch) )?(?:youtube )?(?:reels?|shorts?)(?: on youtube)?(?: (?:scroll|chalao|dekho|dikhao|chala do|dikha do|laga do)(?: karo| kar do)?)?$"),
+            TIMER = Text.p("^(?:set |start |laga(?:o| do) )?(?:a |an |the )?(?:cooking|kitchen|pasta|tea|chai|egg|rice|maggi|gym|rest|plank|countdown) timer(?: for| of)? (\\d{1,3}) ?(second|sec|minute|min|hour)s?$|^(?:set |start )?(?:a )?timer (?:for |of )?(\\d{1,3}) ?(second|sec)s?$|^(\\d{1,3}) ?(second|sec)s? (?:ka )?timer(?: lagao| laga do| set karo)?$"),
+            LOOK_HI = Text.p("^(?:meri |mere |is )?(?:screen|phone) (?:pe|par|me|mein) (?:kya hai|kya likha hai|kya dikh raha hai|kya chal raha hai)$|^(?:meri )?screen (?:dekho|dekh ke batao|dekhkar batao|padho)$"),
             NAV = Text.p("^(?:go )?(home|recents|recent apps)(?: screen)?$|^(?:press |go to )(?:the )?(home)(?: button| screen)?$");
+
+    /** Hinglish that would lose its meaning in translation: "search par tap karo". Tried first. */
+    static Act spoken(String text) {
+        String t = text.trim().replaceAll("[.!?]+$", "");
+        Matcher m;
+        if (LOOK_HI.matcher(t).matches()) return new Act("describe_screen");
+        if ((m = SCROLL_HI.matcher(t)).matches()) return new Act("scroll", "direction", Rx.first(m).toLowerCase().startsWith("up") ? "up" : "down", "how", "once");
+        if ((m = TAP_HI.matcher(t)).matches()) return new Act("click_on", "target", Rx.first(m).trim());
+        return null;
+    }
 
     static List<Act> parse(String text) {
         String t = text.trim().replaceAll("[.!?]+$", "");
@@ -58,6 +74,13 @@ final class PhoneGrammar {
         if ((m = DND.matcher(t)).matches()) return new Act("do_not_disturb", "on", !"off".equalsIgnoreCase(Rx.first(m)));
         if (NOTIF.matcher(t).matches()) return new Act("read_notifications");
         if ((m = PANEL.matcher(t)).matches()) return new Act("open_panel", "what", m.group(1).toLowerCase().replace("-", ""));
+        if (BACK.matcher(t).matches()) return new Act("phone_key", "key", "back");
+        if ((m = SHORTS.matcher(t)).matches()) { Integer n = m.group(1) == null ? null : m.group(1).matches("\\d+") ? Integer.valueOf(m.group(1)) : Text.number(m.group(1).toLowerCase().replace("do", "two").replace("teen", "three")); return n == null || n < 1 ? new Act("watch_shorts") : new Act("watch_shorts", "count", Math.min(15, n)); }
+        if ((m = TIMER.matcher(t)).matches()) {
+            int k = m.group(1) != null ? 1 : m.group(3) != null ? 3 : 5, n = Integer.parseInt(m.group(k));
+            String unit = m.group(k + 1).toLowerCase();
+            return new Act("set_timer", "seconds", unit.startsWith("s") ? n : unit.startsWith("m") ? n * 60 : n * 3600);
+        }
         if ((m = NAV.matcher(t)).matches()) return new Act("phone_key", "key", Rx.first(m).toLowerCase().startsWith("recent") ? "recents" : "home");
         return null;
     }
