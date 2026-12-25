@@ -134,21 +134,44 @@ final class Voice implements RecognitionListener {
                     mouth.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override public void onStart(String id) { }
                         @Override public void onDone(String id) { done(); }
-                        @Override public void onError(String id) { done(); }
+                        @Override public void onError(String id) { App.MAIN.post(new Runnable() { @Override public void run() { if (online && last != null && mouth != null) { String t = last; last = null; speak(t, true); } else done(); } }); }
                     });
-                    if (w != null) speak(w);
+                    if (w != null) speak(w, false);
                 }
             });
-        } else if (ready) speak(text); else waiting = text;
+        } else if (ready) speak(text, false); else waiting = text;
     }
     private static volatile String shown = "", spoken = "";
     /** How to pronounce a reply: Hinglish in Latin letters reads badly aloud, the same in Devanagari reads well. */
     static void as(String text, String speak) { if (!speak.isEmpty() && !text.isEmpty()) { shown = text; spoken = speak; } }
-    private static void speak(String text) {
+    private static String last;                                                            // to say it again with a voice from the phone when the online one fails
+    private static boolean online;
+    /** The voices for a language, best first within each kind, always in the same order. */
+    private static java.util.List<android.speech.tts.Voice> voices(Locale l, boolean net) {
+        java.util.List<android.speech.tts.Voice> out = new ArrayList<>();
+        try {
+            for (android.speech.tts.Voice v : mouth.getVoices())
+                if (v.getLocale().getLanguage().equals(l.getLanguage()) && v.getLocale().getCountry().equals(l.getCountry()) && v.isNetworkConnectionRequired() == net && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) && !v.getName().endsWith("-language")) out.add(v);
+        } catch (RuntimeException e) { return new ArrayList<>(); }                         // some engines have no list
+        java.util.Collections.sort(out, new java.util.Comparator<android.speech.tts.Voice>() { @Override public int compare(android.speech.tts.Voice a, android.speech.tts.Voice b) { return a.getQuality() != b.getQuality() ? b.getQuality() - a.getQuality() : a.getName().compareTo(b.getName()); } });
+        return out;
+    }
+    /** Settings: the next voice, with a sample. */
+    static void another(Context c) {
+        App.get().prefs.edit().putInt("voice_n", App.get().prefs.getInt("voice_n", -1) + 1).apply();
+        say(c, "Hi, I'm Veyro. अब मेरी आवाज़ ऐसी है.", null);
+    }
+    private static void speak(String text, boolean local) {
         if (!shown.isEmpty()) text = text.replace(shown, spoken);
         boolean hindi = text.codePoints().anyMatch(new java.util.function.IntPredicate() { @Override public boolean test(int x) { return x >= 0x900 && x < 0x980; } });
         Locale want = Locale.forLanguageTag(hindi ? "hi-IN" : "en-IN");
         if (mouth.isLanguageAvailable(want) >= TextToSpeech.LANG_AVAILABLE) mouth.setLanguage(want);
+        int pick = App.get().prefs.getInt("voice_n", -1);
+        online = !local && App.get().prefs.getBoolean("natural_voice", false);
+        java.util.List<android.speech.tts.Voice> l = online ? voices(want, true) : new ArrayList<android.speech.tts.Voice>();
+        if (l.isEmpty()) { online = false; if (pick >= 0) l = voices(want, false); }
+        if (!l.isEmpty()) mouth.setVoice(l.get(Math.max(0, pick) % l.size()));
+        last = text;
         if (mouth.speak(text, TextToSpeech.QUEUE_FLUSH, null, "veyro") != TextToSpeech.SUCCESS) done();
     }
     private static void done() {

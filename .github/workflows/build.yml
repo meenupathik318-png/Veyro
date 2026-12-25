@@ -53,7 +53,7 @@ jobs:
         include:
           - { name: low-end, api: 26, target: default, profile: pixel, ram: 1536M, cores: 2 }
           - { name: mid-range, api: 31, target: google_apis, profile: pixel_4a, ram: 3072M, cores: 2 }
-          - { name: high-end, api: 36, target: google_apis, profile: pixel_7, ram: 4096M, cores: 4 }
+          - { name: high-end, api: 36, target: google_apis, profile: pixel_7, ram: 4096M, cores: 4, opts: '-feature -Vulkan', again: '-gpu swangle_indirect' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -68,7 +68,7 @@ jobs:
           profile: ${{ matrix.profile }}
           ram-size: ${{ matrix.ram }}
           cores: ${{ matrix.cores }}
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect ${{ matrix.opts }} -no-snapshot -noaudio -no-boot-anim
           script: bash tools/device_test.sh ${{ matrix.name }}
       - id: first
         if: always()
@@ -77,13 +77,13 @@ jobs:
         if: steps.first.outputs.done != 'yes'
         continue-on-error: true
         with:
-          api-level: ${{ matrix.api == 36 && 34 || matrix.api }}
+          api-level: ${{ matrix.api == 36 && 35 || matrix.api }}
           target: ${{ matrix.target }}
           arch: x86_64
           profile: ${{ matrix.profile }}
           ram-size: 3072M
           cores: 2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window ${{ matrix.again || '-gpu swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           script: bash tools/device_test.sh ${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         if: always()

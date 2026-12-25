@@ -40,10 +40,18 @@ static float *take(const uint8_t **p, const uint8_t *end, int n) {
     for (int i = 0; i < n; i++) { int16_t v; memcpy(&v, *p + i * 2, 2); o[i] = v * s; }
     *p += n * 2; return o;
 }
+/* int8 weights, one scale for each of the ch groups: neighbours (by = 1) or every ch-th number (by = 0) */
+static float *take8(const uint8_t **p, const uint8_t *end, int n, int ch, int by) {
+    if (*p + ch * 4 + n > end) return NULL;
+    float *o = malloc(sizeof(float) * n), *s = malloc(sizeof(float) * ch); if (!o || !s) return NULL;
+    memcpy(s, *p, ch * 4); *p += ch * 4;
+    for (int i = 0; i < n; i++) o[i] = (int8_t)(*p)[i] * s[by ? i / (n / ch) : i % ch];
+    *p += n; free(s); return o;
+}
 int wake_init(const uint8_t *d, int len) {
     if (ready) return 1;
     const uint8_t *p = d, *end = d + len; float *t;
-    if (len < 8 || memcmp(d, "VEY2", 4)) return 0;
+    if (len < 8 || memcmp(d, "VEY3", 4)) return 0;
     memcpy(&hidden, d + 4, 4); p += 8;
     if (hidden < 1 || hidden > 512) return 0;
     if (!(t = take(&p, end, FFT))) return 0; memcpy(window_, t, sizeof window_); free(t);
@@ -54,12 +62,12 @@ int wake_init(const uint8_t *d, int len) {
     for (int i = 0; i < LAYERS; i++) {
         Layer *l = &L[i]; const int *s = SHAPE[i];
         l->kt = s[0]; l->kf = s[1]; l->in = s[2]; l->out = s[3]; l->pt = s[4]; l->pf = s[5]; l->f = f;
-        l->w = take(&p, end, l->kt * l->kf * l->in * l->out); l->b = take(&p, end, l->out);
+        l->w = take8(&p, end, l->kt * l->kf * l->in * l->out, l->out, 0); l->b = take(&p, end, l->out);
         l->mem = calloc((l->kt - 1) * f * l->in + 1, sizeof(float));
         if (!l->w || !l->b || !l->mem) return 0;
         f /= l->pf;
     }
-    mean_ = take(&p, end, KEEP * EMB); scale_ = take(&p, end, KEEP * EMB); h1 = take(&p, end, KEEP * EMB * hidden); h1b = take(&p, end, hidden); h2 = take(&p, end, hidden); t = take(&p, end, 1);
+    mean_ = take(&p, end, KEEP * EMB); scale_ = take(&p, end, KEEP * EMB); h1 = take8(&p, end, KEEP * EMB * hidden, hidden, 1); h1b = take(&p, end, hidden); h2 = take(&p, end, hidden); t = take(&p, end, 1);
     if (!mean_ || !scale_ || !h1 || !h1b || !h2 || !t) return 0;
     h2b = t[0]; free(t);
     talk = take(&p, end, 2 * EMB); t = take(&p, end, 1); if (!talk || !t) return 0;
@@ -115,14 +123,14 @@ static void embed(const float *in, float *out) {
 void wake_embed(const float *pcm, float *out) { float m[MAXT * MEL]; bands(pcm, m); embed(m, out); }
 
 float wake_feed(const float *pcm) {
-    if (!ready) return 0;
+    if (!ready) return -20;
     memmove(past[0], past[1], sizeof(float) * (KEEP - 1) * EMB);
     wake_embed(pcm, past[KEEP - 1]);
-    if (++filled < KEEP + 9) return 0; /* the first second only fills the memory */
+    if (++filled < KEEP + 9) return -20; /* the first second only fills the memory */
     float s = h2b; const float *x = past[0]; static float n[KEEP * EMB];
     for (int i = 0; i < KEEP * EMB; i++) n[i] = (x[i] - mean_[i]) * scale_[i];
     for (int h = 0; h < hidden; h++) { float a = h1b[h]; const float *w = h1 + h * KEEP * EMB; for (int i = 0; i < KEEP * EMB; i++) a += n[i] * w[i]; if (a > 0) s += a * h2[h]; }
-    return 1 / (1 + expf(-s));
+    return s;                                    /* above 0: more likely than not */
 }
 
 /* Is somebody speaking at this moment, whatever they say? From the same network, after the last wake_feed. */

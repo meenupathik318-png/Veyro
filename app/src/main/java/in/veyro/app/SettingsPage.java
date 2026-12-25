@@ -29,7 +29,9 @@ final class SettingsPage extends MainActivity.Page {
         v.addView(languages, Ui.wide(a, 10));
         toggle(v, "speak", "Speak replies", null, true);
         toggle(v, "hands_free", "Keep the conversation going", "The panel listens again after each answer, until you stay quiet.", true);
+        toggle(v, "natural_voice", "More natural voice", "Speaks through Google's online voices. Starts a moment later.", false);
         toggle(v, "offline_speech", "Offline speech", "Saves data. The language has to be downloaded in the phone's speech settings.", false);
+        v.addView(Ui.button(a, "Try another voice", false, new View.OnClickListener() { @Override public void onClick(View x) { Voice.another(a); } }), Ui.wide(a, 12));
         l.addView(v, Ui.wide(a, 14));
 
         LinearLayout q = Ui.card(a);

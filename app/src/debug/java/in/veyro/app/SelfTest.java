@@ -278,7 +278,7 @@ public final class SelfTest extends Instrumentation {
             short[] x = clip(f);
             long t = SystemClock.elapsedRealtimeNanos();
             int n = Wake.count(x), want = Integer.parseInt(f.replaceAll("\\D", ""));
-            check("wake clip " + f, want == 0 ? n == 0 : n >= want - want / 4 && n <= want, n);
+            check("wake clip " + f, n == want, n);
             log.append(String.format(java.util.Locale.US, "      %.1f%% of a core\n", (SystemClock.elapsedRealtimeNanos() - t) / 1e7 / (x.length / 16000.0)));
         }
     }

@@ -37,7 +37,7 @@ final class Wake extends Thread {
 
     private static native boolean init(byte[] model);
     private static native void reset();
-    /** 1280 samples in; how sure it is that the name was just said, 0 to 1. */
+    /** 1280 samples in; how sure it is that the name was just said. Above 0 is more likely than not. */
     private static native float feed(short[] pcm);
     /** How sure it is that somebody is speaking right now, after the last feed. */
     private static native float speech();
@@ -61,13 +61,16 @@ final class Wake extends Thread {
     /** You tapped stop: that was the whole request. */
     void finish() { end = true; }
 
-    /** Sure for two moments in a row, or very sure once. A stray sound rarely manages that. */
+    /** Sure on average over 0.4 seconds. A stray sound rarely manages that. */
     static final class Judge {
-        static final float SURE = .5f, VERY = .92f;
-        private float last; private int quiet;
+        static final float SURE = 1.95f;
+        private final float[] last = {-20, -20, -20, -20, -20};
+        private int at, quiet;
         boolean hears(float p) {
-            boolean yes = quiet == 0 && ((p > SURE && last > SURE) || p > VERY);
-            last = p;
+            last[at++ % last.length] = p;
+            float s = 0;
+            for (float x : last) s += x;
+            boolean yes = quiet == 0 && s > SURE * last.length;
             if (yes) quiet = 25; else if (quiet > 0) quiet--;                             // then deaf for two seconds
             return yes;
         }
