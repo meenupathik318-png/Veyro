@@ -12,6 +12,15 @@ public class PlanTest {
     };
     public static void main(String[] a) {
         Cloud c = new Cloud(new Cloud.Keys() { @Override public String key(String p) { return p.equals("gemini") ? "none" : ""; } }).at("gemini", a[0]).pin(a[1]);
+        if (a.length > 2) {                                                               // recordings instead of words: java PlanTest host model file.wav ...
+            for (int i = 2; i < a.length; i++) {
+                long t = System.currentTimeMillis();
+                try { Persona.Reply r = new Persona(c).hear(Base64.getEncoder().encodeToString(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[i]))), "Friday 25 December 2026, 4:02 PM\nYour hands and eyes are on: you can work inside other apps."); System.out.println("RECORDING " + a[i] + "\n  heard: " + r.heard + (r.onlyName ? " (only the name)" : "") + "\n  -> " + r.acts + "\n  say: " + r.say); }
+                catch (Exception e) { System.out.println("RECORDING " + a[i] + "\n  !! " + e + " " + c.odd); }
+                System.out.println("  " + (System.currentTimeMillis() - t) / 1000 + " s");
+            }
+            return;
+        }
         for (String s : SAID) {
             long t = System.currentTimeMillis();
             try { Persona.Reply r = new Persona(c).think(s, "Friday 25 December 2026, 4:02 PM\nYour hands and eyes are on: you can work inside other apps."); System.out.println("SAID " + s + "\n  -> " + r.acts + "\n  say: " + r.say); }

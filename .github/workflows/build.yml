@@ -111,6 +111,10 @@ jobs:
       - run: |
           mkdir -p /tmp/core && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/test -name '*.java')
           java -Dfile.encoding=UTF-8 -cp /tmp/core PlanTest http://localhost:8080/v1 local | tee results/plans.txt; tail -40 /tmp/ai/server.txt > results/server.txt
+          pkill llama-server; cd /tmp/ai; M=https://huggingface.co/ggml-org/Voxtral-Mini-3B-2507-GGUF/resolve/main; curl -sSLO $M/Voxtral-Mini-3B-2507-Q4_K_M.gguf; curl -sSLO $M/mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf; ls -la *.gguf
+          B=$(find . -name llama-server -type f | head -1); LD_LIBRARY_PATH=$(dirname $B) nohup $B -m Voxtral-Mini-3B-2507-Q4_K_M.gguf --mmproj mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf -c 8192 -np 1 -t 4 --port 8080 > ears.txt 2>&1 &
+          for i in $(seq 60); do sleep 2; curl -sf localhost:8080/health && break; done
+          java -Dfile.encoding=UTF-8 -cp /tmp/core PlanTest http://localhost:8080/v1 local $GITHUB_WORKSPACE/core/test/assets/heard-*.wav | tee $GITHUB_WORKSPACE/results/ears.txt; tail -20 /tmp/ai/ears.txt >> $GITHUB_WORKSPACE/results/server.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: thinking, path: results }
