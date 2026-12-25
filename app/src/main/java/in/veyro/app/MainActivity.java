@@ -18,6 +18,7 @@ import android.widget.TextView;
 /** The app: five pages with the buttons at the bottom, in reach of a thumb. A page is only built when you first open it. */
 public final class MainActivity extends Activity implements App.OnChange {
     static boolean visible;
+    private static int showing;                                                             // a new copy can appear before the old one is gone
     abstract static class Page { View view; abstract View build(MainActivity a); void refresh() { } void shown() { refresh(); } void hidden() { } }
     private static final String[] KEYS = {"home", "focus", "block", "memory", "settings"}, NAMES = {"Home", "Focus", "Block", "Memory", "Settings"};
     private static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_timer, R.drawable.ic_block, R.drawable.ic_memory, R.drawable.ic_settings};
@@ -98,9 +99,9 @@ public final class MainActivity extends Activity implements App.OnChange {
     @Override public void onBackPressed() { if (at != 0) show(0); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("at", at); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); for (Page p : pages) p.view = null; int n = at; pages[n].hidden(); at = -1; show(n); }
-    @Override protected void onStart() { super.onStart(); visible = true; App.get().watch(this); App.get().focus.tick(); Companion.screens(this); }
+    @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Companion.screens(this); }
     @Override protected void onResume() { super.onResume(); if (at >= 0) pages[at].shown(); }
-    @Override protected void onStop() { super.onStop(); visible = false; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
+    @Override protected void onStop() { super.onStop(); showing--; visible = showing > 0; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
     @Override protected void onDestroy() { ((HomePage) pages[0]).close(); super.onDestroy(); }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (code == 1) ((HomePage) pages[0]).micAnswer(r.length > 0 && r[0] == 0); else if (at >= 0) pages[at].refresh(); }
 
