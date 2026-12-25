@@ -63,7 +63,7 @@ final class Wake extends Thread {
 
     /** Sure on average over 0.4 seconds. A stray sound rarely manages that. */
     static final class Judge {
-        static final float SURE = 1.95f;
+        static final float SURE = 2.2f;
         private final float[] last = {-20, -20, -20, -20, -20};
         private int at, quiet;
         boolean hears(float p) {

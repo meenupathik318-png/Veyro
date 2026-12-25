@@ -147,7 +147,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
             r.setBackground(Ui.press(0, Ui.dp(a, 16), 0));
             ImageView i = new ImageView(a);
             i.setImageResource((Integer) x[0]);
-            i.setImageTintList(ColorStateList.valueOf(Ui.SKY));
+            i.setImageTintList(ColorStateList.valueOf(0xffe3f1ff));
             r.addView(i, new LinearLayout.LayoutParams(Ui.dp(a, 22), Ui.dp(a, 22)));
             TextView t = Ui.text(a, (String) x[1], 17, Ui.TEXT, false);
             t.setPadding(Ui.dp(a, 16), 0, 0, 0);
@@ -165,7 +165,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     /** A big orb to start with; once you're talking it makes room for the words. */
     private void size() {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        int big = Math.min(Ui.dp(a, 330), (int) (flat ? m.heightPixels * .56f : Math.min(m.widthPixels * .84f, m.heightPixels * .36f))), d = talked && !flat ? big * 6 / 10 : big;
+        int big = Math.min(Ui.dp(a, 330), (int) (flat ? m.heightPixels * .47f : Math.min(m.widthPixels * .84f, m.heightPixels * .36f))), d = talked && !flat ? big * 6 / 10 : big;
         LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) orb.getLayoutParams();
         l.width = l.height = d;
         l.gravity = Gravity.CENTER_HORIZONTAL;
