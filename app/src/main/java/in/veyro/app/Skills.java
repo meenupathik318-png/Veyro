@@ -150,6 +150,7 @@ final class Skills {
 
     // ---------------------------------------------------------------- YouTube
     static final String YT = "com.google.android.youtube";
+    private static final String TROUBLE = "problem with the server|no (?:internet )?connection|you.?re offline|update (?:youtube|to continue|the app)|check your (?:internet|network)";
     static String youtube(String query) {
         blockedCheck(YT);
         boolean app = App.get().apps.all().containsKey(YT);
@@ -159,6 +160,7 @@ final class Skills {
         if (!Hands.ready()) return "Here's " + query + " on YouTube. Tap the one you want.";
         final Pattern video = Pattern.compile("(?i)play video|\\bviews?\\b.*\\bago\\b|\\d+ (?:minutes?|hours?|seconds?)\\b.*views"), ad = Pattern.compile("(?i)sponsored|\\bad\\b|install|play short|visit");
         Hands.Item first = Hands.await(12_000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { for (Hands.Item i : s.items) if (i.says(video) && !i.says(ad)) return i; return null; } });
+        if (first == null) { Hands.Item t = Hands.look().find(TROUBLE); if (t != null) throw new Refused("I searched for " + query + ", but YouTube says: " + t.text + "."); }
         if (first == null || !Hands.tap(first)) return "Here's " + query + " on YouTube. Tap the one you want.";
         String title = first.text.split("(?i) - \\d+ (?:minute|hour|second)| · ")[0];
         return "Playing " + (title.length() > 90 ? title.substring(0, 90) : title) + ".";
@@ -173,7 +175,7 @@ final class Skills {
         if (tab != null) Hands.tap(tab); else go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/shorts")).setPackage(YT));
         int n = Math.max(1, Math.min(15, count));
         Hands.rest(2500);
-        Hands.Item trouble = Hands.look().find("problem with the server|no (?:internet )?connection|you.?re offline|update (?:youtube|to continue|the app)|check your (?:internet|network)");
+        Hands.Item trouble = Hands.look().find(TROUBLE);
         if (trouble != null) throw new Refused("I opened Shorts, but YouTube says: " + trouble.text + ".");
         for (int k = 1; k <= n; k++) {
             Job.status("Watching short " + k + " of " + n);

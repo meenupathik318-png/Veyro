@@ -132,6 +132,8 @@ public final class SelfTest extends Instrumentation {
         check("the message part", said.contains("Sent") && said.contains("Amritansh Test"), said);
         if (app.apps.all().containsKey(Skills.YT)) check("the Shorts part", said.contains("2 shorts") && said.contains("YouTube"), said);
         if (!app.apps.all().containsKey("com.android.chrome")) log.append("      no browser on this virtual phone, so no website part\n"); else check("the website part", said.contains("prices") && !prices.isEmpty(), said);
+        int before = asked.size();
+        check("sees the screen without asking", tell("what's on my screen").contains(android.os.Build.VERSION.SDK_INT >= 30 ? "home screen" : "I'm good") && fine && asked.size() == before + 1 && asked.get(before).contains("Text on the screen") == (android.os.Build.VERSION.SDK_INT >= 30), said + " " + (asked.size() - before));
         questions.clear();
         check("answers a chat", tell("yaar papa ke message ka mast sa jawab de do ki 10 minute mein call karunga main").contains("haan papa, 10 minute mein karta hoon") && said.contains("Papa") && questions.size() == 1, said + " " + questions);
         check("it read the chat first", chat.contains("Them: movie chale kya") && chat.contains("What I want to say: 10 minute"), chat);
