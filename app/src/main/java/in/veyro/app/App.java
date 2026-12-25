@@ -1,0 +1,55 @@
+package in.veyro.app;
+
+import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import in.veyro.core.FocusEngine;
+import in.veyro.core.LocalStore;
+import in.veyro.core.Understander;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/** The one copy of memory, focus and settings that every screen shares. */
+public final class App extends Application {
+    interface OnChange { void changed(); }
+    private static App me;
+    static final Handler MAIN = new Handler(Looper.getMainLooper());
+    LocalStore store;
+    FocusEngine focus;
+    Understander mind;
+    SharedPreferences prefs;
+    Apps apps;
+    private final List<OnChange> watchers = new ArrayList<>();
+
+    static App get() { return me; }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        me = this;
+        Understander.Clock clock = new Understander.Clock() { @Override public long now() { return System.currentTimeMillis(); } };
+        File dir = getFilesDir();
+        store = new LocalStore(new File(dir, "memory.json"), clock);
+        focus = new FocusEngine(new File(dir, "focus.json"), clock);
+        mind = new Understander(store, clock);
+        prefs = getSharedPreferences("settings", Context.MODE_PRIVATE);
+        apps = new Apps(this);
+        store.changed = new Runnable() { @Override public void run() { tell(); } };
+        focus.listen(new FocusEngine.Listener() { @Override public void onFocus(String event) { Alarms.onFocus(App.this, event); tell(); } });
+        focus.tick();
+    }
+
+    void watch(OnChange w) { if (!watchers.contains(w)) watchers.add(w); }
+    void unwatch(OnChange w) { watchers.remove(w); }
+    private void tell() {
+        MAIN.post(new Runnable() { @Override public void run() { for (OnChange w : new ArrayList<>(watchers)) w.changed(); } });
+    }
+
+    String language() { return prefs.getString("language", "en-IN"); }
+    boolean speaks() { return prefs.getBoolean("speak", true); }
+    boolean handsFree() { return prefs.getBoolean("hands_free", false); }
+    boolean bubble() { return prefs.getBoolean("bubble", false); }
+    boolean calm() { return prefs.getBoolean("calm", false); }
+}

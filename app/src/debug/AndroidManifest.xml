@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation android:name=".SelfTest" android:targetPackage="in.veyro.app" android:label="Veyro self test" />
+</manifest>

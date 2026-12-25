@@ -1,0 +1,21 @@
+#!/bin/bash
+# Runs on a virtual phone: the self test, pictures of every page, then the small release app: does it start, how fast, how much memory.
+R=results/; mkdir -p $R; P=in.veyro.app
+adb wait-for-device; adb shell settings put global window_animation_scale 1
+adb logcat -c
+adb install -r -g out/debug.apk
+adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P android:get_usage_stats allow
+timeout 400 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt
+for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
+adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -150 > $R/log.txt
+adb uninstall $P
+adb install -r -g out/release-test.apk
+for i in 1 2 3 4 5; do adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.MainActivity | grep -E "TotalTime|Status"; done | tee $R/startup.txt
+sleep 3; adb shell dumpsys meminfo $P | grep -E "TOTAL|Java Heap|Native Heap|Graphics" | head -8 | tee $R/memory.txt
+adb shell dumpsys package $P | grep -E "codePath|dataDir" >> $R/memory.txt
+echo "idle on the home page, 10 s:" >> $R/memory.txt; PID=$(adb shell pidof $P | tr -d '\r'); A=$(adb shell cat /proc/$PID/stat | awk '{print $14+$15}'); sleep 10; B=$(adb shell cat /proc/$PID/stat | awk '{print $14+$15}'); echo "cpu of one core: $(( (B-A) / 10 ))%" >> $R/memory.txt
+adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $R/release.png
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3; adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $R/landscape.png
+adb shell settings put system user_rotation 0; adb shell settings put system font_scale 1.3; sleep 3; adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $R/bigtext.png
+adb logcat -d -s AndroidRuntime:E | tail -60 >> $R/log.txt
+exit 0

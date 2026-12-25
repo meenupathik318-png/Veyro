@@ -1,0 +1,86 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: build, cancel-in-progress: true }
+
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[no build]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Shared logic
+        run: |
+          mkdir -p /tmp/core out && javac --release 8 -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/test -name '*.java')
+          java -cp /tmp/core Score core/test/assets/cases.json | tee out/sentences.txt || true
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle --console=plain :app:assembleDebug :app:assembleRelease 2>&1 | tee out/build.txt
+          cp app/build/outputs/apk/debug/*.apk out/debug.apk
+          cp app/build/outputs/apk/release/*.apk out/release-unsigned.apk
+          SDK=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/test.jks -storepass testtest -alias t -keyalg RSA -dname CN=test -validity 30
+          $SDK/apksigner sign --ks /tmp/test.jks --ks-pass pass:testtest --out out/release-test.apk out/release-unsigned.apk
+          $SDK/zipalign -c -P 16 4 out/release-unsigned.apk && ls -l out/*.apk | tee out/size.txt
+      - name: Lint
+        if: always()
+        run: gradle --console=plain :app:lintDebug > out/lint.txt 2>&1 || true; cp app/build/reports/lint-results-debug.txt out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build, path: out }
+
+  phones:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: low-end, api: 26, target: default, profile: pixel, ram: 1536M, cores: 2 }
+          - { name: mid-range, api: 31, target: google_apis, profile: pixel_4a, ram: 3072M, cores: 2 }
+          - { name: high-end, api: 35, target: google_apis, profile: pixel_7, ram: 6144M, cores: 4 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: build, path: out }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram }}
+          cores: ${{ matrix.cores }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/device_test.sh ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'phone-${{ matrix.name }}', path: 'results' }
+
+  publish:
+    needs: [build, phones]
+    if: always() && needs.build.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - name: Put the results on the builds branch
+        run: |
+          mkdir /tmp/r && cp -r all/* /tmp/r/ && rm -f /tmp/r/build/debug.apk /tmp/r/build/release-test.apk && cd /tmp/r
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b builds && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Results for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds

@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+android {
+    namespace 'in.veyro.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'in.veyro.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+    }
+    sourceSets.main.java.srcDirs = ['src/main/java', '../core/src']
+    sourceSets.debug.assets.srcDirs = ['src/debug/assets', '../core/test/assets']
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    dependenciesInfo { includeInApk false }
+    packaging { resources { excludes += ['META-INF/**'] } }
+    lint { abortOnError true; checkReleaseBuilds false; disable 'SetTextI18n', 'HardcodedText', 'ObsoleteSdkInt', 'GradleDependency', 'AndroidGradlePluginVersion' }
+}
