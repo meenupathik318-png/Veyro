@@ -76,7 +76,7 @@ public final class Web extends Activity implements Sheet.Host {
     static void open() {
         if (WebView.getCurrentWebViewPackage() == null) throw new Refused("This phone has no Android System WebView, which my browser needs. Get it from the Play Store.");
         Job.web = true;
-        if (me != null && !me.isFinishing()) { if (!front) App.get().startActivity(new Intent(App.get(), Web.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
+        if (me != null && !me.isFinishing()) { if (!front) { App.get().startActivity(new Intent(App.get(), Web.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); for (int i = 0; i < 40 && !front; i++) Hands.rest(150); Hands.rest(300); } return; }
         CountDownLatch l = opening = new CountDownLatch(1);
         App.get().startActivity(new Intent(App.get(), Web.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         try { if (!l.await(8, TimeUnit.SECONDS)) throw new Refused("Android didn't let me open my browser. Open Veyro and ask me there."); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }

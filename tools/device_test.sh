@@ -19,6 +19,7 @@ adb uninstall $P; adb install -r -g out/debug.apk; adb shell appops set $P SYSTE
  adb logcat -d -s StandIn:I | tail -20 > $R/standin.txt
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
 adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -250 > $R/log.txt
+adb shell am start -a android.intent.action.VIEW -d https://m.youtube.com/shorts/0uVtE_hjIl4 com.android.chrome; sleep 14; adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $R/chrome-shorts.png; adb shell am force-stop com.android.chrome
 adb uninstall $P
 A=out/release-test.apk; [ -f download/Veyro.apk ] && [ "$(cat download/version.txt 2>/dev/null)" = "$(grep -oE "versionName .*" app/build.gradle | cut -d"'" -f2)" ] && A=download/Veyro.apk; echo "testing $A" | tee $R/startup.txt
 [ $A = download/Veyro.apk ] && [ -f download/previous.apk ] && adb install -g download/previous.apk && echo "updating over the previous version" >> $R/startup.txt

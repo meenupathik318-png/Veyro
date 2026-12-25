@@ -236,7 +236,7 @@ public final class SelfTest extends Instrumentation {
         log.append("      THE BIG ONE, own browser (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append("\n      prices: ").append(prices).append('\n');
         boolean online = web && resolves("treatflix.in");
         check("the message part", said.contains("message to Amritansh was ready"), said);
-        if (online) { check("the Shorts part", said.contains("2 shorts") && said.contains("closed"), said); check("the website part", said.contains("prices") && !prices.isEmpty(), said); } else log.append("      no internet on this virtual phone\n");
+        if (online) { check("the Shorts part", (said.contains("2 shorts") && said.contains("closed")) || (said.contains("Shorts in the YouTube app") && said.contains("left YouTube")), said); check("the website part", said.contains("prices") && !prices.isEmpty(), said); } else log.append("      no internet on this virtual phone\n");
         for (int i = 0; i < 20 && Job.running; i++) rest(300);
         rest(800);
         picture("std-answer");

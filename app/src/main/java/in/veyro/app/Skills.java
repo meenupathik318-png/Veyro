@@ -261,9 +261,9 @@ final class Skills {
         return "Playing " + (title.length() > 90 ? title.substring(0, 90) : title) + ".";
     }
 
-    static String shorts(int count) {
+    static String shorts(int count, boolean more) {
         blockedCheck(YT);
-        if (!Hands.ready()) return reels(count);
+        if (!Hands.ready()) return reels(count, more);
         if (!App.get().apps.all().containsKey(YT)) throw new Refused("YouTube isn't installed on this phone.");
         Job.status("Opening Shorts");
         App.get().apps.open(App.get(), YT);
@@ -289,14 +289,14 @@ final class Skills {
     }
 
     /** Shorts on YouTube's own website, in Veyro's browser. */
-    private static String reels(int count) {
+    private static String reels(int count, boolean more) {
         int n = Math.max(1, Math.min(15, count)), played = 0;
         Job.status("Opening Shorts");
         Web.go("https://m.youtube.com/shorts/");
         for (int k = 1; k <= n; k++) {
             Job.status("Watching short " + k + " of " + n);
             boolean plays = false;
-            for (int t = 0; t < 14; t++) {
+            for (int t = 0; t < (k == 1 && !plays ? 11 : 14); t++) {
                 halted();
                 Hands.rest(500);
                 if (!plays && t > 1 && t < 12) shoo();
@@ -304,12 +304,21 @@ final class Skills {
                 if (!plays && Web.text("(function(){var v=document.querySelectorAll('video'),i,r;for(i=0;i<v.length;i++){r=v[i].getBoundingClientRect();if(r.height>innerHeight*.4&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){if(v[i].paused)v[i].play();return v[i].readyState>1&&v[i].currentTime>0?'yes':'no'}}return 'none'})()").equals("yes")) { plays = true; played++; }
             }
             if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Short " + k + " " + Web.address() + " plays " + plays + " " + Web.text("(function(){var v=document.querySelector('video'),p=document.querySelector('#movie_player'),r={};try{r=p.getPlayerResponse().playabilityStatus}catch(e){}return (v?[v.readyState,v.networkState,v.paused,v.currentTime,v.error&&v.error.code,v.videoWidth].join():'none')+' '+(r.status||'?')+' '+(r.reason||'')+' avc '+(window.MediaSource&&MediaSource.isTypeSupported('video/mp4; codecs=\"avc1.4d401e\"'))+' vp9 '+(window.MediaSource&&MediaSource.isTypeSupported('video/webm; codecs=\"vp9\"'))+' ua '+navigator.userAgent})()"));
+            if (k == 1 && !plays && App.get().apps.all().containsKey(YT)) return inApp(n, more);
             if (BuildConfig.DEBUG && !plays) android.util.Log.i("Veyro", "On it: " + Web.look().lines().replace('\n', '~'));
             if (k < n) { android.graphics.Point m = Web.size(); Web.drag(m.x / 2f, m.y * .76f, m.x / 2f, m.y * .2f, 170); }
         }
         return "Scrolled through " + n + (n == 1 ? " short" : " shorts") + (played > 0 ? "." : ", though I couldn't check that they played.");
     }
 
+    /** YouTube doesn't play for every browser. Its own app always does, and there swiping is the user's part. */
+    private static String inApp(int n, boolean more) {
+        Web.blank();
+        Job.status("Opening Shorts in YouTube");
+        go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/shorts")).setPackage(YT));
+        if (more && Overlay.allowed(App.get())) { Hands.rest(1500); if (!Job.yours("Swipe through your Shorts, then tap Done.", 120) && Job.stopped()) throw new Refused("Stopped."); return "I opened Shorts in the YouTube app."; }
+        return "Shorts are open in the YouTube app. The swiping is yours.";
+    }
     /** "Watch in the app?" cards in front of the video: closed with their own cross. */
     private static void shoo() {
         String at = Web.text("(function(){var b=document.querySelectorAll('button,[role=button],a,yt-icon-button,ytm-button-renderer'),i,x,r,t;for(i=0;i<b.length;i++){x=b[i];t=((x.getAttribute('aria-label')||'')+' '+(x.innerText||'')).trim().toLowerCase();if(!/^(close|dismiss|not now|no thanks|maybe later|stay in browser|continue in browser|बंद करें|अभी नहीं)( |$)/.test(t))continue;r=x.getBoundingClientRect();if(r.width<8||r.height<8||r.bottom<0||r.top>innerHeight)continue;var e=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);if(!e||!(x===e||x.contains(e)||e.contains(x)))continue;return Math.round((r.left+r.right)/2*devicePixelRatio)+' '+Math.round((r.top+r.bottom)/2*devicePixelRatio)}return ''})()");
@@ -324,7 +333,7 @@ final class Skills {
         return best;
     }
     static String close(String name) {
-        if (Web.on()) {                                                                   // the "app" is a website in our own browser
+        if (Web.on() && Web.front) {                                                      // the "app" is a website in our own browser
             String host = Web.host(), want = name.toLowerCase().replaceAll("[^a-z0-9]", "");
             if (want.isEmpty() || host.replaceAll("[^a-z0-9]", "").contains(want) || want.contains("browser") || host.isEmpty()) { Web.blank(); return (name.isEmpty() ? "It" : App.get().apps.find(name) != null ? App.get().apps.name(App.get().apps.find(name)) : name) + " is closed."; }
         }

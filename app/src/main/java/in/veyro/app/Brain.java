@@ -249,7 +249,7 @@ final class Brain {
             case "send_text": return !Skills.hasChat() ? Doer.run(a, x) : Hands.ready() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Skills.offer(x.str("who"), x.str("text"), x.str("app"), more);
             case "reply_chat": return Skills.reply(x.str("who"), x.str("hint"));
             case "play_youtube": return Skills.youtube(x.str("query"));
-            case "watch_shorts": return Skills.shorts(x.num("count", 3));
+            case "watch_shorts": return Skills.shorts(x.num("count", 3), more);
             case "do_on_phone": return Skills.task(x.str("goal"), "Today is " + context().split("\n")[0] + ".");
             case "find_website": return Skills.task("Search Google for the " + x.str("query") + " website and open it.", "");
             case "close_application": case "close_window": return Skills.close(x.str("name"));
