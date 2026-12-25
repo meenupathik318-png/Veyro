@@ -27,7 +27,7 @@ public final class SelfTest extends Instrumentation {
 
     @Override public void onCreate(Bundle b) { super.onCreate(b); start(); }
 
-    private void check(String name, boolean ok, Object got) { if (!ok) failed++; log.append(ok ? "ok    " : "FAIL  ").append(name).append(ok ? "" : "  -> " + got).append('\n'); }
+    private void check(String name, boolean ok, Object got) { if (!ok) failed++; android.util.Log.i("Veyro", (ok ? "ok " : "FAIL ") + name + (ok ? "" : " -> " + got)); log.append(ok ? "ok    " : "FAIL  ").append(name).append(ok ? "" : "  -> " + got).append('\n'); }
     private void rest(int ms) { SystemClock.sleep(ms); }
 
     private String tell(final String text) {
@@ -130,7 +130,9 @@ public final class SelfTest extends Instrumentation {
         try (FileOutputStream o = new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null), name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 90, o); }
     }
     private void page(final String name) throws Exception { runOnMainSync(new Runnable() { @Override public void run() { ((MainActivity) screen).open(name); } }); picture(name); }
-    private void front() { screen = startActivitySync(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(600); }
+    private void front() {
+        if (screen != null && !screen.isFinishing() && !screen.isDestroyed()) { getTargetContext().startActivity(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(1500); return; }
+        screen = startActivitySync(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(600); }
 
     private boolean shown(String text) {
         for (android.service.notification.StatusBarNotification n : getTargetContext().getSystemService(android.app.NotificationManager.class).getActiveNotifications())

@@ -7,9 +7,9 @@ adb logcat -c
 adb install -r -g out/debug.apk
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P android:get_usage_stats allow
 adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
-timeout 500 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt
+timeout 300 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
-adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -150 > $R/log.txt
+adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -250 > $R/log.txt
 adb uninstall $P
 A=out/release-test.apk; [ -f download/Veyro.apk ] && [ "$(cat download/version.txt 2>/dev/null)" = "$(grep -oE "versionName .*" app/build.gradle | cut -d"'" -f2)" ] && A=download/Veyro.apk; echo "testing $A" | tee $R/startup.txt
 adb install -r -g $A || echo "INSTALL FAILED" >> $R/startup.txt
