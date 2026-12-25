@@ -34,9 +34,11 @@ jobs:
           cp app/build/outputs/apk/full/release/*.apk out/release-unsigned.apk
           SDK=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/test.jks -storepass testtest -alias t -keyalg RSA -dname CN=test -validity 30
-          $SDK/apksigner sign --ks /tmp/test.jks --ks-pass pass:testtest --out out/release-test.apk out/release-unsigned.apk
+          $SDK/apksigner sign --ks /tmp/test.jks --ks-pass pass:testtest --out out/release-test.apk out/lite-unsigned.apk
           $SDK/zipalign -c -P 16 4 out/release-unsigned.apk && unzip -lv out/release-unsigned.apk | sort -k3 -n -r | head -20 && ls -l out/*.apk | tee out/size.txt
           if [ -f download/Veyro.apk ]; then $SDK/apksigner verify --verbose --print-certs download/Veyro.apk 2>&1 | tee out/signature.txt; $SDK/zipalign -c -P 16 4 download/Veyro.apk && echo aligned | tee -a out/signature.txt; fi
+          if [ -f download/Veyro-full.apk ]; then $SDK/apksigner verify --print-certs download/Veyro-full.apk 2>&1 | tee -a out/signature.txt; fi
+          $SDK/aapt2 dump xmltree --file AndroidManifest.xml out/lite-unsigned.apk > out/manifest.txt; if grep -E "BIND_ACCESSIBILITY|AccessibilityService|READ_SMS|RECEIVE_SMS|BIND_NOTIFICATION_LISTENER" out/manifest.txt; then echo "The main download asks for something Play Protect blocks"; exit 1; fi
       - name: Lint
         if: always()
         run: gradle --console=plain   :app:lintFullDebug > out/lint.txt 2>&1 || true; cp app/build/reports/lint-results-fullDebug.txt out/ 2>/dev/null || true

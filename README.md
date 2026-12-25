@@ -29,7 +29,7 @@ If Android says "Restricted setting" when you switch something on: open App info
 
 - Waking up to the name works while the screen is on. It's off at first on Android 8 and 9, where it would keep other apps from recording sound. It keeps the microphone in use, so Android shows its green dot, and it uses some battery. You can switch it off.
 - After a restart of the phone, open Veyro once, unless it is your assistant app.
-- Veyro's browser has its own cookies, so your accounts from Chrome aren't signed in there, and YouTube shows Shorts for everyone rather than your own.
+- Veyro's browser has its own cookies, so your accounts from Chrome aren't signed in there, and YouTube shows Shorts for everyone rather than your own. When YouTube won't play there, Veyro opens Shorts in the YouTube app, and the swiping is yours.
 - Some apps don't let any assistant see their screen, for example banks and some video apps.
 - Apps and websites change. If one moves a button, Veyro may need an update.
 - App blocking needs *usage access* or hands. A determined person can switch those off in Settings, also in hard mode.
