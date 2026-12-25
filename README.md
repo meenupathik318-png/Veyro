@@ -1,8 +1,8 @@
 # Veyro
 
-A voice assistant and focus companion for Android. Small, private and native: no WebView, no trackers, no ads, and no internet permission.
+A voice assistant and focus companion for Android. Small, private and native: no WebView, no trackers, no ads.
 
-Talk in English, Hindi or Hinglish. Open apps, search, set alarms and reminders, start focus sessions that keep distracting apps closed, and have it remember things.
+Talk in English, Hindi or Hinglish. With your own free Google Gemini key it answers anything, looks at your screen when you ask, and summarises YouTube videos you share to it. Open apps, search, set alarms and reminders, start focus sessions that keep distracting apps closed, and have it remember things.
 
 ## Install
 
@@ -13,7 +13,9 @@ Talk in English, Hindi or Hinglish. Open apps, search, set alarms and reminders,
 - No app may close other apps, switch Wi-Fi or turn the phone off. Veyro opens the right screen instead.
 - Calls and messages are filled in for you; you press call or send.
 - App blocking needs *usage access* and *display over other apps*. A determined person can switch those off in Settings, also in hard mode.
-- Websites can't be blocked, and Veyro can't read or tap the screen: that needs accessibility access, which Play Protect may block for apps from outside the Play Store.
+- Website blocking works by checking site names on the phone. Android shows it as a VPN, so it can't run together with another VPN, and a browser with its own secure DNS set to a fixed provider can get around it.
+- Veyro can look at the screen, asking each time, but can't tap or type in other apps: that needs accessibility access, which Play Protect may block for apps from outside the Play Store.
+- The PC link works on the same Wi-Fi, and syncs when Veyro is open, when something changes, and during focus.
 - No wake word: it would keep the microphone on and use battery. Use the floating orb, the quick setting or the assistant gesture.
 - Some phones stop background apps to save battery. If the timer stops, set Veyro's battery use to unrestricted.
 

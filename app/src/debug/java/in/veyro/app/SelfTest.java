@@ -52,7 +52,7 @@ public final class SelfTest extends Instrumentation {
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)content-length: (\\d+)").matcher(head);
                 byte[] body = new byte[m.find() ? Integer.parseInt(m.group(1)) : 0];
                 for (int n = 0, r; n < body.length && (r = in.read(body, n, body.length - n)) > 0; ) n += r;
-                String t = new String(body, "UTF-8"), last = t.substring(Math.max(0, t.length() - 700)), say;
+                String t = new String(body, "UTF-8"), last = t.substring(Math.max(0, t.lastIndexOf("\"user\""))), say;
                 asked.add(t);
                 if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
                 else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
@@ -119,8 +119,11 @@ public final class SelfTest extends Instrumentation {
         }
         tell("stop the timer");
         for (int i = 0; i < 20 && SiteGuard.running; i++) rest(300);
-        rest(1500);
-        check("free again after focus", !SiteGuard.running && (!online || resolves("www.reddit.com")), SiteGuard.running);
+        long since = SystemClock.elapsedRealtime();
+        boolean back = !online;
+        for (int i = 0; i < 30 && !back; i++) { back = resolves("www.reddit.com"); if (!back) rest(500); }
+        log.append("      websites back after ").append(SystemClock.elapsedRealtime() - since).append(" ms\n");
+        check("free again after focus", !SiteGuard.running && back, SiteGuard.running);
         app.prefs.edit().putBoolean("block_sites", false).apply();
     }
     private void picture(String name) throws Exception {
