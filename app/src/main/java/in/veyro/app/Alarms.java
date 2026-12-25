@@ -43,11 +43,14 @@ public final class Alarms extends BroadcastReceiver {
         if (!r.isEmpty()) at = min(at, (Long) r.get(0)[0] * 1000);
         AlarmManager m = c.getSystemService(AlarmManager.class);
         PendingIntent p = PendingIntent.getBroadcast(c, 0, new Intent(c, Alarms.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        App.MAIN.removeCallbacks(SOON);
         if (at == 0) { m.cancel(p); return; }
         at = Math.max(at, System.currentTimeMillis() + 200);
+        if (at - System.currentTimeMillis() < 600_000) App.MAIN.postDelayed(SOON, at - System.currentTimeMillis() + 30);      // to the second while Veyro is in memory; Android's alarm covers the rest
         if (Build.VERSION.SDK_INT < 31 || m.canScheduleExactAlarms()) m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
         else m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
     }
+    private static final Runnable SOON = new Runnable() { @Override public void run() { wake(App.get()); } };
     private static long min(long a, long b) { return a == 0 ? b : b == 0 ? a : Math.min(a, b); }
 
     static void channels(Context c) {
