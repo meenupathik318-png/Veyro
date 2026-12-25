@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * it asks: that needs no special access, and Android leaves out password boxes and protected screens by itself. Veyro asks only when you want it to look.
  */
 public final class Assistant extends VoiceInteractionService {
-    static final class Sight { Hands.Seen seen; Bitmap picture; String url = ""; final long at = SystemClock.elapsedRealtime(); }
+    static final class Sight { volatile Hands.Seen seen; volatile Bitmap picture; String url = ""; final long at = SystemClock.elapsedRealtime(); }
     private static volatile Assistant me;
     private static volatile Sight sight;
     private static volatile CountDownLatch waiting;
@@ -44,7 +44,10 @@ public final class Assistant extends VoiceInteractionService {
         final Assistant a = me;
         if (a == null) return null;
         Sight s = sight;
-        if (s != null && !Overlay.allowed(a)) return SystemClock.elapsedRealtime() - s.at < 180_000 ? s : null;      // our own panel is in front by now; this is from just before it opened
+        if (s != null && !Overlay.allowed(a)) {                                            // our own panel is in front by now; this is from just before it opened
+            for (int i = 0; i < 50 && (s.seen == null || s.picture == null) && SystemClock.elapsedRealtime() - s.at < 9000; i++) Hands.rest(150);
+            return SystemClock.elapsedRealtime() - s.at < 180_000 ? sure(s) : null;
+        }
         sight = null;
         Companion.hide(true);
         Hands.rest(220);
@@ -56,8 +59,10 @@ public final class Assistant extends VoiceInteractionService {
         waiting = null;
         Companion.hide(false);
         if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Looked: " + (s == null ? "nothing" : (s.seen == null ? "no words" : s.seen.app + " " + s.seen.items.size() + " items, secret " + s.seen.secret + ", unsure " + s.seen.unsure) + (s.picture == null ? ", no picture" : ", picture") + ", " + (SystemClock.elapsedRealtime() - s.at) + " ms"));
-        return s != null && s.seen == null && s.picture == null ? null : s;
+        return sure(s);
     }
+    /** The words are how Veyro knows that there's a password box. Without them the picture isn't used either. */
+    private static Sight sure(Sight s) { return s == null || s.seen == null ? null : s; }
     static void forget() { sight = null; }
 
     public static final class Sessions extends VoiceInteractionSessionService { @Override public VoiceInteractionSession onNewSession(Bundle b) { return new Session(this); } }
