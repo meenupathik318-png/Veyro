@@ -43,7 +43,7 @@ import java.util.Map;
 final class Doer {
     private Doer() {}
     private static int depth;
-    static final String NEEDS = "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again.";
+    static final String NEEDS = BuildConfig.HANDS ? "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again." : "This is Veyro lite, so I can't use other apps for you. The full version can, and it installs on top of this one.";
 
     /** A yes is needed first for things that delete more than one item. */
     static String question(Act a) {

@@ -166,6 +166,10 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
         answer.setText(t);
         answer.setTextSize(t.length() > 140 ? 17 : 20);
         orb.setPalette(ok ? "speaking" : "error");
+        if (!ok && (t.contains(Doer.NEEDS) || t.contains("in Settings") || t.contains("open Settings"))) {      // it says where to go, so it takes you there
+            buttons.removeAllViews();
+            buttons.addView(Ui.button(getContext(), "Open Veyro's settings", true, new OnClickListener() { @Override public void onClick(View v) { getContext().startActivity(new android.content.Intent(getContext(), MainActivity.class).putExtra("page", "settings").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); host.close(); } }), Ui.share());
+        }
         Voice.say(getContext(), t, new Runnable() { @Override public void run() {
             if (shut || voice.listening() || working) return;
             lastBusy = System.currentTimeMillis();

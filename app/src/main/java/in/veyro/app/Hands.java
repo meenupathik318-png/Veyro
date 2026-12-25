@@ -51,7 +51,7 @@ final class Hands {
 
     private static VeyroAccess a() {
         VeyroAccess a = VeyroAccess.on;
-        if (a == null) throw new Refused("I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again.");
+        if (a == null) throw new Refused(Doer.NEEDS);
         return a;
     }
     static boolean ready() { return VeyroAccess.on != null; }

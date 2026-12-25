@@ -248,7 +248,7 @@ final class Skills {
     // ---------------------------------------------------------------- anything else: look, act, check
     static String task(String goal, String context) {
         if (!App.get().cloud.configured()) throw new Refused("I need my AI brain to work through that. It's free: add your key in Settings.");
-        if (!Hands.ready()) throw new Refused("I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again.");
+        if (!Hands.ready()) throw new Refused(Doer.NEEDS);
         final Hands.Seen[] now = {null};
         Agent.Result r = new Agent(App.get().cloud).run(goal, context, new Agent.Body() {
             @Override public String see() { Hands.settle(3000); now[0] = Hands.look(); Hands.guard(now[0]); return now[0].lines(); }
