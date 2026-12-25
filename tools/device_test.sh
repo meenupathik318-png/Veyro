@@ -6,7 +6,8 @@ adb shell settings put global hide_error_dialogs 1; sleep 20
 adb logcat -c
 adb install -r -g out/debug.apk
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P android:get_usage_stats allow
-timeout 400 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt
+adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
+timeout 500 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
 adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -150 > $R/log.txt
 adb uninstall $P

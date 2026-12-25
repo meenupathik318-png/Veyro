@@ -77,7 +77,7 @@ final class Doer {
         switch (a.tool) {
             case "reply": return a.str("text");
             case "stop": Voice.hush(); return "";
-            case "help": return "Try: open WhatsApp. Search weather in Delhi. Start a 25 minute focus. Block Instagram. Remind me at 6 pm to call mom. Remember my locker is 12. Torch on. Set an alarm for 7. Call papa.";
+            case "help": return "Ask me anything, or try: open WhatsApp. Search weather in Delhi. Start a 25 minute focus. Block Instagram. Remind me at 6 pm to call mom. Remember my locker is 12. Torch on. Set an alarm for 7. Call papa.";
 
             // ---- apps and web
             case "open_application": case "switch_window": {
@@ -236,21 +236,30 @@ final class Doer {
             // ---- block list
             case "block": {
                 String name = a.str("name"), pkg = app.apps.find(name);
-                if (pkg == null) throw new Refused("I couldn't find an app called " + name + ". Websites can't be blocked on the phone in this version.");
+                String site = Grammar.siteUrl(name);
+                if (site != null) f.blockSite(site);
+                String sites = app.prefs.getBoolean("block_sites", false) ? "" : " To block the website too, switch on website blocking in Block.";
+                if (pkg == null && site != null) return cap(name) + " is on your website list." + sites;
+                if (pkg == null) throw new Refused("I couldn't find an app or website called " + name + ".");
                 if (app.apps.untouchable().contains(pkg)) throw new Refused("I never block " + app.apps.name(pkg) + ", so your phone stays usable.");
                 f.blockApp(pkg);
                 return app.apps.name(pkg) + " is blocked during focus." + blockNote(c);
             }
-            case "unblock": { String pkg = app.apps.find(a.str("name")); if (pkg == null || !f.blockedApps().contains(pkg)) throw new Refused(cap(a.str("name")) + " isn't on your block list."); f.unblockApp(pkg); return app.apps.name(pkg) + " is off your block list."; }
+            case "unblock": {
+                String pkg = app.apps.find(a.str("name")), site = Grammar.siteUrl(a.str("name")), host = site == null ? "" : site.replaceAll("^https?://(?:www\\.)?", "").replaceAll("/.*", "");
+                boolean had = f.blockedSites().contains(host);
+                if (had) f.unblockSite(host);
+                if (had && (pkg == null || !f.blockedApps().contains(pkg))) return cap(a.str("name")) + " is off your website list.";
+                if (pkg == null || !f.blockedApps().contains(pkg)) throw new Refused(cap(a.str("name")) + " isn't on your block list."); f.unblockApp(pkg); return app.apps.name(pkg) + " is off your block list."; }
             case "show_block_list": { List<String> l = new ArrayList<>(); for (String p : f.blockedApps()) l.add(app.apps.name(p)); return l.isEmpty() ? "Your block list is empty." : "Blocked during focus: " + join(l) + "."; }
 
             // ---- not on the phone yet: say so plainly
-            case "on_pc": throw new Refused("I can't reach your PC from the phone yet. That comes in a later version.");
+            case "on_pc": case "summarise_video": case "ask_video": case "find_in_video": throw new Refused("That can't be a step in a routine yet. Say it by itself.");
             case "take_screenshot": throw new Refused("I can't take screenshots in this version. Press power and volume down together.");
             case "lock_pc": case "sleep_pc": throw new Refused("I can't lock the phone in this version. Press the power button.");
             case "shutdown_pc": case "restart_pc": throw new Refused("Android doesn't let apps turn the phone off. Hold the power button.");
-            case "describe_screen": case "read_screen": case "read_aloud": case "explain_error": case "summarise_page": case "click_on": case "browser_click": case "type_into": case "type_text": case "scroll":
-                throw new Refused("I can't see or touch the screen in this version. That comes later.");
+            case "describe_screen": case "read_screen": case "read_aloud": case "explain_error": case "summarise_page": throw new Refused("Looking at the screen can't be a step in a routine. Say it by itself.");
+            case "click_on": case "browser_click": case "type_into": case "type_text": case "scroll": throw new Refused("I can look at the screen, but I can't tap or type in other apps.");
             case "read_notifications": throw new Refused("I can't read notifications in this version.");
             default: throw new Refused("That works on the PC, but not on the phone yet.");
         }

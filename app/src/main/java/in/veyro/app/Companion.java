@@ -38,6 +38,7 @@ public final class Companion extends Service {
     private String front = "";
     private long looked;
     private boolean ticking;
+    private int seconds;
     /** The app being covered right now, "" for none. */
     static String covering = "";
 
@@ -51,7 +52,8 @@ public final class Companion extends Service {
     /** Start, refresh or stop, whichever fits now. */
     static void update(Context c) {
         App a = App.get();
-        boolean wanted = a.focus.status().active || (a.focus.status().blocking && !a.focus.blockedApps().isEmpty()) || (a.bubble() && canOverlay(c));
+        SiteGuard.update(c);
+        boolean wanted = a.focus.status().active || (a.focus.status().blocking && (!a.focus.blockedApps().isEmpty() || a.prefs.getBoolean("block_sites", false))) || (a.bubble() && canOverlay(c));
         Intent i = new Intent(c, Companion.class);
         try {
             if (wanted) c.startForegroundService(i); else c.stopService(i);
@@ -95,6 +97,7 @@ public final class Companion extends Service {
         @Override public void run() {
             if (!ticking) return;
             refresh();
+            if (++seconds % 30 == 0 && App.get().focus.status().active) App.get().pc.soon(false);
             boolean busy = App.get().focus.status().active || App.get().focus.status().blocking;
             if (getSystemService(PowerManager.class).isInteractive() && busy) App.MAIN.postDelayed(this, 1000); else ticking = false;
         }

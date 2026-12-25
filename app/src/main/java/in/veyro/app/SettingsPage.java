@@ -10,11 +10,16 @@ import android.widget.LinearLayout;
 /** Every switch here does something. */
 final class SettingsPage extends MainActivity.Page {
     private MainActivity a;
-    private LinearLayout languages;
+    private LinearLayout languages, brain, pcCard;
+    private String drawn = "", busy = "";
 
     @Override View build(final MainActivity a) {
         this.a = a;
+        drawn = "";
         LinearLayout l = MainActivity.page(a, "Settings");
+        brain = Ui.card(a);
+        l.addView(brain, Ui.wide(a, 14));
+        pcCard = Ui.card(a);
         LinearLayout v = Ui.card(a);
         v.addView(Ui.title(a, "Voice"));
         v.addView(Ui.text(a, "The language you speak. Typed Hinglish always works.", 15, Ui.MUTED, false), Ui.wide(a, 4));
@@ -37,6 +42,8 @@ final class SettingsPage extends MainActivity.Page {
         q.addView(Ui.text(a, "Then a long press on home, or your phone's assistant gesture, opens Veyro. There's also a \u201cTalk to Veyro\u201d button you can add to quick settings.", 14, Ui.MUTED, false), Ui.wide(a, 8));
         l.addView(q, Ui.wide(a, 14));
 
+        l.addView(pcCard, Ui.wide(a, 14));
+
         LinearLayout d = Ui.card(a);
         d.addView(Ui.title(a, "Phone"));
         toggle(d, "calm", "Calm motion", "Keeps the clouds still. Uses the least battery.", false);
@@ -45,7 +52,7 @@ final class SettingsPage extends MainActivity.Page {
 
         LinearLayout p = Ui.card(a);
         p.addView(Ui.title(a, "Your data"));
-        p.addView(Ui.text(a, "Veyro has no internet permission, so nothing you save here can leave this phone. Your voice goes to the phone's own speech service (usually Google), as it does with the keyboard mic.", 15, Ui.MUTED, false), Ui.wide(a, 6));
+        p.addView(Ui.text(a, "Reminders, memories and focus stay on this phone, and on your PC if you pair it. Commands Veyro knows never leave the phone. What you say to the AI goes to Google Gemini (or Groq) with your own key, and Google may use what free accounts send to improve its products. Your voice goes to the phone's own speech service, as with the keyboard mic.", 15, Ui.MUTED, false), Ui.wide(a, 6));
         l.addView(p, Ui.wide(a, 14));
         l.addView(Ui.text(a, "Veyro " + version(), 14, Ui.MUTED, false), Ui.wide(a, 16));
         return MainActivity.scroll(a, l);
@@ -56,7 +63,98 @@ final class SettingsPage extends MainActivity.Page {
         card.addView(Ui.toggle(a, name, note, App.get().prefs.getBoolean(key, usual), new CompoundButton.OnCheckedChangeListener() { @Override public void onCheckedChanged(CompoundButton b, boolean on) { App.get().prefs.edit().putBoolean(key, on).apply(); if (key.equals("speak") && !on) Voice.hush(); } }), Ui.wide(a, 6));
     }
 
+    // ---------------------------------------------------------------- the AI brain
+    private void brain() {
+        final App app = App.get();
+        brain.removeAllViews();
+        brain.addView(Ui.title(a, "AI brain"));
+        boolean on = app.cloud.configured();
+        brain.addView(Ui.text(a, on ? "On. Ask or tell Veyro anything." : "This is what lets Veyro talk about anything. You need your own free key from Google. No card needed: don't turn on billing, and it can never cost you anything.", 15, on ? Ui.GREEN : Ui.MUTED, false), Ui.wide(a, 4));
+        if (!on) {
+            brain.addView(Ui.text(a, "1. Get the key, sign in with Google and tap Create API key\n2. Copy it\n3. Paste it here and save", 15, Ui.TEXT, false), Ui.wide(a, 10));
+            brain.addView(Ui.button(a, "Get my free key", true, new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))); } }), Ui.wide(a, 10));
+        }
+        provider("gemini", "Gemini key", "Chat, screen and videos");
+        if (on) {
+            provider("groq", "Groq key (optional)", "A second free allowance when Gemini's runs out, from console.groq.com");
+            toggle(brain, "ai_memory", "Let the AI use my memories", "Sends what you asked Veyro to remember along with your messages.", false);
+        }
+    }
+    private void provider(final String p, String name, String note) {
+        final App app = App.get();
+        if (app.cloud.has(p)) {
+            LinearLayout r = Ui.row(a), w = Ui.column(a);
+            w.addView(Ui.text(a, name.replace(" (optional)", ""), 16, Ui.TEXT, false));
+            w.addView(Ui.text(a, "Saved, encrypted on this phone", 14, Ui.MUTED, false));
+            r.addView(w, Ui.share());
+            r.addView(Ui.icon(a, R.drawable.ic_close, Ui.MUTED, "Remove " + name, new View.OnClickListener() { @Override public void onClick(View v) { app.keys.put(p, ""); app.cloud.forgetTrouble(); app.tell(); refresh(); } }), new LinearLayout.LayoutParams(Ui.dp(a, 48), Ui.dp(a, 48)));
+            brain.addView(r, Ui.wide(a, 8));
+            return;
+        }
+        final Ui.OnText save = new Ui.OnText() { @Override public void entered(final String t) {
+            busy = "Checking your key…";
+            refresh();
+            App.WORK.execute(new Runnable() { @Override public void run() {
+                String why = "";
+                try { String k = t.replaceAll("\\s", ""); if (k.length() < 20) throw new in.veyro.core.Refused("That's too short to be a key. Copy the whole thing."); app.cloud.check(p, k); app.keys.put(p, k); } catch (in.veyro.core.Refused e) { why = e.getMessage(); }
+                final String w = why;
+                App.MAIN.post(new Runnable() { @Override public void run() { busy = ""; app.tell(); if (!a.isDestroyed()) { refresh(); android.widget.Toast.makeText(a, w.isEmpty() ? "Veyro's AI brain is on." : w, android.widget.Toast.LENGTH_LONG).show(); } } });
+            } });
+        } };
+        final android.widget.EditText f = Ui.field(a, "Paste your " + name, save);
+        f.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        f.setTypeface(Ui.PLAIN);
+        f.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        if (android.os.Build.VERSION.SDK_INT >= 26) f.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        LinearLayout r = Ui.row(a);
+        r.addView(f, Ui.share());
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
+        sp.leftMargin = Ui.dp(a, 8);
+        r.addView(Ui.button(a, "Save", false, new View.OnClickListener() { @Override public void onClick(View v) { Ui.submit(f, save); } }), sp);
+        brain.addView(r, Ui.wide(a, 12));
+        brain.addView(Ui.text(a, busy.isEmpty() ? note : busy, 14, Ui.MUTED, false), Ui.wide(a, 4));
+    }
+
+    // ---------------------------------------------------------------- your PC
+    private void pc() {
+        final App app = App.get();
+        pcCard.removeAllViews();
+        pcCard.addView(Ui.title(a, "Your PC"));
+        if (app.pc.pc() != null) {
+            pcCard.addView(Ui.text(a, "Paired with " + app.pc.pc().name + ". " + app.pc.state, 15, Ui.MUTED, false), Ui.wide(a, 4));
+            pcCard.addView(Ui.text(a, "Try: \u201con my PC, open Notepad\u201d.", 15, Ui.MUTED, false), Ui.wide(a, 4));
+            LinearLayout r = Ui.row(a);
+            r.addView(Ui.button(a, "Sync now", false, new View.OnClickListener() { @Override public void onClick(View v) { app.pc.state = "Syncing…"; app.pc.soon(true); refresh(); } }), Ui.share());
+            LinearLayout.LayoutParams g = Ui.share();
+            g.leftMargin = Ui.dp(a, 8);
+            r.addView(Ui.button(a, "Unpair", false, new View.OnClickListener() { @Override public void onClick(View v) { app.pc.unpair(); } }), g);
+            pcCard.addView(r, Ui.wide(a, 10));
+            return;
+        }
+        pcCard.addView(Ui.text(a, "Share memories, reminders and focus sessions, and give your PC commands from here. Needs Veyro 1.1 on the PC and the same Wi-Fi.", 15, Ui.MUTED, false), Ui.wide(a, 4));
+        pcCard.addView(Ui.text(a, "On the PC open Settings, Your phone, Pair a phone. Scan the code with your camera, or type it here:", 15, Ui.MUTED, false), Ui.wide(a, 8));
+        final android.widget.EditText host = Ui.field(a, "PC address, like 192.168.1.5", new Ui.OnText() { @Override public void entered(String t) { } });
+        final android.widget.EditText code = Ui.field(a, "12-letter code", new Ui.OnText() { @Override public void entered(String t) { } });
+        host.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        code.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        pcCard.addView(host, Ui.wide(a, 10));
+        pcCard.addView(code, Ui.wide(a, 8));
+        pcCard.addView(Ui.button(a, "Pair with PC", false, new View.OnClickListener() { @Override public void onClick(View v) { if (host.length() > 0 && code.length() > 0) pair(code.getText().toString(), host.getText().toString()); } }), Ui.wide(a, 10));
+    }
+    void pair(final String code, final String host) {
+        final App app = App.get();
+        android.widget.Toast.makeText(a, "Pairing…", android.widget.Toast.LENGTH_SHORT).show();
+        App.WORK.execute(new Runnable() { @Override public void run() {
+            String why = "Paired with your PC.";
+            try { app.pc.pair(code, host); } catch (in.veyro.core.Refused e) { why = e.getMessage(); } catch (java.io.IOException | NumberFormatException e) { why = "I couldn't reach that PC. Check the address, and that both are on the same Wi-Fi."; }
+            final String w = why;
+            App.MAIN.post(new Runnable() { @Override public void run() { app.tell(); if (!a.isDestroyed()) android.widget.Toast.makeText(a, w, android.widget.Toast.LENGTH_LONG).show(); } });
+        } });
+    }
+
     @Override void refresh() {
+        String key = App.get().cloud.has("gemini") + "|" + App.get().cloud.has("groq") + "|" + busy + "|" + App.get().pc.state + "|" + (App.get().pc.pc() != null);
+        if (!key.equals(drawn)) { drawn = key; brain(); pc(); }                            // not while you're typing in one of the fields
         languages.removeAllViews();
         for (final String[] x : new String[][]{{"en-IN", "English"}, {"hi-IN", "Hindi"}}) {
             LinearLayout.LayoutParams lp = Ui.share();

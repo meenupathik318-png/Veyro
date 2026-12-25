@@ -484,6 +484,8 @@ public final class FocusEngine {
     public synchronized void blockApp(String pkg) { if (!list("blocked_apps").contains(pkg)) { list("blocked_apps").add(pkg); commit("blocklist"); } }
     public synchronized void unblockApp(String pkg) { guard("unblock apps"); if (list("blocked_apps").remove(pkg)) commit("blocklist"); }
     public synchronized boolean isAppBlocked(String pkg) { return status().blocking && list("blocked_apps").contains(pkg); }
+    public synchronized boolean hasBlockedSites() { return !list("blocked_sites").isEmpty(); }
+    public synchronized List<String> blockedSites() { List<String> l = new ArrayList<>(); for (Object o : list("blocked_sites")) l.add((String) o); return l; }
     /** True for a page on the list, including its subdomains: "m.youtube.com/shorts" for "youtube.com". */
     public synchronized boolean isSiteBlocked(String address) {
         if (!status().blocking) return false;

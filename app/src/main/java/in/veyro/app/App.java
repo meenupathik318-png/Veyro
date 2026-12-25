@@ -22,6 +22,12 @@ public final class App extends Application {
     Understander mind;
     SharedPreferences prefs;
     Apps apps;
+    Keys keys;
+    in.veyro.core.Cloud cloud;
+    in.veyro.core.Persona persona;
+    PcLink pc;
+    /** Everything that waits for a network, so the screen never does. */
+    static final java.util.concurrent.ExecutorService WORK = java.util.concurrent.Executors.newCachedThreadPool();
     private final List<OnChange> watchers = new ArrayList<>();
 
     static App get() { return me; }
@@ -36,14 +42,18 @@ public final class App extends Application {
         mind = new Understander(store, clock);
         prefs = getSharedPreferences("settings", Context.MODE_PRIVATE);
         apps = new Apps(this);
-        store.changed = new Runnable() { @Override public void run() { tell(); } };
-        focus.listen(new FocusEngine.Listener() { @Override public void onFocus(String event) { Alarms.onFocus(App.this, event); tell(); } });
+        keys = new Keys(prefs);
+        cloud = new in.veyro.core.Cloud(new in.veyro.core.Cloud.Keys() { @Override public String key(String provider) { return keys.get(provider); } });
+        persona = new in.veyro.core.Persona(cloud);
+        pc = new PcLink(this);
+        store.changed = new Runnable() { @Override public void run() { tell(); pc.soon(false); } };
+        focus.listen(new FocusEngine.Listener() { @Override public void onFocus(String event) { Alarms.onFocus(App.this, event); tell(); pc.soon(false); } });
         focus.tick();
     }
 
     void watch(OnChange w) { if (!watchers.contains(w)) watchers.add(w); }
     void unwatch(OnChange w) { watchers.remove(w); }
-    private void tell() {
+    void tell() {
         MAIN.post(new Runnable() { @Override public void run() { for (OnChange w : new ArrayList<>(watchers)) w.changed(); } });
     }
 
@@ -51,5 +61,7 @@ public final class App extends Application {
     boolean speaks() { return prefs.getBoolean("speak", true); }
     boolean handsFree() { return prefs.getBoolean("hands_free", false); }
     boolean bubble() { return prefs.getBoolean("bubble", false); }
+    /** The YouTube video you shared last. */
+    String video() { return prefs.getString("video", ""); }
     boolean calm() { return prefs.getBoolean("calm", false); }
 }

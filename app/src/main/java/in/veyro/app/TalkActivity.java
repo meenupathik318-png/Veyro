@@ -20,6 +20,26 @@ public final class TalkActivity extends Activity implements Voice.Ear, Brain.Scr
     private OrbView orb;
     private TextView you, answer;
     private boolean asking;
+    /** Shows an answer that was worked out while the sheet was closed. */
+    static void answer(android.content.Context c, String text, boolean ok) {
+        Intent i = new Intent(c, TalkActivity.class).putExtra("answer", text).putExtra("ok", ok).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { c.startActivity(i); } catch (RuntimeException ignored) { }
+        Alarms.answer(c, text);                                                           // also as a notification, in case Android keeps the sheet closed
+    }
+    private boolean takes(Intent i) {
+        if (i == null) return false;
+        if (i.hasExtra("answer")) {
+            getSystemService(android.app.NotificationManager.class).cancel(4);
+            voice.cancel();
+            App.MAIN.removeCallbacks(leave);
+            you.setText("");
+            veyro(i.getStringExtra("answer"), i.getBooleanExtra("ok", true));
+            i.removeExtra("answer");
+            return true;
+        }
+        if (Intent.ACTION_SEND.equals(i.getAction()) && i.getStringExtra(Intent.EXTRA_TEXT) != null) { voice.cancel(); App.MAIN.removeCallbacks(leave); String t = i.getStringExtra(Intent.EXTRA_TEXT); i.setAction(null); Brain.shared(this, t, this); return true; }
+        return false;
+    }
     private final Runnable leave = new Runnable() { @Override public void run() { finish(); } };
 
     @Override protected void onCreate(Bundle b) {
@@ -38,10 +58,14 @@ public final class TalkActivity extends Activity implements Voice.Ear, Brain.Scr
         you = Ui.text(this, "", 18, Ui.TEXT, false);
         you.setGravity(Gravity.CENTER);
         l.addView(you, Ui.wide(this, 6));
-        answer = Ui.text(this, "", 16, Ui.MUTED, false);
+        answer = Ui.text(this, "", 17, 0xffd9e9fa, false);
         answer.setGravity(Gravity.CENTER);
         answer.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        l.addView(answer, Ui.wide(this, 6));
+        answer.setTextIsSelectable(true);
+        final int tall = getResources().getDisplayMetrics().heightPixels * 2 / 5;
+        android.widget.ScrollView s1 = new android.widget.ScrollView(this) { @Override protected void onMeasure(int w, int h) { super.onMeasure(w, MeasureSpec.makeMeasureSpec(tall, MeasureSpec.AT_MOST)); } };
+        s1.addView(answer);
+        l.addView(s1, Ui.wide(this, 6));
         LinearLayout row = Ui.row(this);
         final Ui.OnText send = new Ui.OnText() { @Override public void entered(String t) { Brain.handle(TalkActivity.this, t, TalkActivity.this); } };
         final EditText field = Ui.field(this, "Or type here", send);
@@ -63,9 +87,9 @@ public final class TalkActivity extends Activity implements Voice.Ear, Brain.Scr
         field.clearFocus();
         l.setFocusableInTouchMode(true);
         l.requestFocus();
-        hear();
+        if (!takes(getIntent())) hear();
     }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); hear(); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (!takes(i)) hear(); }
 
     private void hear() {
         App.MAIN.removeCallbacks(leave);
@@ -88,6 +112,7 @@ public final class TalkActivity extends Activity implements Voice.Ear, Brain.Scr
 
     // ---- answering
     @Override public void you(String t) { asking = false; you.setText(t); answer.setText(""); }
+    @Override public void thinking() { answer.setText("Thinking…"); orb.setPalette("thinking"); }
     @Override public void ask() { asking = true; }
     @Override public void veyro(final String t, boolean ok) {
         answer.setText(t);
@@ -97,7 +122,7 @@ public final class TalkActivity extends Activity implements Voice.Ear, Brain.Scr
             @Override public void run() {
                 if (isDestroyed()) return;
                 orb.setPalette("idle");
-                if (asking || App.get().handsFree()) { if (visible) hear(); } else App.MAIN.postDelayed(leave, stay ? 6000 : Math.max(1500, App.get().speaks() ? 1200 : t.length() * 60L));
+                if (asking || App.get().handsFree()) { if (visible) hear(); } else App.MAIN.postDelayed(leave, stay ? 8000 : t.length() > 80 ? 20000 : Math.max(2500, App.get().speaks() ? 1500 : t.length() * 70L));
             }
         });
     }

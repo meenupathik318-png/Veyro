@@ -20,7 +20,8 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Shared logic
         run: |
-          mkdir -p /tmp/core out && javac --release 8 -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/test -name '*.java')
+          mkdir -p /tmp/core out && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/test -name '*.java')
+          java -cp /tmp/core AiTest | tee out/ai.txt
           java -cp /tmp/core Score core/test/assets/cases.json | tee out/sentences.txt || true
       - name: Build
         run: |

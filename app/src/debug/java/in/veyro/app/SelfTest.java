@@ -31,11 +31,97 @@ public final class SelfTest extends Instrumentation {
     private void rest(int ms) { SystemClock.sleep(ms); }
 
     private String tell(final String text) {
-        said = "";
+        said = ""; waiting = false;
         runOnMainSync(new Runnable() { @Override public void run() {
-            Brain.handle(screen, text, new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } });
+            Brain.handle(screen, text, new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { waiting = true; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } });
         } });
+        for (int i = 0; i < 60 && waiting && said.isEmpty(); i++) rest(250);
         return said;
+    }
+    private volatile boolean waiting;
+
+    /** A pretend AI on this phone, so the whole path is tested without anyone's key. */
+    private final List<String> asked = java.util.Collections.synchronizedList(new ArrayList<String>());
+    private java.net.ServerSocket pretend(final int code) throws Exception {
+        final java.net.ServerSocket s = new java.net.ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1"));
+        new Thread() { @Override public void run() {
+            while (true) try (java.net.Socket c = s.accept()) {
+                InputStream in = c.getInputStream();
+                StringBuilder head = new StringBuilder();
+                for (int b; !head.toString().endsWith("\r\n\r\n") && (b = in.read()) >= 0; ) head.append((char) b);
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)content-length: (\\d+)").matcher(head);
+                byte[] body = new byte[m.find() ? Integer.parseInt(m.group(1)) : 0];
+                for (int n = 0, r; n < body.length && (r = in.read(body, n, body.length - n)) > 0; ) n += r;
+                String t = new String(body, "UTF-8"), last = t.substring(Math.max(0, t.length() - 700)), say;
+                asked.add(t);
+                if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
+                else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
+                else if (t.contains("image_url")) say = choice("You're looking at the home screen.");
+                else if (last.contains("motivate")) say = choice("{\"actions\":[],\"say\":\"You've already started, and that's the hard part. Do one small page now.\"}");
+                else if (last.contains("dark in here")) say = choice("{\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}},{\"tool\":\"unlock_bank\",\"args\":{}}],\"say\":\"Made it calmer.\"}");
+                else say = choice("{\"actions\":[],\"say\":\"I'm good! What are you working on?\"}");
+                byte[] o = say.getBytes("UTF-8");
+                c.getOutputStream().write(("HTTP/1.1 " + code + " OK\r\nContent-Type: application/json\r\nContent-Length: " + o.length + "\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
+                c.getOutputStream().write(o);
+            } catch (Exception e) { if (s.isClosed()) return; }
+        } }.start();
+        return s;
+    }
+    private static String choice(String t) { return "{\"choices\":[{\"message\":{\"content\":" + Json.write(t) + "}}]}"; }
+
+    private static boolean resolves(String host) { try { return java.net.InetAddress.getAllByName(host).length > 0; } catch (java.io.IOException e) { return false; } }
+
+    private void brain(App app) throws Exception {
+        check("without a key it says how to get one", tell("motivate me a little").contains("Settings") && !fine, said);
+        page("settings");
+        java.net.ServerSocket s = pretend(200);
+        String at = "http://127.0.0.1:" + s.getLocalPort();
+        app.cloud.at("gemini", at).at("video", at + "/interactions");
+        app.keys.put("gemini", "test-key-test-key-test-key");
+        check("key is stored encrypted", !app.prefs.getAll().toString().contains("test-key") && new Keys(app.prefs).get("gemini").startsWith("test-key"), app.prefs.getAll());
+        check("AI chat", tell("motivate me a little").contains("hard part") && fine, said);
+        check("AI small talk", tell("how are you").contains("I'm good"), said);
+        check("it remembers what was said", asked.get(asked.size() - 1).contains("hard part"), "no history");
+        check("memories stay home unless allowed", !asked.toString().contains("locker"), "sent");
+        check("AI picks safe actions", tell("it's too dark in here for me").equals("Made it calmer."), said);
+        check("clear commands don't need the AI", tell("what time is it").startsWith("It's "), said);
+        check("no video yet", tell("summarize this video").contains("Share a YouTube video"), said);
+        getTargetContext().startActivity(new Intent(Intent.ACTION_SEND).setClass(getTargetContext(), TalkActivity.class).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Look https://youtu.be/dQw4w9WgXcQ?si=x").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        rest(3000);
+        check("shared video", String.valueOf(app.store.talk(1)).contains("engines work"), app.store.talk(1));
+        picture("video");
+        front();
+        check("asks about the video", tell("what does he say at 2:30").contains("engines"), said);
+        final int before = asked.size();
+        runOnMainSync(new Runnable() { @Override public void run() { Brain.handle(screen, "what's on my screen", new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { } @Override public void veyro(String t, boolean ok) { said = t; } }); } });
+        boolean saw = false;
+        for (int i = 0; i < 40 && !saw; i++) { rest(500); saw = String.valueOf(app.store.talk(1)).contains("home screen"); }
+        check("looks at the screen", saw && asked.get(asked.size() - 1).length() > 15000, app.store.talk(1) + " " + (asked.size() - before));
+        rest(700);
+        picture("look");
+        s.close();
+        front();
+        check("no connection is said plainly", tell("motivate me again").contains("internet") && !fine, said);
+        page("settings");
+    }
+
+    private void sites(App app) throws Exception {
+        boolean online = resolves("example.com") && resolves("m.youtube.com");
+        log.append("      online: ").append(online).append(", VPN allowed: ").append(SiteGuard.allowed(getTargetContext())).append('\n');
+        app.prefs.edit().putBoolean("block_sites", true).apply();
+        check("focus with website blocking", tell("start a 25 minute focus timer").contains("25 minutes"), said);
+        for (int i = 0; i < 20 && !SiteGuard.running; i++) rest(300);
+        rest(1500);
+        check("website blocking runs", SiteGuard.running, "not running");
+        if (online) {
+            check("youtube.com is blocked", !resolves("music.youtube.com") && !resolves("www.instagram.com"), "it opened");
+            check("other sites work", resolves("wikipedia.org") && resolves("www.google.com"), "they didn't");
+        }
+        tell("stop the timer");
+        for (int i = 0; i < 20 && SiteGuard.running; i++) rest(300);
+        rest(1500);
+        check("free again after focus", !SiteGuard.running && (!online || resolves("www.reddit.com")), SiteGuard.running);
+        app.prefs.edit().putBoolean("block_sites", false).apply();
     }
     private void picture(String name) throws Exception {
         rest(900);
@@ -126,9 +212,10 @@ public final class SelfTest extends Instrumentation {
         check("paused", tell("pause the timer").contains("Paused") && app.focus.status().paused, said);
         tell("resume the timer");
         check("ended", tell("stop the focus session").contains("ended") && !app.focus.status().active, said);
+        brain(app);
+        sites(app);
         page("block");
         page("memory");
-        page("settings");
 
         // blocking a real app: any one that has an icon and isn't essential
         String victim = null;

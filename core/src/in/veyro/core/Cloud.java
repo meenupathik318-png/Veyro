@@ -1,0 +1,194 @@
+package in.veyro.core;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The free AI models, with your own free key: Google Gemini first, Groq as a second. When one model's free allowance runs out it moves to the next.
+ * Model names change every few months, so the ones below are only preferences: each provider is asked what your key can use.
+ */
+public final class Cloud {
+    public interface Keys { String key(String provider); }
+    public static final String[] PROVIDERS = {"gemini", "groq"};
+    private static final Map<String, String[]> MODELS = new HashMap<>();
+    static {
+        MODELS.put("gemini text", new String[]{"gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"});
+        MODELS.put("gemini vision", new String[]{"gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"});
+        MODELS.put("groq text", new String[]{"openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"});
+    }
+    private final Keys keys;
+    private final Map<String, String> bases = new HashMap<>();
+    private final Map<String, List<String>> have = new HashMap<>();
+    private final Map<String, Long> resting = new HashMap<>();
+    private String why = "";
+
+    public Cloud(Keys keys) {
+        this.keys = keys;
+        bases.put("gemini", "https://generativelanguage.googleapis.com/v1beta/openai");
+        bases.put("groq", "https://api.groq.com/openai/v1");
+        bases.put("video", "https://generativelanguage.googleapis.com/v1beta/interactions");
+    }
+    /** For tests: talk to another address. */
+    public Cloud at(String name, String url) { bases.put(name, url); return this; }
+
+    public boolean configured() { for (String p : PROVIDERS) if (has(p)) return true; return false; }
+    public boolean has(String provider) { String k = keys.key(provider); return k != null && !k.isEmpty(); }
+    public synchronized void forgetTrouble() { resting.clear(); have.clear(); why = ""; }
+
+    private boolean awake(String name) { Long until = resting.get(name); return until == null || System.currentTimeMillis() >= until; }
+    private void rest(String name, long seconds) { resting.put(name, System.currentTimeMillis() + seconds * 1000); }
+
+    private synchronized List<String[]> choices(String job) {
+        List<String[]> out = new ArrayList<>();
+        for (String p : PROVIDERS) {
+            String[] want = MODELS.get(p + " " + job);
+            if (want == null || !has(p) || !awake(p)) continue;
+            List<String> can = have.get(p), use = new ArrayList<>();
+            for (String m : want) if (can == null || can.contains(m)) use.add(m);
+            if (use.isEmpty()) {                                                          // every name we know was retired: take a lookalike
+                List<String> like = new ArrayList<>();
+                for (String m : can) if (m.matches(p.equals("gemini") ? "gemini-[\\d.]+-flash(?:-lite)?" : ".*(?:gpt-oss|qwen).*")) like.add(m);
+                Collections.sort(like, Collections.reverseOrder());
+                use.addAll(like.subList(0, Math.min(2, like.size())));
+            }
+            for (String m : use) if (awake(m)) out.add(new String[]{p, m});
+        }
+        return out;
+    }
+
+    /** Checks a key by asking which models it can use. Throws Refused with the reason if it doesn't work. */
+    public void check(String provider, String key) {
+        try {
+            Answer a = send(bases.get(provider) + "/models", null, provider, key, 15000);
+            if (a.code == 400 || a.code == 401 || a.code == 403) throw new Refused("That key wasn't accepted. Copy the whole key and try again.");
+            if (a.code != 200) throw new Refused("The key couldn't be checked right now (error " + a.code + "). Try again in a minute.");
+            List<String> l = new ArrayList<>();
+            for (Object o : Json.list(Json.object(a.body).get("data"))) l.add(Json.str(Json.map(o), "id", "").replaceFirst("^models/", ""));
+            synchronized (this) { if (!l.isEmpty()) have.put(provider, l); resting.clear(); }
+        } catch (IOException | IllegalArgumentException e) { throw new Refused("I couldn't reach the internet to check that key."); }
+    }
+    private void discover() {
+        for (String p : PROVIDERS) if (has(p) && !have.containsKey(p)) { try { check(p, keys.key(p)); } catch (Refused ignored) { } }
+    }
+
+    static final class Answer { int code; String body; }
+    private static Answer send(String url, String json, String provider, String key, int timeout) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(timeout);
+            c.setInstanceFollowRedirects(false);                                          // a key never follows a redirect somewhere else
+            if (url.endsWith("/interactions")) c.setRequestProperty("x-goog-api-key", key); else c.setRequestProperty("Authorization", "Bearer " + key);
+            c.setRequestProperty("User-Agent", "Veyro-Android");
+            if (json != null) {
+                c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json");
+                byte[] b = json.getBytes(Link.UTF8);
+                c.setFixedLengthStreamingMode(b.length);
+                c.getOutputStream().write(b);
+            }
+            Answer a = new Answer();
+            a.code = c.getResponseCode();
+            InputStream in = a.code >= 400 ? c.getErrorStream() : c.getInputStream();
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            if (in != null) for (int n; (n = in.read(buf)) > 0 && o.size() < 4_000_000; ) o.write(buf, 0, n);
+            a.body = new String(o.toByteArray(), Link.UTF8);
+            return a;
+        } finally { c.disconnect(); }
+    }
+
+    private synchronized void trouble(String provider, String model, Answer a) {
+        String name = provider.equals("gemini") ? "Gemini" : "Groq";
+        if (a.code == 429) {
+            boolean day = Text.p("per ?day|RPD|TPD|daily").matcher(a.body).find();
+            rest(model, day ? 3600 : 25);
+            why = day ? "Today's free " + name + " allowance is used up. It comes back tomorrow." : name + " is busy for a few seconds. Try again shortly.";
+        } else if (a.code == 401 || a.code == 403) { rest(provider, 600); why = name + " didn't accept your key. Check it in Settings."; }
+        else if (a.code == 400 || a.code == 404 || a.code == 410) { rest(model, 86400); why = name + " doesn't offer the model I tried."; }
+        else { rest(model, 30); why = name + " has a problem right now. Try again in a minute."; }
+    }
+
+    public static Map<String, Object> message(String role, Object content) { Map<String, Object> m = new LinkedHashMap<>(); m.put("role", role); m.put("content", content); return m; }
+
+    /** The first available model's answer. Throws Refused, with a plain reason, when none could. */
+    public String chat(List<Map<String, Object>> messages, boolean json, String job, int most) {
+        if (!configured()) throw new Refused("My AI brain isn't set up yet. Open Settings and add your free key.");
+        discover();
+        for (String[] pm : choices(job)) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("model", pm[1]); body.put("messages", messages); body.put("max_tokens", most); body.put("temperature", json ? 0.3 : 0.4); body.put("reasoning_effort", "low");
+            if (json) body.put("response_format", Collections.singletonMap("type", "json_object"));
+            for (int attempt = 0; attempt < 2; attempt++) {
+                try {
+                    Answer a = send(bases.get(pm[0]) + "/chat/completions", Json.write(body), pm[0], keys.key(pm[0]), job.equals("vision") ? 45000 : 25000);
+                    if (a.code == 400 && attempt == 0) { body.remove("reasoning_effort"); body.remove("response_format"); continue; }
+                    if (a.code != 200) { trouble(pm[0], pm[1], a); break; }
+                    List<Object> c = Json.list(Json.object(a.body).get("choices"));
+                    String text = c.isEmpty() ? "" : Json.str(Json.map(Json.map(c.get(0)).get("message")), "content", "").trim();
+                    if (!text.isEmpty()) return text;
+                    break;
+                } catch (IOException e) { why = "I can't reach the internet right now, so only my built-in commands work."; if (e instanceof java.net.UnknownHostException) throw new Refused(why); break; }
+                  catch (IllegalArgumentException e) { why = "The answer came back broken. Try again."; break; }
+            }
+        }
+        throw new Refused(why.isEmpty() ? "No free AI model is available right now." : why);
+    }
+
+    /** Ask about one picture (JPEG, base64). */
+    public String look(String question, String jpeg, String system) {
+        if (!has("gemini")) throw new Refused("Looking at the screen needs a free Gemini key. Add it in Settings.");
+        Map<String, Object> t = new LinkedHashMap<>(), i = new LinkedHashMap<>();
+        t.put("type", "text"); t.put("text", question);
+        i.put("type", "image_url"); i.put("image_url", Collections.singletonMap("url", "data:image/jpeg;base64," + jpeg));
+        return chat(Arrays.asList(message("system", system), message("user", Arrays.<Object>asList(t, i))), false, "vision", 1500);
+    }
+
+    /** Gemini watches a public YouTube video, picture and sound, and answers. */
+    public String watch(String url, String question) {
+        if (!has("gemini")) throw new Refused("Watching videos needs a free Gemini key. Add it in Settings.");
+        discover();
+        for (String[] pm : choices("vision")) {
+            if (!pm[0].equals("gemini")) continue;
+            Map<String, Object> t = new LinkedHashMap<>(), v = new LinkedHashMap<>(), body = new LinkedHashMap<>();
+            t.put("type", "text"); t.put("text", question);
+            v.put("type", "video"); v.put("uri", url);
+            body.put("model", pm[1]); body.put("store", false); body.put("input", Arrays.<Object>asList(t, v));
+            try {
+                Answer a = send(bases.get("video"), Json.write(body), "gemini", keys.key("gemini"), 150000);
+                if (a.code != 200) { trouble(pm[0], pm[1], a); continue; }
+                String text = words(Json.parse(a.body));
+                if (!text.isEmpty()) return text;
+            } catch (IOException e) { why = "I couldn't reach the internet, or the video took too long."; } catch (IllegalArgumentException e) { why = "The answer came back broken. Try again."; }
+        }
+        throw new Refused(why.isEmpty() ? "Gemini couldn't watch that video. It has to be public." : why);
+    }
+    /** The model's words, wherever the reply keeps them. */
+    static String words(Object reply) {
+        String direct = Json.str(Json.map(reply), "output_text", "");
+        if (!direct.isEmpty()) return direct.trim();
+        StringBuilder b = new StringBuilder();
+        walk(reply, false, b);
+        return b.toString().trim();
+    }
+    private static void walk(Object n, boolean in, StringBuilder b) {
+        if (n instanceof List) { for (Object o : (List<?>) n) walk(o, in, b); return; }
+        if (!(n instanceof Map)) return;
+        Map<String, Object> m = Json.map(n);
+        String kind = Json.str(m, "type", "");
+        if (kind.equals("thought") || kind.equals("user_input")) return;
+        boolean now = in || kind.equals("model_output") || "model".equals(m.get("role"));
+        if (now && m.get("text") instanceof String) b.append(b.length() > 0 ? "\n" : "").append(m.get("text"));
+        for (Map.Entry<String, Object> e : m.entrySet()) if (!e.getKey().equals("input")) walk(e.getValue(), now || e.getKey().equals("outputs") || e.getKey().equals("output"), b);
+    }
+}

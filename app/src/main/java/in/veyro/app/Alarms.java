@@ -61,6 +61,12 @@ public final class Alarms extends BroadcastReceiver {
         return PendingIntent.getActivity(c, page.hashCode(), new Intent(c, MainActivity.class).putExtra("page", page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    static void answer(Context c, String text) {
+        channels(c);
+        c.getSystemService(NotificationManager.class).notify(4, new Notification.Builder(c, QUIET).setSmallIcon(R.drawable.ic_cloud).setContentTitle("Veyro").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
+                .setAutoCancel(true).setContentIntent(opens(c, "home")).build());
+    }
+
     private static void show(Context c, String channel, int id, String title, String text) {
         channels(c);
         c.getSystemService(NotificationManager.class).notify(id, new Notification.Builder(c, channel).setSmallIcon(R.drawable.ic_cloud).setContentTitle(title).setContentText(text)

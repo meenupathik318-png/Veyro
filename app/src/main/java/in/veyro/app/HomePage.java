@@ -24,6 +24,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     private TextView hint, live;
     private android.widget.ImageView mic;
     private boolean asking;
+    private LinearLayout brain;
 
     @Override View build(final MainActivity a) {
         this.a = a;
@@ -54,12 +55,19 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         ideas.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = Ui.row(a);
         chips.setPadding(p, 0, p, 0);
-        for (final String s : new String[]{"Start a 25 minute focus", "What's the time?", "Torch on", "How long did I focus this week?", "Help"}) {
+        for (final String s : new String[]{"Tell me something interesting", "Start a 25 minute focus", "What's on my screen?", "Torch on", "Help me plan my day"}) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.rightMargin = p / 2;
             chips.addView(Ui.chip(a, s, false, new View.OnClickListener() { @Override public void onClick(View v) { Brain.handle(a, s, HomePage.this); } }), lp);
         }
         ideas.addView(chips);
+        brain = Ui.card(a);
+        brain.addView(Ui.text(a, "Give Veyro its AI brain", 17, Ui.TEXT, true));
+        brain.addView(Ui.text(a, "Then it can talk about anything, like on your PC. It's free and takes a minute.", 15, Ui.MUTED, false), Ui.wide(a, 4));
+        brain.addView(Ui.button(a, "Set it up", true, new View.OnClickListener() { @Override public void onClick(View v) { a.open("settings"); } }), Ui.wide(a, 12));
+        LinearLayout.LayoutParams bp = Ui.wide(a, 0);
+        bp.setMargins(p, 0, p, p * 3 / 4);
+        low.addView(brain, bp);
         low.addView(ideas);
         LinearLayout row = Ui.row(a);
         row.setPadding(p, p * 3 / 4, p, p);
@@ -82,6 +90,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     }
 
     private void idle() {
+        brain.setVisibility(App.get().cloud.configured() ? View.GONE : View.VISIBLE);
         orb.setPalette("idle");
         mic.setImageResource(R.drawable.ic_mic);
         mic.setContentDescription("Talk to Veyro");
@@ -128,6 +137,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     @Override public void failed(String why) { drop(); idle(); hint.setText(why.isEmpty() ? "I didn't hear anything. Tap the mic to try again." : why); }
 
     @Override public void you(String t) { asking = false; line(t, true, true); }
+    @Override public void thinking() { orb.setPalette("thinking"); hint.setText("Thinking…"); }
     @Override public void ask() { asking = true; }
     @Override public void veyro(String t, boolean ok) {
         line(t, false, ok);

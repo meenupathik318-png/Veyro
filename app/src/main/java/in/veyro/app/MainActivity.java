@@ -32,6 +32,7 @@ public final class MainActivity extends Activity implements App.OnChange {
         edgeToEdge(this);
         build();
         show(b != null ? b.getInt("at") : index(getIntent()));
+        if (b == null) pairing(getIntent());
     }
 
     private void build() {
@@ -76,7 +77,16 @@ public final class MainActivity extends Activity implements App.OnChange {
     }
 
     private static int index(Intent i) { return i == null || i.getStringExtra("page") == null ? 0 : Math.max(0, java.util.Arrays.asList(KEYS).indexOf(i.getStringExtra("page"))); }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (i.hasExtra("page")) show(index(i)); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (i.hasExtra("page")) show(index(i)); pairing(i); }
+    /** The QR code on the PC opens this. Always asks: a web page could hold such a link too. */
+    private void pairing(Intent i) {
+        if (i == null || i.getData() == null || !"veyro".equals(i.getData().getScheme())) return;
+        final String link = i.getData().toString();
+        i.setData(null);
+        show(4);
+        new android.app.AlertDialog.Builder(this).setTitle("Pair with your PC?").setMessage("Only continue if you just scanned the code in Veyro on your own PC, at " + android.net.Uri.parse(link).getQueryParameter("h") + ".")
+                .setPositiveButton("Pair", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { ((SettingsPage) pages[4]).pair(link, ""); } }).setNegativeButton("Cancel", null).show();
+    }
     void open(String page) { show(java.util.Arrays.asList(KEYS).indexOf(page)); }
 
     private void show(int n) {
@@ -99,11 +109,12 @@ public final class MainActivity extends Activity implements App.OnChange {
     @Override public void onBackPressed() { if (at != 0) show(0); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("at", at); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); for (Page p : pages) p.view = null; int n = at; pages[n].hidden(); at = -1; show(n); }
-    @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Companion.screens(this); }
+    @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Companion.screens(this); App.get().pc.soon(true); }
     @Override protected void onResume() { super.onResume(); if (at >= 0) pages[at].shown(); }
     @Override protected void onStop() { super.onStop(); showing--; visible = showing > 0; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
     @Override protected void onDestroy() { ((HomePage) pages[0]).close(); super.onDestroy(); }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (code == 1) ((HomePage) pages[0]).micAnswer(r.length > 0 && r[0] == 0); else if (at >= 0) pages[at].refresh(); }
+    @Override protected void onActivityResult(int code, int result, Intent d) { if (code == 5 && result == RESULT_OK) { App.get().prefs.edit().putBoolean("block_sites", true).apply(); Companion.update(this); } if (at >= 0) pages[at].refresh(); }
 
     /** Asked the first time there's something to show, not at the start. */
     void askNotifications() {

@@ -18,16 +18,34 @@ import java.util.Set;
 /** Which apps stay closed during focus, and the two permissions that takes. */
 final class BlockPage extends MainActivity.Page {
     private MainActivity a;
-    private LinearLayout setup, list;
+    private LinearLayout setup, list, sites, guard;
+    private final CompoundButton.OnCheckedChangeListener guarding = new CompoundButton.OnCheckedChangeListener() {
+        @Override public void onCheckedChanged(CompoundButton b, boolean on) {
+            if (!on && App.get().focus.isHard()) { android.widget.Toast.makeText(a, "Not during hard focus.", android.widget.Toast.LENGTH_LONG).show(); b.setChecked(true); return; }
+            Intent ask = on ? android.net.VpnService.prepare(a) : null;
+            if (ask != null) { a.startActivityForResult(ask, 5); return; }                // turned on once you agree
+            App.get().prefs.edit().putBoolean("block_sites", on).apply();
+            Companion.update(a);
+        }
+    };
     private String drawn = "";
 
-    @Override View build(MainActivity a) {
+    @Override View build(final MainActivity a) {
         this.a = a;
         drawn = "";
         LinearLayout l = MainActivity.page(a, "Block");
         l.addView(Ui.text(a, "These apps stay closed during focus. Calls, settings and your home screen always work.", 15, Ui.MUTED, false), Ui.wide(a, 4));
         setup = Ui.card(a);
         l.addView(setup, Ui.wide(a, 14));
+        LinearLayout w = Ui.card(a);
+        w.addView(Ui.title(a, "Websites"));
+        w.addView(Ui.text(a, "Works in every browser. Android shows it as a VPN, but nothing is sent anywhere: Veyro only checks site names, on this phone.", 15, Ui.MUTED, false), Ui.wide(a, 4));
+        guard = Ui.toggle(a, "Block websites during focus", null, App.get().prefs.getBoolean("block_sites", false), guarding);
+        w.addView(guard, Ui.wide(a, 6));
+        sites = Ui.column(a);
+        w.addView(sites);
+        w.addView(Ui.field(a, "Add a site, like reddit.com", new Ui.OnText() { @Override public void entered(String t) { try { App.get().focus.blockSite(t); } catch (Refused e) { android.widget.Toast.makeText(a, e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); } drawn = ""; refresh(); } }), Ui.wide(a, 8));
+        l.addView(w, Ui.wide(a, 14));
         LinearLayout c = Ui.card(a);
         list = Ui.column(a);
         c.addView(list);
@@ -38,7 +56,7 @@ final class BlockPage extends MainActivity.Page {
     @Override void refresh() {
         final boolean see = Companion.canSeeApps(a), over = Companion.canOverlay(a);
         final FocusEngine f = App.get().focus;
-        String key = see + "|" + over + "|" + f.blockedApps() + "|" + f.isHard();
+        String key = see + "|" + over + "|" + f.blockedApps() + "|" + f.isHard() + f.blockedSites() + App.get().prefs.getBoolean("block_sites", false);
         if (key.equals(drawn)) return;
         drawn = key;
         setup.setVisibility(see && over ? View.GONE : View.VISIBLE);
@@ -51,6 +69,17 @@ final class BlockPage extends MainActivity.Page {
         if (!over) {
             setup.addView(Ui.text(a, "Display over other apps lets Veyro cover a blocked app, and show the floating timer.", 15, Ui.MUTED, false), Ui.wide(a, 14));
             setup.addView(Ui.button(a, "Allow display over apps", see, new View.OnClickListener() { @Override public void onClick(View v) { overlay(a); } }), Ui.wide(a, 10));
+        }
+        Switch g = (Switch) guard.getChildAt(1);
+        g.setOnCheckedChangeListener(null);
+        g.setChecked(App.get().prefs.getBoolean("block_sites", false));
+        g.setOnCheckedChangeListener(guarding);
+        sites.removeAllViews();
+        for (final String s : f.blockedSites()) {
+            LinearLayout r = Ui.row(a);
+            r.addView(Ui.text(a, s, 16, Ui.TEXT, false), Ui.share());
+            r.addView(Ui.icon(a, R.drawable.ic_close, Ui.MUTED, "Remove " + s, new View.OnClickListener() { @Override public void onClick(View v) { try { f.unblockSite(s); } catch (Refused e) { android.widget.Toast.makeText(a, e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); } } }), new LinearLayout.LayoutParams(Ui.dp(a, 48), Ui.dp(a, 48)));
+            sites.addView(r);
         }
         list.removeAllViews();
         Set<String> never = App.get().apps.untouchable();
@@ -83,7 +112,7 @@ final class BlockPage extends MainActivity.Page {
                     FocusEngine f = App.get().focus;
                     try { if (on) f.blockApp(p); else f.unblockApp(p); }
                     catch (Refused e) { android.widget.Toast.makeText(a, e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); s.setOnCheckedChangeListener(null); s.setChecked(!on); s.setOnCheckedChangeListener(this); }
-                    drawn = Companion.canSeeApps(a) + "|" + Companion.canOverlay(a) + "|" + f.blockedApps() + "|" + f.isHard();      // the switch already shows it
+                    drawn = Companion.canSeeApps(a) + "|" + Companion.canOverlay(a) + "|" + f.blockedApps() + "|" + f.isHard() + f.blockedSites() + App.get().prefs.getBoolean("block_sites", false);      // the switch already shows it
                 }
             });
             r.addView(s);
