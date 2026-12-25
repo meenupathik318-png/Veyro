@@ -62,7 +62,9 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         LinearLayout low = Ui.column(a);
         if (flat) low.setPadding(0, top, 0, 0);
         int p = Ui.dp(a, 18);
-        scroll = new ScrollView(a);
+        scroll = new ScrollView(a) {
+            @Override protected void onLayout(boolean c, int l, int t, int r, int b) { super.onLayout(c, l, t, r, b); if (!talked) post(new Runnable() { @Override public void run() { fit(); } }); }
+        };
         scroll.setVerticalFadingEdgeEnabled(true);
         scroll.setFadingEdgeLength(Ui.dp(a, 24));
         scroll.setVerticalScrollBarEnabled(false);
@@ -153,6 +155,11 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         }
     }
 
+    /** Only as many suggestions as there's room for, never a cut one. */
+    private void fit() {
+        int room = (scroll.getHeight() - Ui.dp(a, 16)) / Ui.dp(a, 50);
+        for (int i = 0; i < ideas.getChildCount(); i++) { int v = i < room ? View.VISIBLE : View.GONE; if (ideas.getChildAt(i).getVisibility() != v) ideas.getChildAt(i).setVisibility(v); }
+    }
     /** A big orb to start with; once you're talking it makes room for the words. */
     private void size() {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();

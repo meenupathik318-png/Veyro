@@ -62,6 +62,8 @@ public final class SelfTest extends Instrumentation {
                 asked.add(t);
                 if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
                 else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
+                else if (t.contains("You are Veyro's hands")) say = choice(hand(t));
+                else if (last.contains("AMRITANSH")) say = choice(PLAN);
                 else if (t.contains("image_url")) say = choice("You're looking at the home screen.");
                 else if (last.contains("motivate")) say = choice("{\"actions\":[],\"say\":\"You've already started, and that's the hard part. Do one small page now.\"}");
                 else if (last.contains("dark in here")) say = choice("{\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}},{\"tool\":\"unlock_bank\",\"args\":{}}],\"say\":\"Made it calmer.\"}");
@@ -73,6 +75,60 @@ public final class SelfTest extends Instrumentation {
         } }.start();
         return s;
     }
+    /** What a language model should make of the long request. */
+    private static final String PLAN = "{\"actions\":[{\"tool\":\"send_text\",\"args\":{\"who\":\"Amritansh\",\"text\":\"hi kya kar raha hai\",\"app\":\"whatsapp\"}},{\"tool\":\"watch_shorts\",\"args\":{\"count\":2}},{\"tool\":\"close_application\",\"args\":{\"name\":\"YouTube\"}},{\"tool\":\"do_on_phone\",\"args\":{\"goal\":\"Google par Treatflix search karo, website kholo, products aur daam dekho, aur batao sabse accha aur sasta kaunsa hai\"}}],\"say\":\"Theek hai\"}";
+    static final String BIG = "hey bot, Vero. So what you do is you open WhatsApp and search for AMRITANSH, and there you type hi क्या कर रहा है मैसेज, एंड फिर उसके बाद यूट्यूब खोल के एक दो रीलें स्क्रॉल करके उससे हटा दो. उसके बाद ओपन करो गूगल, उसमें सर्च करो ट्वीटफ्लिक्स. उसके बाद वहाँ पे देखो कि सबसे बेस्ट और अफोर्डेबल प्रोडक्ट कौन सा है. इसके लिए उसको एक वर्चुअल माउस चाहिए होगा शायद";
+    private final Map<String, Integer> prices = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, Integer>());
+    private boolean onSite;
+    private int scrolls, popups;
+    /** Plays the model's part inside a browser with simple rules, on whatever is really on the screen. */
+    private String hand(String body) {
+        List<Object> all = Json.list(Json.object(body).get("messages"));
+        String text = String.valueOf(Json.map(all.get(all.size() - 1)).get("content")), screen = text.substring(text.indexOf("SCREEN:"));
+        log.append("      | ").append(screen.length() > 420 ? screen.substring(0, 420).replace('\n', '~') : screen.replace('\n', '~')).append('\n');
+        if (!text.contains("SO FAR")) return step("Searching for Treatflix", "{\"do\":\"web\",\"address\":\"treatflix\"}");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?im)^\\[(\\d+)\\] \\S+ (?:\\S+ )?\"(?:use without an account|no thanks|no,? thanks|reject all|not now|got it)[^\"]*\"").matcher(screen);
+        if (popups < 6 && m.find()) { popups++; return step("Closing a popup", "{\"do\":\"tap\",\"n\":" + m.group(1) + "}"); }
+        if (!onSite && screen.contains("unusual traffic")) { onSite = true; return step("Opening the site", "{\"do\":\"web\",\"address\":\"treatflix.in\"}"); }
+        if (!onSite) {
+            m = java.util.regex.Pattern.compile("(?im)^\\[(\\d+)\\] (?:tap|link|button)[^\\n]*treatflix(?![^\\n]*(?:search|clear|google))[^\\n]*\\.in").matcher(screen);
+            if (m.find()) { onSite = true; return step("Opening Treatflix", "{\"do\":\"tap\",\"n\":" + m.group(1) + "}"); }
+            if (++scrolls > 3) { onSite = true; scrolls = 0; return step("Opening the site", "{\"do\":\"web\",\"address\":\"treatflix.in\"}"); }
+            return step("Looking for the site", "{\"do\":\"wait\",\"seconds\":2}");
+        }
+        m = java.util.regex.Pattern.compile("(?m)^\\[\\d+\\] [^\\n]*\u20b9\\s?(\\d[\\d,]*)[^\\n]*").matcher(screen);
+        while (m.find()) prices.put(m.group().replaceFirst("^\\[\\d+\\] ", ""), Integer.parseInt(m.group(1).replace(",", "")));
+        if (++scrolls < 7) return step("Comparing prices", "{\"do\":\"scroll\",\"way\":\"down\"}");
+        String best = "";
+        for (Map.Entry<String, Integer> e : prices.entrySet()) if (best.isEmpty() || e.getValue() < prices.get(best)) best = e.getKey();
+        return "{\"status\":\"Done\",\"steps\":[],\"finished\":true,\"answer\":" + Json.write("I saw " + prices.size() + " prices. The lowest is " + best) + "}";
+    }
+    private static String step(String status, String s) { return "{\"status\":\"" + status + "\",\"steps\":[" + s + "],\"finished\":false,\"answer\":\"\"}"; }
+
+    /** The user's own test: WhatsApp message, two Shorts, close YouTube, then find the best cheap product on a real website. */
+    private void big(App app) throws Exception {
+        java.net.ServerSocket s = pretend(200);
+        app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
+        app.keys.put("gemini", "test-key-test-key-test-key");
+        Skills.chatApp = "in.veyro.standin";
+        say = true;
+        questions.clear();
+        limit = 300;
+        final boolean[] going = {true};
+        Thread film = new Thread() { @Override public void run() { for (int i = 0; going[0] && i < 40; i++) { try { picture("run-" + (i < 10 ? "0" : "") + i); } catch (Exception e) { log.append("      no picture ").append(e).append('\n'); } rest(2600); } } };
+        film.start();
+        long t = SystemClock.elapsedRealtime();
+        tell(BIG);
+        going[0] = false;
+        film.join();
+        log.append("      THE BIG ONE (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append("\n      prices: ").append(prices).append('\n');
+        check("the message part", said.contains("Sent") && said.contains("Amritansh Test"), said);
+        if (app.apps.all().containsKey(Skills.YT)) check("the Shorts part", said.contains("2 shorts") && said.contains("YouTube"), said);
+        check("the website part", said.contains("prices") && !prices.isEmpty(), said);
+        s.close();
+        limit = 15;
+    }
+
     private static String choice(String t) { return "{\"choices\":[{\"message\":{\"content\":" + Json.write(t) + "}}]}"; }
 
     private static boolean resolves(String host) { try { return java.net.InetAddress.getAllByName(host).length > 0; } catch (java.io.IOException e) { return false; } }
@@ -115,10 +171,13 @@ public final class SelfTest extends Instrumentation {
         android.os.ParcelFileDescriptor p = getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand(c);
         try (InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(p)) { while (in.read() >= 0) { } }
     }
-    private void hands(App app) throws Exception {
+    private void switchOn() throws Exception {
         command("settings put secure enabled_accessibility_services in.veyro.app/in.veyro.app.VeyroAccess");
         command("settings put secure accessibility_enabled 1");
         for (int i = 0; i < 40 && !Hands.ready(); i++) rest(250);
+    }
+    private void hands(App app) throws Exception {
+        switchOn();
         check("hands switch on", Hands.ready(), "off");
         if (!Hands.ready()) return;
         limit = 60;
@@ -191,7 +250,7 @@ public final class SelfTest extends Instrumentation {
         long t = SystemClock.elapsedRealtime();
         questions.clear();
         limit = 1500;
-        tell(args.getString("big", "hey bot, Vero. So what you do is you open WhatsApp and search for AMRITANSH, and there you type hi क्या कर रहा है मैसेज, एंड फिर उसके बाद यूट्यूब खोल के एक दो रीलें स्क्रॉल करके उससे हटा दो. उसके बाद ओपन करो गूगल, उसमें सर्च करो ट्रीटफ्लिक्स. उसके बाद वहाँ पे देखो कि सबसे बेस्ट और अफोर्डेबल प्रोडक्ट कौन सा है."));
+tell(BIG);
         log.append("      THE BIG ONE (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append('\n');
         check("the message part worked", said.contains("Amritansh Test"), said);
         picture("big");
@@ -251,6 +310,7 @@ public final class SelfTest extends Instrumentation {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
         for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
+        if (args.containsKey("only")) { front(); switchOn(); real(App.get()); return; }
         long t = SystemClock.elapsedRealtime();
         int total = 0;
         for (Map.Entry<String, Object> set : Json.object(o.toString("UTF-8")).entrySet()) {
@@ -320,6 +380,7 @@ public final class SelfTest extends Instrumentation {
         page("memory");
 
         hands(app);
+        big(app);
         real(app);
         front();
 

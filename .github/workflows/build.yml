@@ -46,31 +46,21 @@ jobs:
   phones:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: low-end, api: 26, target: default, profile: pixel, ram: 1536M, cores: 2 }
           - { name: mid-range, api: 31, target: google_apis, profile: pixel_4a, ram: 3072M, cores: 2 }
-          - { name: high-end, api: 35, target: google_apis, profile: pixel_7, ram: 4096M, cores: 4, ai: true }
+          - { name: high-end, api: 35, target: google_apis, profile: pixel_7, ram: 6144M, cores: 4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: build, path: out }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: A free open model on this machine, standing in for Gemini
-        if: matrix.ai && contains(github.event.head_commit.message, '[ai]')
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          mkdir -p /tmp/ai results && cd /tmp/ai && gh api 'repos/ggml-org/llama.cpp/releases?per_page=20' --jq '.[].assets[].browser_download_url' > all.txt; grep -i ubuntu all.txt | head -12; U=$(grep -E 'ubuntu[^/]*x64[^/]*(zip|gz)$' all.txt | grep -vE 'vulkan|rocm|sycl|cuda|openvino|hip' | head -1); echo "using $U"; curl -sSLO "$U"; ls; for f in *.tar.gz; do [ -f $f ] && tar xf $f; done; for f in *.zip; do [ -f $f ] && unzip -q $f; done
-          M=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main; curl -sSLO $M/gemma-3-4b-it-Q4_K_M.gguf; curl -sSLO $M/mmproj-model-f16.gguf; ls -la
-          B=$(find . -name llama-server -type f | head -1); chmod +x $B; LD_LIBRARY_PATH=$(dirname $B) nohup $B -m gemma-3-4b-it-Q4_K_M.gguf --mmproj mmproj-model-f16.gguf -c 16384 -np 1 -t 4 --host 0.0.0.0 --port 8080 > server.txt 2>&1 &
-          for i in $(seq 60); do sleep 2; curl -s localhost:8080/health && break; done
-          curl -sS localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","messages":[{"role":"user","content":"Say hi in Hindi"}],"max_tokens":20}' | tee $GITHUB_WORKSPACE/results/ai-check.txt; tail -5 /tmp/ai/server.txt
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
-        env: { LOCAL_AI: "${{ matrix.ai && contains(github.event.head_commit.message, '[ai]') && 'yes' || '' }}" }
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
@@ -84,8 +74,44 @@ jobs:
         if: always()
         with: { name: 'phone-${{ matrix.name }}', path: 'results' }
 
+  thinking:
+    needs: build
+    if: "contains(github.event.head_commit.message, '[ai]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: build, path: out }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: A free open model on this machine, standing in for Gemini
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/ai results && cd /tmp/ai && gh api 'repos/ggml-org/llama.cpp/releases?per_page=20' --jq '.[].assets[].browser_download_url' > all.txt; grep -i ubuntu all.txt | head -12; U=$(grep -E 'ubuntu[^/]*x64[^/]*(zip|gz)$' all.txt | grep -vE 'vulkan|rocm|sycl|cuda|openvino|hip' | head -1); echo "using $U"; curl -sSLO "$U"; ls; for f in *.tar.gz; do [ -f $f ] && tar xf $f; done; for f in *.zip; do [ -f $f ] && unzip -q $f; done
+          M=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main; curl -sSLO $M/gemma-3-4b-it-Q4_K_M.gguf; ls -la
+          B=$(find . -name llama-server -type f | head -1); chmod +x $B; LD_LIBRARY_PATH=$(dirname $B) nohup $B -m gemma-3-4b-it-Q4_K_M.gguf -c 12288 -np 1 -t 3 --host 0.0.0.0 --port 8080 > server.txt 2>&1 &
+          for i in $(seq 60); do sleep 2; curl -sf localhost:8080/health && break; done
+          curl -sS localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{"model":"local","messages":[{"role":"user","content":"Say hi in Hindi"}],"max_tokens":20}' | tee $GITHUB_WORKSPACE/results/ai-check.txt; tail -5 /tmp/ai/server.txt
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        timeout-minutes: 32
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          cores: 2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/ai_test.sh
+      - if: always()
+        run: free -m > results/system.txt; sudo dmesg | grep -iE "oom|killed" | tail >> results/system.txt; tail -60 /tmp/ai/server.txt > results/server.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: thinking, path: results }
+
   publish:
-    needs: [build, phones]
+    needs: [build, phones, thinking]
     if: always() && needs.build.result != 'skipped'
     runs-on: ubuntu-latest
     steps:

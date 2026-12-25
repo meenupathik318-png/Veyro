@@ -74,17 +74,20 @@ final class SettingsPage extends MainActivity.Page {
     private void steps() {
         steps.removeAllViews();
         int left = stepsLeft(a);
-        steps.setVisibility(left == 0 ? View.GONE : View.VISIBLE);
-        if (left == 0) return;
-        steps.addView(Ui.title(a, left == 1 ? "One step left" : left + " steps left"));
+        boolean lite = !VeyroAccess.declared(a);
+        steps.setVisibility(left == 0 && !lite ? View.GONE : View.VISIBLE);
+        if (left == 0 && !lite) return;
+        steps.addView(Ui.title(a, left == 0 ? "This is Veyro lite" : left == 1 ? "One step left" : left + " steps left"));
         App app = App.get();
         if (!Voice.allowed(a)) step(R.drawable.ic_mic, "Microphone", "To hear you", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 6); } });
         if (VeyroAccess.declared(a) && !VeyroAccess.enabled(a)) step(R.drawable.ic_hand, "Hands and eyes", "To send messages, tap, scroll and see your screen", new View.OnClickListener() { @Override public void onClick(View v) { hands(a); } });
         if (!app.ready() || !Overlay.allowed(a)) step(R.drawable.ic_cloud, "Stay on my screen", "The orb over other apps, and waking up to \u201cVeyro\u201d", new View.OnClickListener() { @Override public void onClick(View v) { ready(true); } });
         if (a.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != 0) step(R.drawable.ic_chat, "Contacts", "To find people by name. They stay on this phone", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7); } });
+        if (lite) step(R.drawable.ic_hand, "Hands and eyes", "Only in the full version. It comes on top of this one, and keeps everything", "How", new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/meenupathik318-png/Veyro#install"))); } });
         if (!app.cloud.configured()) step(R.drawable.ic_spark, "AI brain", "Your free Google key, just below", null);
     }
-    private void step(int icon, String name, String note, View.OnClickListener click) {
+    private void step(int icon, String name, String note, View.OnClickListener click) { step(icon, name, note, "Allow", click); }
+    private void step(int icon, String name, String note, String button, View.OnClickListener click) {
         LinearLayout r = Ui.row(a), w = Ui.column(a);
         r.setMinimumHeight(Ui.dp(a, 64));
         android.widget.ImageView i = new android.widget.ImageView(a);
@@ -95,7 +98,7 @@ final class SettingsPage extends MainActivity.Page {
         w.addView(Ui.text(a, name, 17, Ui.TEXT, true));
         w.addView(Ui.text(a, note, 15, Ui.MUTED, false));
         r.addView(w, Ui.share());
-        if (click != null) { android.widget.TextView b = Ui.button(a, "Allow", true, click); b.setMinHeight(Ui.dp(a, 44)); b.setContentDescription("Allow " + name); r.addView(b, new LinearLayout.LayoutParams(-2, -2)); }
+        if (click != null) { android.widget.TextView b = Ui.button(a, button, true, click); b.setMinHeight(Ui.dp(a, 44)); b.setContentDescription(button + " " + name); r.addView(b, new LinearLayout.LayoutParams(-2, -2)); }
         steps.addView(r, Ui.wide(a, 4));
     }
     /** Says plainly what this permission means before Android's own screen. */
