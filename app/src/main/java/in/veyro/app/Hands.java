@@ -30,7 +30,7 @@ final class Hands {
         boolean named(String... ids) { for (String i : ids) if (id.equals(i)) return true; return false; }
     }
     static final class Seen {
-        String app = "", name = ""; boolean secret, keyboard; final List<Item> items = new ArrayList<>();
+        String app = "", name = "", /** The address, for a page in our own browser: a shop may write "pay" on its pages, a bank is one by its address. */ site = ""; boolean secret, keyboard; final List<Item> items = new ArrayList<>();
         Item find(String regex) { Pattern p = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); for (Item i : items) if (i.says(p)) return i; return null; }
         Item id(String... ids) { for (Item i : items) if (i.named(ids)) return i; return null; }
         Item box() { Item best = null; for (Item i : items) if (i.type && (best == null || i.box.top > best.box.top)) best = i; return best; }
@@ -186,7 +186,7 @@ final class Hands {
     }
 
     static void guard(Seen s) {
-        if (!s.app.isEmpty() && MONEY.matcher(s.app + " " + s.name).find()) throw new Refused("I keep my hands off payment, banking and password apps. That part is yours.");
+        if (!s.app.isEmpty() && MONEY.matcher(s.site.isEmpty() ? s.app + " " + s.name : s.site.replace('.', ' ')).find()) throw new Refused("I keep my hands off payment, banking and password apps. That part is yours.");
     }
 
     // ---------------------------------------------------------------- touching

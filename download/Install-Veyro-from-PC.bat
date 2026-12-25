@@ -1,5 +1,5 @@
 @echo off
-rem Installs Veyro on an Android phone over a USB cable, with Google's own adb tool. Nothing on the PC is changed; adb is kept in a temporary folder.
+rem Installs the version of Veyro with hands on an Android phone over a USB cable, with Google's own adb tool. Nothing on the PC is changed; adb is kept in a temporary folder.
 setlocal
 title Install Veyro on your phone
 set "D=%TEMP%\veyro-install"
@@ -18,10 +18,10 @@ if not exist "platform-tools\adb.exe" (
   tar.exe -xf tools.zip || goto :net
 )
 echo   Getting Veyro ...
-curl.exe -fL -o Veyro.apk https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk || goto :net
+curl.exe -fL -o Veyro-full.apk https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro-full.apk || goto :net
 echo   Looking for your phone ...
 "platform-tools\adb.exe" wait-for-usb-device
-"platform-tools\adb.exe" install -r Veyro.apk
+"platform-tools\adb.exe" install -r Veyro-full.apk
 if errorlevel 1 goto :bad
 "platform-tools\adb.exe" shell monkey -p in.veyro.app -c android.intent.category.LAUNCHER 1 >nul 2>nul
 "platform-tools\adb.exe" kill-server

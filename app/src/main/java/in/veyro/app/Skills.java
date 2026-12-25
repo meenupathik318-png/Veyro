@@ -225,10 +225,26 @@ final class Skills {
         go(app ? new Intent(Intent.ACTION_SEARCH).setPackage(YT).putExtra(android.app.SearchManager.QUERY, query) : new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query))));
         return "Here's " + query + " on YouTube. Tap the one you want.";
     }
+    /** Finds the best match on YouTube's website, then plays it in the YouTube app, or right there without the app. */
+    private static String found(String query, boolean app) {
+        try {
+            Web.go("https://m.youtube.com/results?search_query=" + Uri.encode(query));
+            String js = "(function(){var a=document.querySelectorAll('a[href*=\"/watch?v=\"]'),i,x,r,t;for(i=0;i<a.length;i++){x=a[i];if(x.closest('ad-slot-renderer,ytm-promoted-video-renderer,ytm-promoted-sparkles-web-renderer,ytm-companion-slot,[class*=\"ad-slot\"]'))continue;r=x.closest('ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-rich-item-renderer')||x.parentElement;t=r.querySelector('h3,h4,.media-item-headline');t=((t&&t.innerText)||x.getAttribute('aria-label')||x.innerText||'').trim();if(!t)continue;return x.href.replace(/.*[?&]v=([\\w-]{11}).*/,'$1')+' '+t}return ''})()", hit = "";
+            for (int i = 0; i < 24 && hit.isEmpty(); i++) { halted(); hit = Web.text(js); if (hit.isEmpty()) Hands.rest(400); }
+            if (hit.matches("(?s)[\\w-]{11} .+")) {
+                String id = hit.substring(0, 11), title = hit.substring(12).replaceAll("\\s+", " ");
+                if (app) { go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + id)).setPackage(YT)); Web.blank(); } else Web.go("https://m.youtube.com/watch?v=" + id);
+                return "Playing " + (title.length() > 90 ? title.substring(0, 90) : title) + ".";
+            }
+        } catch (Refused e) { if (Job.stopped() || e.getMessage().contains("blocked")) throw e; }
+        if (Web.on()) Web.blank();
+        return play(query);
+    }
     static String youtube(String query) {
         blockedCheck(YT);
         boolean app = App.get().apps.all().containsKey(YT);
         Job.status("Searching YouTube");
+        if (!Hands.ready()) return found(query, app);
         if (!Hands.ready()) return play(query);
         if (app) go(new Intent(Intent.ACTION_SEARCH).setPackage(YT).putExtra(android.app.SearchManager.QUERY, query));
         else go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(query))));
@@ -280,7 +296,7 @@ final class Skills {
                 Hands.rest(500);
                 if (!plays && Web.text("(function(){var v=document.querySelectorAll('video'),i,r;for(i=0;i<v.length;i++){r=v[i].getBoundingClientRect();if(r.height>innerHeight*.4&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){if(v[i].paused)v[i].play();return v[i].readyState>1&&v[i].currentTime>0?'yes':'no'}}return 'none'})()").equals("yes")) { plays = true; played++; }
             }
-            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Short " + k + " " + Web.address() + " plays " + plays);
+            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Short " + k + " " + Web.address() + " plays " + plays + " " + Web.text("(function(){var v=document.querySelector('video');return v?[v.readyState,v.networkState,v.paused,v.currentTime,v.error&&v.error.code,v.videoWidth].join():'none'})()"));
             if (k < n) { android.graphics.Point m = Web.size(); Web.drag(m.x / 2f, m.y * .76f, m.x / 2f, m.y * .2f, 170); }
         }
         return "Scrolled through " + n + (n == 1 ? " short" : " shorts") + (played > 0 ? "." : ", though I couldn't check that they played.");

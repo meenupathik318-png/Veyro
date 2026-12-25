@@ -74,6 +74,7 @@ public final class Web extends Activity implements Sheet.Host {
     }
     /** Shows the browser, and moves the conversation into it when Veyro may not float over other apps. */
     static void open() {
+        if (WebView.getCurrentWebViewPackage() == null) throw new Refused("This phone has no Android System WebView, which my browser needs. Get it from the Play Store.");
         Job.web = true;
         if (me != null && !me.isFinishing()) { if (!front) App.get().startActivity(new Intent(App.get(), Web.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
         CountDownLatch l = opening = new CountDownLatch(1);
@@ -88,7 +89,9 @@ public final class Web extends Activity implements Sheet.Host {
         w.check(url);
         w.trouble = "";
         w.progress = 0;
+        w.began = 0;
         main(new java.util.concurrent.Callable<Object>() { @Override public Object call() { w.page.loadUrl(url); return null; } });
+        for (int i = 0; i < 100 && w.began == 0 && w.trouble.isEmpty() && !Job.stopped(); i++) Hands.rest(100);      // the old page is still there until the new one answers
         settle(15_000);
         if (!w.trouble.isEmpty()) throw new Refused(w.trouble);
     }
@@ -136,6 +139,8 @@ public final class Web extends Activity implements Sheet.Host {
         Map<String, Object> o = Json.object(raw);
         s.secret = Json.bool(o, "secret", false);
         String url = Json.str(o, "url", "");
+        s.site = host(url);
+        if (s.site.isEmpty()) s.site = "web";
         double down = Json.num(o, "down", -1);
         s.name = "browser, page \u201c" + Json.str(o, "title", "") + "\u201d at " + (url.length() > 120 ? url.substring(0, 120) : url) + (down < 0 ? ", all of it on screen" : ", scrolled " + (int) down + "% down");
         int n = 0;
@@ -157,7 +162,15 @@ public final class Web extends Activity implements Sheet.Host {
 
     static android.graphics.Point size() { Web w = now(); return new android.graphics.Point(Math.max(1, w.page.getWidth()), Math.max(1, w.page.getHeight())); }
 
-    static boolean tap(Hands.Item i) { return touch(i.x, i.y); }
+    /** Touches it, and makes sure the page noticed. */
+    static boolean tap(Hands.Item i) {
+        run("(function(){var s=window[Symbol.for('veyro')];if(s){s.hit=0;addEventListener('click',function(){s.hit=1},{capture:true,once:true})}})()");
+        touch(i.x, i.y);
+        String js = "(function(){var s=window[Symbol.for('veyro')];return !s||s.hit===undefined||s.hit?1:0})()";
+        for (int t = 0; t < 6 && run(js).equals("0"); t++) Hands.rest(200);
+        if (run(js).equals("0")) { run("(function(){" + el(i) + "if(e&&e.click)e.click()})()"); settle(4000); }
+        return true;
+    }
     /** A real touch, at a spot on the page. */
     static boolean touch(final float x, final float y) { return drag(x, y, x, y, 70); }
     static boolean drag(final float x1, final float y1, final float x2, final float y2, final long ms) {
@@ -334,6 +347,7 @@ public final class Web extends Activity implements Sheet.Host {
         setContentView(frame);
         page.loadUrl("about:blank");
         me = this;
+        covered(Companion.open());
         if (!Overlay.allowed(this) && Job.running) take();
         if (opening != null) opening.countDown();
     }
@@ -343,7 +357,7 @@ public final class Web extends Activity implements Sheet.Host {
         p.bottomMargin = bottom + Ui.dp(this, 4);
         return p;
     }
-    private Sheet sheet() { if (sheet == null) { sheet = new Sheet(this, this); frame.addView(sheet, under()); } return sheet; }
+    private Sheet sheet() { if (sheet == null) { sheet = new Sheet(this, this); frame.addView(sheet, under()); covered(true); } return sheet; }
     /** The panel this was asked in is gone by now, so its work goes on in one here. */
     private void take() { Sheet s = sheet(); Job.move(s); s.working(true); }
     private void talk() { if (Overlay.allowed(this)) Companion.hear(this); else sheet().hear(); }
@@ -365,7 +379,11 @@ public final class Web extends Activity implements Sheet.Host {
             if (!Job.running && r.hasGesture() && kind.matches("tel|mailto|sms|geo|whatsapp|market|upi")) outside(url);      // only when you tapped it yourself
             return true;
         }
-        @Override public void onPageStarted(WebView v, String url, Bitmap i) { trouble = ""; began = SystemClock.uptimeMillis(); progress = 0; where(url); String b = blocked(url); if (b != null) { v.stopLoading(); stop(b + " is blocked until this focus block ends."); } }
+        @Override public void onPageStarted(WebView v, String url, Bitmap i) {
+            boolean blank = url.startsWith("about:");
+            v.setBackgroundColor(blank ? Ui.BG : 0xffffffff);                              // paper white, as websites expect
+            if (blank) { where(url); return; }
+            trouble = ""; began = SystemClock.uptimeMillis(); progress = 0; where(url); String b = blocked(url); if (b != null) { v.stopLoading(); stop(b + " is blocked until this focus block ends."); } }
         @Override public void onPageFinished(WebView v, String url) { progress = 100; bar(); where(url); }
         @Override public void doUpdateVisitedHistory(WebView v, String url, boolean again) { where(url); String b = blocked(url); if (b != null) stop(b + " is blocked until this focus block ends."); }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -390,9 +408,11 @@ public final class Web extends Activity implements Sheet.Host {
         @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
     }
     FrameLayout board() { return frame; }
+    /** The panel or strip is in front of the buttons. */
+    static void covered(boolean on) { Web w = me; if (w != null) w.tools.setAlpha(on ? 0 : 1); }
 
     // ---------------------------------------------------------------- the panel, when it lives in here
-    @Override public void close() { if (sheet == null) return; if (sheet.working()) { Job.halt(); return; } sheet.shut(); frame.removeView(sheet); sheet = null; }
+    @Override public void close() { if (sheet == null) return; if (sheet.working()) { Job.halt(); return; } sheet.shut(); frame.removeView(sheet); sheet = null; covered(false); }
     @Override public void enough() { }
     @Override public void typing(boolean on) { }
     @Override public void small(boolean on) { }

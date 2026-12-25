@@ -51,10 +51,10 @@ public final class Assistant extends VoiceInteractionService {
         CountDownLatch l = waiting = new CountDownLatch(2);
         App.MAIN.post(new Runnable() { @Override public void run() { Bundle b = new Bundle(); b.putBoolean("look", true); a.showSession(b, VoiceInteractionSession.SHOW_WITH_ASSIST | VoiceInteractionSession.SHOW_WITH_SCREENSHOT); } });
         try { l.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        s = sight;                                                                        // before anything else can put it away
+        sight = null;
         waiting = null;
         Companion.hide(false);
-        s = sight;
-        sight = null;
         return s != null && s.seen == null && s.picture == null ? null : s;
     }
     static void forget() { sight = null; }

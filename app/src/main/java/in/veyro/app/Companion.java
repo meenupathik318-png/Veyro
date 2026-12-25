@@ -201,6 +201,7 @@ public final class Companion extends Service implements Sheet.Host {
         sheetAt.y = Ui.dp(this, 12);
         sheetAt.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         if (!Overlay.add(sheet, sheetAt)) { sheet.shut(); sheet = null; return; }
+        Web.covered(true);
         refresh();
         if (!ticking) { ticking = true; App.MAIN.postDelayed(tick, 1000); }
     }
@@ -210,6 +211,7 @@ public final class Companion extends Service implements Sheet.Host {
         sheet.shut();
         Overlay.remove(sheet);
         sheet = null;
+        Web.covered(false);
         ear();
         refresh();
         if (!App.get().ready() && !App.get().focus.status().active) App.MAIN.post(new Runnable() { @Override public void run() { update(Companion.this); } });

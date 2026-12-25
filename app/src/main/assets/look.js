@@ -19,6 +19,7 @@
     var t = e.tagName, r = role(e);
     if ((t === 'A' && e.hasAttribute('href')) || t === 'BUTTON' || t === 'SUMMARY' || t === 'SELECT' || ROLES.test(r) || e.hasAttribute('onclick')) return true;
     if (t === 'INPUT') return !field(e) && e.type !== 'hidden' && e.type !== 'password';
+    if (t === 'LABEL' && e.control && /^(checkbox|radio)$/.test(e.control.type)) { var c = e.control.getBoundingClientRect(); return c.width < 4 || +css(e.control).opacity === 0 || css(e.control).display === 'none' || css(e.control).visibility === 'hidden'; }
     return s.cursor === 'pointer' && e.parentElement && css(e.parentElement).cursor !== 'pointer' && t !== 'BODY' && t !== 'HTML' && t !== 'LABEL';
   }
   function block(n) { for (var e = n.parentElement; e && /^inline$|^contents$/.test(css(e).display); e = e.parentElement); return e; }
@@ -88,7 +89,7 @@
       }
       if (tapable(e, s)) {
         if (e.tagName === 'SELECT') { add(e, 'choice', choice(e), r, 4); return; }
-        var box = e.tagName === 'INPUT' && /^(checkbox|radio)$/.test(e.type) || /checkbox|radio|switch/.test(role(e)), on = e.checked || e.getAttribute('aria-checked') === 'true' || e.getAttribute('aria-selected') === 'true' || e.getAttribute('aria-pressed') === 'true';
+        var box = e.tagName === 'INPUT' && /^(checkbox|radio)$/.test(e.type) || /checkbox|radio|switch/.test(role(e)) || e.tagName === 'LABEL', own_ = e.tagName === 'LABEL' && e.control, on = e.checked || own_ && e.control.checked || e.getAttribute('aria-checked') === 'true' || e.getAttribute('aria-selected') === 'true' || e.getAttribute('aria-pressed') === 'true';
         var t = e.tagName === 'INPUT' ? clean(e.value) && !box ? clean(e.value) : label(e) : words(e, 260) || label(e);
         var parts = e.tagName !== 'INPUT' ? e.querySelectorAll('a[href],button,input,select,textarea') : [], big = r.height > H * .7;
         if (!(big && !t) && !(parts.length > 1 && t.length > 120)) {
@@ -102,9 +103,14 @@
       if (own && !inside) {
         var links = e.querySelector('a[href],button,input,select,textarea,[role=button]');
         var text = words(e, 700);
+        if (links && (r.height > H * .8 || text.length > 320)) {                          /* a whole section with some loose words: tell those, then look inside */
+          for (text = '', c = e.firstChild; c; c = c.nextSibling) if (c.nodeType === 3) text += ' ' + clean(c.nodeValue);
+          text = clean(text); inside = 'loose';
+        }
+        if (e.tagName === 'LABEL' && e.control && !e.contains(e.control)) text = '';        /* the box itself says its name */
         if (text.length > 1 || /\d/.test(text)) add(e, /^H[1-6]$/.test(e.tagName) ? 'heading' : 'text', text, r);
         if (!links && text.length < 700) return;
-        for (c = e.firstElementChild; c; c = c.nextElementSibling) walk(c, true);
+        for (c = e.firstElementChild; c; c = c.nextElementSibling) walk(c, inside !== 'loose');
         return;
       }
       if (!inside && e.tagName === 'IMG' && clean(e.alt) && r.width > 40 && r.height > 24) { add(e, 'picture', clean(e.alt), r); return; }

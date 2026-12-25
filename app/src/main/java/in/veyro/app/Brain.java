@@ -126,7 +126,7 @@ final class Brain {
 
     private static boolean looks(Act x) { return x.is("describe_screen", "explain_error", "summarise_page", "read_aloud", "read_screen"); }
     private static boolean hands(Act x) { return x.is("do_on_phone", "reply_chat", "watch_shorts", "click_on", "browser_click", "type_text", "type_into", "scroll", "close_application", "close_window", "take_screenshot")
-            || (x.is("lock_pc", "find_website") && Hands.ready()) || (x.is("send_text") && !x.str("app").equals("sms")) || (x.is("play_youtube", "phone_key") && Hands.ready()) || (x.is("phone_key") && Web.on()); }
+            || (x.is("lock_pc", "find_website") && Hands.ready()) || (x.is("send_text") && !x.str("app").equals("sms")) || x.is("play_youtube") || (x.is("phone_key") && Hands.ready()) || (x.is("phone_key") && Web.on()); }
     /** The screen can be looked at without Android's popup. */
     private static boolean sees() { return Hands.able() || (Assistant.on() && (Overlay.allowed(App.get()) || !MainActivity.visible)); }
     private static boolean slow(Act x) { return x.is("on_pc", "summarise_video", "ask_video", "find_in_video") || hands(x) || (looks(x) && sees()); }

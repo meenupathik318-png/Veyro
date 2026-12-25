@@ -179,6 +179,7 @@ public final class SelfTest extends Instrumentation {
         app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
         app.keys.put("gemini", "test-key-test-key-test-key");
         Skills.chatApp = "in.veyro.standin";
+        app.prefs.edit().remove("ready").apply();
         if (android.os.Build.VERSION.SDK_INT >= 29) command("cmd role add-role-holder --user 0 android.app.role.ASSISTANT in.veyro.app");
         else { command("settings put secure assistant in.veyro.app/.Assistant"); command("settings put secure voice_recognition_service in.veyro.app/.Assistant$Ears"); command("settings put secure voice_interaction_service in.veyro.app/.Assistant"); }
         for (int i = 0; i < 40 && !Assistant.on(); i++) rest(250);
@@ -209,7 +210,8 @@ public final class SelfTest extends Instrumentation {
         before = asked.size();
         check("looks away from passwords", tell("what's on my screen").contains("password") && !fine && asked.size() == before, said);
 
-        browser();
+        final boolean web = android.webkit.WebView.getCurrentWebViewPackage() != null;
+        if (web) browser(); else { log.append("      no web view on this virtual phone, so no browser part\n"); check("without a web view it says so", tell("yaar do reels scroll karke dikhao").length() > 0, said); }
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
 
         say = true;
@@ -226,7 +228,7 @@ public final class SelfTest extends Instrumentation {
         think = 600;
         film.join();
         log.append("      THE BIG ONE, own browser (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append("\n      prices: ").append(prices).append('\n');
-        boolean online = resolves("treatflix.in");
+        boolean online = web && resolves("treatflix.in");
         check("the message part", said.contains("message to Amritansh was ready"), said);
         if (online) { check("the Shorts part", said.contains("2 shorts") && said.contains("closed"), said); check("the website part", said.contains("prices") && !prices.isEmpty(), said); } else log.append("      no internet on this virtual phone\n");
         for (int i = 0; i < 20 && Job.running; i++) rest(300);
@@ -236,7 +238,7 @@ public final class SelfTest extends Instrumentation {
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
 
         limit = 40;
-        if (app.apps.all().containsKey(Skills.YT)) {
+        if (web && app.apps.all().containsKey(Skills.YT)) {
             log.append("      a video: ").append(tell("youtube pe lofi laga do")).append('\n');
             rest(9000); picture("std-youtube"); command("am force-stop " + Skills.YT);
             tell("block youtube"); tell("start a 25 minute focus timer");
