@@ -299,6 +299,17 @@ tell(BIG);
     }
 
     @Override public void onStart() {
+        Thread dog = new Thread() { @Override public void run() {                          // says where it hangs, instead of hanging
+            SystemClock.sleep(13 * 60_000);
+            failed++;
+            log.append("TOOK TOO LONG\n");
+            for (Map.Entry<Thread, StackTraceElement[]> t : Thread.getAllStackTraces().entrySet()) { log.append(t.getKey().getName()).append('\n'); int n = 0; for (StackTraceElement e : t.getValue()) if (n++ < 14) log.append("    ").append(e).append('\n'); }
+            Bundle b = new Bundle();
+            b.putString("stream", log + (failed + " FAILED\n"));
+            finish(1, b);
+        } };
+        dog.setDaemon(true);
+        dog.start();
         try { all(); } catch (Throwable t) { failed++; log.append("CRASH ").append(android.util.Log.getStackTraceString(t)); }
         Bundle b = new Bundle();
         b.putString("stream", log + (failed == 0 ? "ALL PASSED\n" : failed + " FAILED\n"));

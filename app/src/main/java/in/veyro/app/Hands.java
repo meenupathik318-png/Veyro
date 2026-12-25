@@ -91,13 +91,14 @@ final class Hands {
         String hint = Build.VERSION.SDK_INT >= 26 && n.isEditable() && a.isEmpty() && n.getHintText() != null ? n.getHintText().toString() : "";
         return (!a.isEmpty() ? a : !b.isEmpty() ? b : hint).replaceAll("\\s+", " ");
     }
+    private static String letters(String t) { return t.replaceAll("[\\s·…]", ""); }
     private static String inside(AccessibilityNodeInfo n, int depth) {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < n.getChildCount() && b.length() < 170; i++) {
             AccessibilityNodeInfo c = n.getChild(i);
             if (c == null || c.isPassword() || !c.isVisibleToUser() || c.isClickable() || c.isEditable()) continue;
             String t = words(c);
-            if (t.isEmpty() && depth < 6) t = inside(c, depth + 1);
+            if (t.isEmpty() && depth < 9) t = inside(c, depth + 1);
             if (!t.isEmpty() && b.indexOf(t) < 0) b.append(b.length() > 0 ? " · " : "").append(t);
         }
         return b.toString();
@@ -112,7 +113,10 @@ final class Hands {
         String t = words(n);
         boolean took = false;
         if (seen && (click || type || !t.isEmpty())) {
-            if (t.isEmpty() && click && !type) t = inside(n, 0);
+            if (click && !type) {
+                String in = t.isEmpty() || n.getChildCount() > 0 ? inside(n, 0) : "";
+                if (t.isEmpty() || (in.contains(" · ") && letters(t).startsWith(letters(in.length() > 90 ? in.substring(0, 90) : in)))) t = in;      // browsers glue the words of a link together: "₹39₹991 Month"
+            }
             String cls = String.valueOf(n.getClassName());
             i.node = n; i.text = t; i.tap = click; i.type = type; i.on = n.isChecked() || (n.isSelected() && click);
             i.kind = type ? "field" : n.isCheckable() ? "switch" : click ? (cls.contains("Image") ? "icon" : cls.contains("Button") ? "button" : "tap") : "text";

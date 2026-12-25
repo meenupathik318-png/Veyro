@@ -53,10 +53,18 @@ final class Skills {
         go(i);
         for (int back = 0; back < 3; back++) {                                             // it may reopen inside an old chat
             Hands.Item s = Hands.await(back == 0 ? 9000 : 2500, SEARCH);
-            if (s != null) { if (!s.type) Hands.tap(s); break; }
+            if (s != null) break;
             Hands.back();
         }
-        Hands.Item field = Hands.await(5000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item f = s.id("search_src_text", "search_input", "search_view_edit_text"); if (f != null && f.type) return f; for (Hands.Item x : s.items) if (x.type) return x; return null; } });
+        Hands.Wanted typing = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item f = s.id("search_src_text", "search_input", "search_view_edit_text"); if (f != null && f.type) return f; for (Hands.Item x : s.items) if (x.type) return x; return null; } };
+        Hands.Item field = null;
+        for (int go = 0; go < 4 && field == null; go++) {                                  // the app may still be sliding in when it's first tapped
+            halted();
+            Hands.settle(1500);
+            Hands.Item s = Hands.await(1500, SEARCH);
+            if (s != null && !s.type) Hands.tap(s);
+            field = Hands.await(2500, typing);
+        }
         if (field == null) throw new Refused("I couldn't find the search in WhatsApp.");
         Hands.write(field, name);
         Hands.rest(400);
@@ -163,15 +171,21 @@ final class Skills {
         Hands.Item tab = Hands.await(10_000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return s.app.equals(YT) ? s.find("^shorts$") : null; } });
         if (tab != null) Hands.tap(tab); else go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/shorts")).setPackage(YT));
         int n = Math.max(1, Math.min(15, count));
+        Hands.rest(2500);
+        Hands.Item trouble = Hands.look().find("problem with the server|no (?:internet )?connection|you.?re offline|update (?:youtube|to continue|the app)|check your (?:internet|network)");
+        if (trouble != null) throw new Refused("I opened Shorts, but YouTube says: " + trouble.text + ".");
         for (int k = 1; k <= n; k++) {
             Job.status("Watching short " + k + " of " + n);
             for (int t = 0; t < 12; t++) { halted(); Hands.rest(500); }
             if (k < n) { android.graphics.Point m = Hands.size(); Hands.fling(m.x / 2f, m.y * .72f, m.x / 2f, m.y * .24f, 180); }
         }
-        return "Scrolled through " + n + (n == 1 ? " short." : " shorts.");
+        Hands.Seen s = Hands.look();
+        boolean shown = s.app.equals(YT) && s.find("^(?:subscribe|like|dislike|comments?|remix)\\b|like this (?:video|short)|along with .* other people") != null;
+        return "Scrolled through " + n + (n == 1 ? " short" : " shorts") + (shown ? "." : ", though I couldn't check that they loaded.");
     }
 
     // ---------------------------------------------------------------- apps
+    private static final Pattern SHUT = Pattern.compile("(?i)^(?:close|dismiss|remove|clear)\\b|बंद करें|हटाएं|खारिज");
     static String close(String name) {
         final String pkg = name.isEmpty() ? VeyroAccess.front : App.get().apps.find(name);
         if (pkg == null || pkg.isEmpty()) throw new Refused("I couldn't find an app called " + name + ".");
@@ -182,7 +196,11 @@ final class Skills {
         for (Hands.Item i : Hands.look().items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && (card == null || i.box.height() > card.box.height())) card = i;
         boolean gone = false;
         if (card != null) {
-            for (AccessibilityNodeInfo n = card.node; n != null && !gone; n = n.getParent()) if (n.isDismissable()) gone = n.performAction(AccessibilityNodeInfo.ACTION_DISMISS);
+            for (AccessibilityNodeInfo n = card.node; n != null && !gone; n = n.getParent()) {
+                if (n.isDismissable()) gone = n.performAction(AccessibilityNodeInfo.ACTION_DISMISS);
+                for (AccessibilityNodeInfo.AccessibilityAction x : n.getActionList()) if (!gone && x.getLabel() != null && SHUT.matcher(x.getLabel()).find()) gone = n.performAction(x.getId());      // what the recent apps screen offers itself
+            }
+            if (gone) Hands.rest(600);
             if (!gone) { android.graphics.Point m = Hands.size(); float x = Math.max(m.x * .2f, Math.min(m.x * .8f, card.box.centerX())), y = Math.max(m.y * .4f, Math.min(m.y * .7f, card.box.centerY())); Hands.fling(x, y, x, m.y * .02f, 160); Hands.rest(300);
                 gone = true; for (Hands.Item i : Hands.look().items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && i.box.height() > 200) gone = false; }
         }
