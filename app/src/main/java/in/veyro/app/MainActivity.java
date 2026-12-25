@@ -24,6 +24,7 @@ public final class MainActivity extends Activity implements App.OnChange {
     private static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_timer, R.drawable.ic_block, R.drawable.ic_memory, R.drawable.ic_settings};
     private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage()};
     private final LinearLayout[] tabs = new LinearLayout[5];                                // no tab for Block: it opens from Focus
+    SkyView sky;
     private FrameLayout body;
     private int at = -1, top;
 
@@ -36,22 +37,24 @@ public final class MainActivity extends Activity implements App.OnChange {
     }
 
     private void build() {
+        FrameLayout root = new FrameLayout(this);
+        sky = new SkyView(this);
+        root.addView(sky, new FrameLayout.LayoutParams(-1, -1));
         final LinearLayout all = Ui.column(this);
-        all.setBackgroundColor(Ui.BG);
+        root.addView(all, new FrameLayout.LayoutParams(-1, -1));
         body = new FrameLayout(this);
         all.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout bar = Ui.row(this);
-        bar.setBackgroundColor(Ui.CARD);
         for (int i = 0; i < 5; i++) {
             if (i == 2) continue;
             final int n = i;
             LinearLayout t = Ui.column(this);
             t.setGravity(Gravity.CENTER);
-            t.setMinimumHeight(Ui.dp(this, 62));
-            t.setBackground(Ui.press(0, Ui.dp(this, 16), 0));
+            t.setMinimumHeight(Ui.dp(this, 64));
             ImageView v = new ImageView(this);
             v.setImageResource(ICONS[i]);
-            t.addView(v, new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)));
+            v.setScaleType(ImageView.ScaleType.CENTER);
+            t.addView(v, new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 32)));
             TextView name = Ui.text(this, NAMES[i], 12, Ui.MUTED, true);
             name.setSingleLine(true);
             t.addView(name, new LinearLayout.LayoutParams(-2, -2));
@@ -62,7 +65,6 @@ public final class MainActivity extends Activity implements App.OnChange {
             bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
         final LinearLayout foot = Ui.column(this);
-        foot.setBackgroundColor(Ui.CARD);
         foot.addView(bar);
         all.addView(foot);
         all.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
@@ -76,7 +78,7 @@ public final class MainActivity extends Activity implements App.OnChange {
                 return i;
             }
         });
-        setContentView(all);
+        setContentView(root);
     }
 
     private static int index(Intent i) { return i == null || i.getStringExtra("page") == null ? 0 : Math.max(0, java.util.Arrays.asList(KEYS).indexOf(i.getStringExtra("page"))); }
@@ -97,16 +99,20 @@ public final class MainActivity extends Activity implements App.OnChange {
         if (at >= 0) pages[at].hidden();
         at = n;
         if (pages[n].view == null) pages[n].view = pages[n].build(this);
+        sky.tall(n == 0);
+        sky.refresh();
         body.setPadding(body.getPaddingLeft(), n == 0 ? 0 : top, body.getPaddingRight(), body.getPaddingBottom());
         if (n == 0) ((HomePage) pages[0]).room(top);
         body.removeAllViews();
         body.addView(pages[n].view, new FrameLayout.LayoutParams(-1, -1));
         for (int i = 0; i < 5; i++) {
             if (tabs[i] == null) continue;
-            int c = i == (n == 2 ? 1 : n) ? Ui.SKY : Ui.MUTED;
+            boolean me = i == (n == 2 ? 1 : n);
+            int c = me ? Ui.TEXT : Ui.MUTED;
+            tabs[i].getChildAt(0).setBackground(Ui.press(me ? 0x33ffffff : 0, Ui.dp(this, 16), 0));
             ((ImageView) tabs[i].getChildAt(0)).setImageTintList(ColorStateList.valueOf(c));
             ((TextView) tabs[i].getChildAt(1)).setTextColor(c);
-            tabs[i].setSelected(i == (n == 2 ? 1 : n));
+            tabs[i].setSelected(me);
         }
         pages[n].shown();
     }

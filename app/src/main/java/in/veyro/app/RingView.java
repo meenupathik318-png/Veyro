@@ -21,6 +21,7 @@ final class RingView extends View {
         invalidate();
     }
 
+    private static int mix(int a, int b, float t) { int r = 0xff; for (int s = 16; s >= 0; s -= 8) r = r << 8 | (int) ((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * t); return r; }
     @Override protected void onDraw(Canvas g) {
         float s = Math.min(getWidth(), getHeight()), w = s * .045f, r = s / 2 - w * 1.5f, x = getWidth() / 2f, y = getHeight() / 2f;
         p.setStyle(Paint.Style.STROKE);
@@ -30,12 +31,18 @@ final class RingView extends View {
         g.drawCircle(x, y, r, p);
         p.setColor(color);
         if (part > 0) {
-            p.setAlpha(40);
+            p.setAlpha(34);
             p.setStrokeWidth(w * 2.4f);
             g.drawArc(x - r, y - r, x + r, y + r, -90, 360 * part, false, p);
             p.setAlpha(255);
             p.setStrokeWidth(w);
+            android.graphics.SweepGradient sweep = new android.graphics.SweepGradient(x, y, new int[]{mix(color, 0xff10306b, .6f), color, mix(color, 0xffffffff, .55f)}, new float[]{0, .55f * part, Math.min(1, part + .02f)});      // deeper where it began, bright where it is now
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setRotate(-97, x, y);
+            sweep.setLocalMatrix(m);
+            p.setShader(sweep);
             g.drawArc(x - r, y - r, x + r, y + r, -90, 360 * part, false, p);
+            p.setShader(null);
             double a = Math.toRadians(360 * part - 90);                                    // a bright head, like the sun on its way round
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xffffffff);

@@ -25,12 +25,16 @@ final class SkyView extends View {
         refresh();
     }
     static int part() { int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h < 5 || h >= 20 ? 0 : h < 8 ? 1 : h < 17 ? 2 : 3; }
+    private boolean tall = true;
+    /** The whole sky on Home, a strip of it at the top of the other pages. */
+    void tall(boolean on) { if (tall == on) return; tall = on; shade(); invalidate(); }
     void refresh() { int k = part(); night = k == 0; if (sky != SKIES[k]) { sky = SKIES[k]; shade(); invalidate(); } }
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { shade(); }
     private Shader air;
     private void shade() {
         if (getHeight() == 0) return;
         int bg = Ui.BG;
+        if (!tall) { air = new LinearGradient(0, 0, 0, Math.min(getHeight(), 300 * getResources().getDisplayMetrics().density), new int[]{mix(sky[0], bg, .1f), mix(sky[1], bg, .4f), mix(sky[1], bg, .8f), bg}, new float[]{0, .4f, .7f, 1}, Shader.TileMode.CLAMP); return; }
         air = new LinearGradient(0, 0, 0, getHeight(), new int[]{sky[0], sky[1], mix(sky[2], bg, .35f), mix(sky[2], bg, .8f), bg, bg}, new float[]{0, .27f, .47f, .6f, .74f, 1}, Shader.TileMode.CLAMP);
     }
     private static int mix(int a, int b, float t) { int r = 0xff; for (int s = 16; s >= 0; s -= 8) r = r << 8 | (int) ((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * t); return r; }
@@ -42,9 +46,9 @@ final class SkyView extends View {
         if (!night) return;
         float d = getResources().getDisplayMetrics().density;
         for (int i = 0; i < stars.length; i += 3) {
-            float y = stars[i + 1] * .5f;
+            float y = stars[i + 1] * (tall ? .5f : .16f);
             p.setColor(0xffffffff);
-            p.setAlpha((int) (210 * (1 - y * 1.7f) * (.35f + .65f * stars[i + 2])));
+            p.setAlpha((int) (210 * (1 - y * (tall ? 1.7f : 5f)) * (.35f + .65f * stars[i + 2])));
             g.drawCircle(stars[i] * getWidth(), y * getHeight(), d * (.5f + stars[i + 2] * .8f), p);
         }
         p.setAlpha(255);

@@ -17,6 +17,7 @@ import android.widget.TextView;
 /** The panel that stays with you over other apps: the orb in the middle, what was said, and the mic. It listens, thinks, works and answers in one place. */
 final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Watcher {
     interface Host { void close(); void typing(boolean on); void small(boolean on); void needMic(); }
+    static Brain.Screen echo;                                                              // tests listen in here
     private final Host host;
     private final Voice voice;
     final OrbView orb;
@@ -88,6 +89,8 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
 
         orb = new OrbView(c);
         orb.setClickable(true);
+        orb.setElevation(Ui.dp(c, 14));                                                   // in front of the panel, not behind it
+        orb.setOutlineProvider(null);
         orb.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { if (working) return; if (voice.listening()) voice.finish(); else hear(); } });
         LayoutParams cp = new LayoutParams(-1, -2);
         cp.topMargin = Ui.dp(c, 62);
@@ -150,6 +153,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     @Override public void ask() { asking = true; }
     @Override public void veyro(final String t, boolean ok) {
         fold(false);
+        if (echo != null) echo.veyro(t, ok);
         lastBusy = System.currentTimeMillis();
         answer.setText(t);
         answer.setTextSize(t.length() > 140 ? 17 : 20);
@@ -164,7 +168,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     // ---- working in other apps
     @Override public Job.Watcher watcher() { return this; }
     @Override public void working(boolean on) { working = on; if (on) { voice.cancel(); face(false); orb.setPalette("executing"); status.setText("Working on it"); } fold(on); lastBusy = System.currentTimeMillis(); }
-    @Override public void status(String t) { status.setText(t); }
+    @Override public void status(String t) { status.setText(t); if (echo != null) echo.watcher().status(t); }
     private void fold(boolean on) {
         if (!on && working && !asking) return;
         big.setVisibility(on ? GONE : VISIBLE);
@@ -188,6 +192,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
         g.leftMargin = Ui.dp(getContext(), 10);
         buttons.addView(Ui.button(getContext(), "Don't", false, new OnClickListener() { @Override public void onClick(View v) { answered(false); } }), Ui.share());
         buttons.addView(Ui.button(getContext(), yes, true, new OnClickListener() { @Override public void onClick(View v) { answered(true); } }), g);
+        if (echo != null) echo.watcher().question(text, yes);
         Voice.say(getContext(), text.replace("\n", " "), new Runnable() { @Override public void run() { if (!shut && Job.asking() && Voice.allowed(getContext())) hear(); } });
     }
     void answered(boolean yes) { Voice.hush(); voice.cancel(); buttons.removeAllViews(); asking = false; fold(true); orb.setPalette("executing"); Job.reply(yes); }

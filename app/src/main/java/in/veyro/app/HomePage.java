@@ -19,7 +19,6 @@ import java.util.List;
 final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Screen, Job.Watcher {
     private MainActivity a;
     private Voice voice;
-    private SkyView sky;
     private OrbView orb;
     private LinearLayout talk, ideas, head, setup, live;
     private ScrollView scroll;
@@ -37,8 +36,6 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         if (voice == null) voice = new Voice(a, this);
         flat = a.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         FrameLayout root = new FrameLayout(a);
-        sky = new SkyView(a);
-        root.addView(sky, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout all = new LinearLayout(a);
         all.setOrientation(flat ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         root.addView(all, new FrameLayout.LayoutParams(-1, -1));
@@ -167,7 +164,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     }
 
     private void idle() {
-        sky.refresh();
+        if (a.sky != null) a.sky.refresh();
         orb.setPalette("idle");
         mic.setImageResource(R.drawable.ic_mic);
         mic.setContentDescription("Talk to Veyro");

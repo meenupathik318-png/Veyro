@@ -41,6 +41,8 @@ public final class Cloud {
     /** For tests: talk to another address. */
     public Cloud at(String name, String url) { bases.put(name, url); return this; }
 
+    /** The start of the last raw answer, for the tests. */
+    public volatile String odd = "";
     private String pinned;
     /** For tests: use exactly this model. */
     public Cloud pin(String model) { pinned = model; return this; }
@@ -151,13 +153,14 @@ public final class Cloud {
                 try {
                     Answer a = send(bases.get(pm[0]) + "/chat/completions", Json.write(body), pm[0], keys.key(pm[0]), job.equals("vision") ? 45000 : 25000);
                     if (a.code == 400 && attempt == 0) { body.remove("reasoning_effort"); body.remove("response_format"); continue; }
-                    if (a.code != 200) { trouble(pm[0], pm[1], a); break; }
+                    if (a.code != 200) { odd = a.code + " " + (a.body.length() > 300 ? a.body.substring(0, 300) : a.body); trouble(pm[0], pm[1], a); break; }
+                    odd = a.body.length() > 300 ? a.body.substring(0, 300) : a.body;
                     List<Object> c = Json.list(Json.object(a.body).get("choices"));
                     String text = c.isEmpty() ? "" : Json.str(Json.map(Json.map(c.get(0)).get("message")), "content", "").trim();
                     if (!text.isEmpty()) return text;
                     break;
                 } catch (IOException e) { why = "I can't reach the internet right now, so only my built-in commands work."; if (e instanceof java.net.UnknownHostException) throw new Refused(why); break; }
-                  catch (IllegalArgumentException e) { why = "The answer came back broken. Try again."; break; }
+                  catch (IllegalArgumentException e) { if (odd.isEmpty()) odd = String.valueOf(e.getMessage()); why = "The answer came back broken. Try again."; break; }
             }
         }
         throw new Refused(why.isEmpty() ? "No free AI model is available right now." : why);

@@ -3,6 +3,7 @@
 R=results/; mkdir -p $R; P=in.veyro.app
 adb wait-for-device; adb shell settings put global window_animation_scale 1
 adb shell settings put global hide_error_dialogs 1; sleep 20
+[ -n "$MODELS_TOKEN" ] && curl -sS -m 40 -w '\nHTTP %{http_code} %{redirect_url}\n' https://models.github.ai/inference/chat/completions -H "Authorization: Bearer $MODELS_TOKEN" -H 'Content-Type: application/json' -d '{"model":"openai/gpt-4.1-mini","messages":[{"role":"user","content":"Say hi"}],"max_tokens":10}' > $R/ai-check.txt 2>&1
 adb logcat -c
 adb install -r -g out/debug.apk; adb install -r -g out/standin.apk
 adb shell am set-debug-app --persistent com.android.chrome; adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
@@ -13,7 +14,7 @@ for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pul
 adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -250 > $R/log.txt
 adb uninstall $P
 A=out/release-test.apk; [ -f download/Veyro.apk ] && [ "$(cat download/version.txt 2>/dev/null)" = "$(grep -oE "versionName .*" app/build.gradle | cut -d"'" -f2)" ] && A=download/Veyro.apk; echo "testing $A" | tee $R/startup.txt
-[ -f download/previous.apk ] && adb install -g download/previous.apk && echo "updating over the previous version" >> $R/startup.txt
+[ $A = download/Veyro.apk ] && [ -f download/previous.apk ] && adb install -g download/previous.apk && echo "updating over the previous version" >> $R/startup.txt
 adb install -r -g $A || echo "INSTALL FAILED" >> $R/startup.txt
 for i in 1 2 3 4 5; do adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.MainActivity | grep -E "TotalTime|Status"; done | tee -a $R/startup.txt
 sleep 3; adb shell dumpsys meminfo $P | grep -E "TOTAL|Java Heap|Native Heap|Graphics" | head -8 | tee $R/memory.txt

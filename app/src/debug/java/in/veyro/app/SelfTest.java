@@ -32,18 +32,19 @@ public final class SelfTest extends Instrumentation {
 
     private int limit = 15;
     private String tell(final String text) {
-        said = ""; waiting = false;
-        runOnMainSync(new Runnable() { @Override public void run() {
-            Brain.handle(getTargetContext(), text, new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { waiting = true; } @Override public void working(boolean on) { waiting |= on; } @Override public Job.Watcher watcher() { return yes; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } });
-        } });
-        for (int i = 0; i < limit * 4 && waiting && said.isEmpty(); i++) rest(250);
+        said = "";
+        final Brain.Screen me = new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { } @Override public void working(boolean on) { } @Override public Job.Watcher watcher() { return yes; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } };
+        Sheet.echo = me;                                                                  // work in other apps answers in the panel
+        runOnMainSync(new Runnable() { @Override public void run() { Brain.handle(getTargetContext(), text, me); } });
+        for (int i = 0; i < limit * 4 && said.isEmpty(); i++) rest(250);
+        for (int i = 0; i < 40 && Job.running; i++) rest(100);
+        Sheet.echo = null;
         return said;
     }
-    private volatile boolean waiting;
     private final List<String> questions = java.util.Collections.synchronizedList(new ArrayList<String>());
     private volatile boolean say = true;
     /** Answers Veyro's own questions the way a person would. */
-    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void question(String t, String y) { questions.add(t); Job.reply(say); } };
+    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void question(String t, String y) { questions.add(t); App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (Companion.sheet() != null) Companion.sheet().answered(say); else Job.reply(say); } }, 600); } };
 
     /** A pretend AI on this phone, so the whole path is tested without anyone's key. */
     private final List<String> asked = java.util.Collections.synchronizedList(new ArrayList<String>());
@@ -184,7 +185,9 @@ public final class SelfTest extends Instrumentation {
         say = true;
         Skills.chatApp = "in.veyro.standin";
         log.append("      AI: ").append(tell("yaar aaj padhai ka mood nahi hai")).append('\n');
+        if (!fine) log.append("      it said: ").append(app.cloud.odd).append('\n');
         check("real AI answers", fine && said.length() > 8, said);
+        if (!fine) { limit = 15; return; }
         long t = SystemClock.elapsedRealtime();
         questions.clear();
         tell(args.getString("big", "hey bot, Vero. So what you do is you open WhatsApp and search for AMRITANSH, and there you type hi क्या कर रहा है मैसेज, एंड फिर उसके बाद यूट्यूब खोल के एक दो रीलें स्क्रॉल करके उससे हटा दो. उसके बाद ओपन करो गूगल, उसमें सर्च करो ट्रीटफ्लिक्स. उसके बाद वहाँ पे देखो कि सबसे बेस्ट और अफोर्डेबल प्रोडक्ट कौन सा है."));
