@@ -1,0 +1,130 @@
+ok    sentences: dev 103/103
+      miss [search flights to goa, and to mumbai] got []
+ok    sentences: holdout 64/65
+      195 sentences in 622 ms
+ok    hands are off to start with
+ok    time
+ok    volume
+ok    remember
+ok    recall
+ok    no secrets
+ok    teach
+ok    reminder
+ok    Hindi
+ok    status
+ok    unknown app
+ok    not possible is said plainly
+ok    asks before clearing
+ok    cancelled
+ok    confirmed
+ok    routine
+ok    schedule
+ok    plain timer
+ok    a reminder rings by itself
+ok    start by phrase
+ok    only one session
+ok    timer notification
+ok    paused
+ok    ended
+ok    without a key it says how to get one
+ok    key is stored encrypted
+ok    AI chat
+ok    AI small talk
+ok    it remembers what was said
+ok    memories stay home unless allowed
+ok    AI picks safe actions
+ok    clear commands don't need the AI
+ok    no video yet
+ok    shared video
+ok    asks about the video
+ok    looks at the screen
+ok    no connection is said plainly
+      online: true, VPN allowed: true
+ok    focus with website blocking
+ok    website blocking runs
+ok    youtube.com is blocked
+ok    other sites work
+      websites back after 59 ms
+ok    free again after focus
+ok    hands switch on
+      . Looking for Amritansh
+      . Sending
+ok    message by voice words
+ok    it asked before sending
+      . Looking for Papa
+ok    no means not sent
+      . Looking for Zubeida
+ok    a name nobody has
+ok    taps by name
+ok    types
+ok    sees the screen
+ok    takes a picture without asking (Android 11+)
+      . Closing Chat stand-in
+ok    closes an app
+      close: I've left Chat stand-in.
+ok    the panel stays over other apps
+ok    back to the orb
+      listening for its name: true
+ok    wake word engine loads
+ok    wake clip command-1.raw
+      1.0% of a core
+ok    wake clip english-voice-5.raw
+      1.1% of a core
+ok    wake clip hindi-voice-5.raw
+      1.0% of a core
+ok    wake clip other-words-0.raw
+      1.0% of a core
+ok    name and request in one breath
+ok    the AI got the sound of it
+      microphone ear: true
+      . 1 of 4: Looking for Amritansh
+      . 1 of 4: Sending
+      . 2 of 4: Opening Shorts
+      . 2 of 4: Watching short 1 of 2
+      . 2 of 4: Watching short 2 of 2
+      . 3 of 4: Closing YouTube
+      | SCREEN:~App: com.google.android.apps.nexuslauncher~[1] tap "Fri, Dec 25"~[2] text "Fri, Dec 25"~[3] text "Home"~[4] tap "Messages"~[5] tap "Chrome"~[6] tap "Search"~[7] icon "Voice search"~
+      . 4 of 4: Searching for Treatflix
+      | SCREEN:~App: Chrome~[1] icon "Home"~[2] icon "Connection is secure. Site information"~[3] field "google.com/search?q=treatflix"~[4] icon "3 open tabs, tap to switch tabs"~[5] icon "More options"~[6] text "Google uses your location to give you local content. You can change this in Settings."~[7] icon "Close"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: Chrome~[1] text "treatflix - Google Search"~[2] tap "Skip to main content"~[3] tap "Google"~[4] tap~[5] field "treatflix"~[6] tap "×"~[7] button "Search"~[8] text "Search Modes"~[9] text "Search Modes"~[10] text "All"~[11] tap "Videos"~[12] tap "News"~[13] tap "Maps"~[14] tap "Images"~[15] tap "Books"~[16] button "Search tools"~[17] text "Search Results"~[18] tap "Treatflix Rent Netflix For One Day · tre
+      . 4 of 4: Opening Treatflix
+      | SCREEN:~App: Chrome~[1] text "treatflix - Google Search"~[2] tap "Skip to main content"~[3] tap "Google"~[4] tap~[5] field "treatflix"~[6] tap "×"~[7] button "Search"~[8] text "Search Modes"~[9] text "Search Modes"~[10] text "All"~[11] tap "Videos"~[12] tap "News"~[13] tap "Maps"~[14] tap "Images"~[15] tap "Books"~[16] button "Search tools"~[17] text "Search Results"~[18] tap "Treatflix Rent Netflix For One Day · tre
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: Chrome~[1] text "Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI"~[2] tap "Treatflix home"~[3] field "Search Search JioHotstar, Crunchyroll, Google AI Plus..."~[4] button "Search"~[5] switch "Dark mode" (on)~[6] tap "Cart"~[7] tap "Home"~[8] tap "All products"~[9] tap "OTT · 8"~[10] tap "Music"~[11] text "New here? Use"~[12] text "WELCOME10"~[13] text "for 10% off your first order (up to ₹30)
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: Chrome~[1] text "Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI"~[2] tap "Treatflix home"~[3] field "Search Search JioHotstar, Crunchyroll, Google AI Plus..."~[4] button "Search"~[5] switch "Dark mode" (on)~[6] tap "Cart"~[7] tap "Home"~[8] tap "All products"~[9] tap "OTT · 8"~[10] tap "Music"~[11] text "New here? Use"~[12] text "WELCOME10"~[13] text "for 10% off your first order (up to ₹30)
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: Chrome~[1] text "Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI"~[2] tap "JioHotstar Super · from · ₹49 · ₹149 · 1 Month · 67% OFF"~[3] text "JioHotstar Super"~[4] tap "YouTube Premium · from · ₹59 · ₹149 · 1 Month · 60% OFF"~[5] text "YouTube Premium"~[6] tap "JioHotstar Premium · from · ₹79 · ₹299 · 1 Month · 74% OFF"~[7] text "JioHotstar Premium"~[8] text "Most bought this month"~[9] swit
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: Chrome~[1] text "Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI"~[2] tap "Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD · Works on TV · You…"~[3] text "Netflix 4K"~[4] tap "Choose a Netflix 4K plan"~[5] text "Choose plan"~[6] tap "Prime Video · 65+ bought · From · ₹299
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: Chrome~[1] text "Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI"~[2] button "🤔 Not sure what to buy? Answer 3 quick questions and we suggest the right plan."~[3] text "Our team replies Every day, 9 AM to 11 PM"~[4] text "OTT and digital subscriptions in India"~[5] text "Treatflix is an independent online store for OTT and digital subscriptions in India. Pick a plan, pay with any UPI app, an
+      . 4 of 4: Done
+      THE BIG ONE (65 s): Sent “hi kya kar raha hai” to Amritansh Test. Scrolled through 2 shorts, though I couldn't check that they loaded. YouTube is closed. I saw 13 prices. The lowest is tap "JioHotstar Super · from · ₹49 · ₹149 · 1 Month · 67% OFF"
+      asked: [Send this to Amritansh Test?
+“hi kya kar raha hai”]
+      prices: {tap "Today's top deal · Prime Video 6 Months · ₹299 · ₹1,198 · 75% off"=299, text "₹299"=299, text "₹1,198"=1198, text "You save ₹899"=899, tap "JioHotstar Super · from · ₹49 · ₹149 · 1 Month · 67% OFF"=49, tap "YouTube Premium · from · ₹59 · ₹149 · 1 Month · 60% OFF"=59, tap "JioHotstar Premium · from · ₹79 · ₹299 · 1 Month · 74% OFF"=79, tap "85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD…"=99, tap "75% OFF · Prime Video · 65+ bought · From · ₹299 · was ₹1,198 · for 6 Months · 2 plans, 1 sold out · Activated by our team · You save ₹899 · Full-plan cover"=299, tap "60% OFF · YouTube Premium · Out of stock · 65+ bought · From · for 1 Month · 4 plans · You save ₹90 · Full-plan cover"=90, tap "Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD · Works on TV · You…"=99, tap "Prime Video · 65+ bought · From · ₹299 · was ₹1,198 · for 6 Months · 2 plans, 1 sold out · Activated by our team · You save ₹899 · Full-plan cover"=299, tap "YouTube Premium · 65+ bought · From · for 1 Month · 4 plans · Out of stock · You save ₹90 · Full-plan cover"=90}
+ok    the message part
+ok    the Shorts part
+ok    the website part
+ok    sees the screen without asking
+      . Looking for Papa
+      . Writing a reply
+      . Sending
+ok    answers a chat
+ok    it read the chat first
+      a video:       . Searching YouTube
+Here's lofi music on YouTube. Tap the one you want.
+      no real AI in this run
+ok    permissions given for the test
+ok    block by name
+ok    start hard
+ok    hard can't be stopped
+ok    hard can't be unblocked
+ok    Veyro won't open it either
+ok    covered com.google.android.deskclock
+ok    home screen is free
+      memory 123 MB
+ALL PASSED
+

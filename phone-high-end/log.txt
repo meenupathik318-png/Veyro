@@ -1,0 +1,250 @@
+12-25 20:32:54.514   680  1730 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-25 20:32:54.520   680  1199 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@9f455b3
+12-25 20:32:57.350  3167  3231 I Veyro   : ok types and submits
+12-25 20:32:59.748   680  1300 W ActivityManager: pid 1429 com.google.android.gms.persistent sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:33:02.299   680  2037 W ActivityManager: pid 3946 com.google.android.googlequicksearchbox:interactor sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:33:02.356   680  1017 W ActivityManager: pid 680 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-25 20:33:02.389   680  1017 W ActivityManager: pid 680 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-25 20:33:02.600  3167  3231 I Veyro   : ok the pointer taps
+12-25 20:33:06.390  3167  3231 I Veyro   : ok scrolls
+12-25 20:33:08.951   680   714 W ActivityManager: pid 680 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:33:11.988  3167  3231 I Veyro   : ok knows the end of the page
+12-25 20:33:12.714   680  1714 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-25 20:33:12.715   680  2037 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@1872832
+12-25 20:33:13.114  3167  3231 I Veyro   : ok picks from a list
+12-25 20:33:14.593  3167  3231 I Veyro   : ok ticks a box
+12-25 20:33:14.593  3167  3231 I Veyro   : ok a card number box is off limits
+12-25 20:33:15.067  3167  3231 I Veyro   : ok takes a picture of the page
+12-25 20:33:17.903  3167  3231 I Veyro   : ok sees a popup, not what's behind it
+12-25 20:33:19.453  3167  3231 I Veyro   : ok and puts it away
+12-25 20:33:21.093  3167  3231 I Veyro   : ok notices a password box
+12-25 20:33:21.207  3167  3167 I Veyro   : Page error -2 net::ERR_NAME_NOT_RESOLVED https://nothing.veyro.invalid/
+12-25 20:33:21.592  3167  3231 I Veyro   : ok a wrong address is said plainly
+12-25 20:33:21.995  3167  3231 I Veyro   : ok closes
+12-25 20:33:36.033   680   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-25 20:33:36.086   680  1713 W ActivityManager: Slow operation: 53ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-25 20:33:36.087   680  1713 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-25 20:33:36.087   680  1713 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-25 20:33:36.088   680  1713 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-25 20:33:41.452   680  1734 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.expressintegrityservice.BIND_EXPRESS_INTEGRITY_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:33:53.769  3167  3427 I Veyro   : Short 1 https://m.youtube.com/shorts/cuxLUWuDfvs plays false 0,0,false,0,,0 UNPLAYABLE Video unavailable avc true vp9 true ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36
+12-25 20:33:54.354   680   716 W ActivityManager: Slow operation: 74ms so far, now at startProcess: done updating battery stats
+12-25 20:33:54.354   680   716 W ActivityManager: Slow operation: 74ms so far, now at startProcess: building log message
+12-25 20:33:54.354   680   716 W ActivityManager: Slow operation: 74ms so far, now at startProcess: starting to update pids map
+12-25 20:33:54.354   680   716 W ActivityManager: Slow operation: 74ms so far, now at startProcess: done updating pids map
+12-25 20:33:55.615   680  1714 W ActivityManager: Background start not allowed: service Intent { xflg=0x4 cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.shared.util.keepalive.StandaloneKeepAlive$KeepAliveService } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.shared.util.keepalive.StandaloneKeepAlive$KeepAliveService from pid=5564 uid=10147 pkg=com.google.android.googlequicksearchbox startFg?=false
+12-25 20:33:59.594   680   742 E ActivityManager: Unable to freeze binder for 3791: -11
+12-25 20:33:59.602   680   742 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 1000ms for connection
+12-25 20:33:59.602   680   742 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/androidx.work.impl.background.systemjob.SystemJobService in 11000ms for connection
+12-25 20:33:59.602   680   742 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 21000ms for connection
+12-25 20:33:59.855   680   680 W ActivityManager: pid 680 system sent binder code 4 with flags 1 to frozen apps and got error -32
+12-25 20:34:01.758   680   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating battery stats
+12-25 20:34:01.758   680   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: building log message
+12-25 20:34:01.758   680   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-25 20:34:02.065   680   716 W ActivityManager: Slow operation: 376ms so far, now at startProcess: done updating pids map
+12-25 20:34:02.353   680   700 W ActivityManager: pid 5799 com.google.android.settings.intelligence sent binder code 6 with flags 2 to frozen apps and got error -74
+12-25 20:34:02.571   680  2040 W ActivityManager: Unable to start service Intent { act=com.android.vending.setup.IDseService.BIND xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:34:02.573   680  2037 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.install.BIND_UPDATE_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:34:02.581   680  2040 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ea60494
+12-25 20:34:03.291   680   777 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done creating new process record
+12-25 20:34:03.292   680   777 W ActivityManager: Slow operation: 62ms so far, now at startProcess: stepping in to startProcess
+12-25 20:34:03.292   680   777 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done starting proc!
+12-25 20:34:04.037   680   700 W ActivityManager: Slow operation: 745ms so far, now at startProcess: done updating battery stats
+12-25 20:34:04.037   680   700 W ActivityManager: Slow operation: 746ms so far, now at startProcess: building log message
+12-25 20:34:04.037   680   700 W ActivityManager: Slow operation: 746ms so far, now at startProcess: starting to update pids map
+12-25 20:34:04.037   680   700 W ActivityManager: Slow operation: 746ms so far, now at startProcess: done updating pids map
+12-25 20:34:04.233   680   716 W ActivityManager: Slow operation: 942ms so far, now at startProcess: returned from zygote!
+12-25 20:34:07.291   680  1199 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:34:08.070   680   716 W ActivityManager: Slow operation: 262ms so far, now at startProcess: done updating battery stats
+12-25 20:34:08.071   680   716 W ActivityManager: Slow operation: 262ms so far, now at startProcess: building log message
+12-25 20:34:08.071   680   716 W ActivityManager: Slow operation: 263ms so far, now at startProcess: starting to update pids map
+12-25 20:34:08.071   680   716 W ActivityManager: Slow operation: 263ms so far, now at startProcess: done updating pids map
+12-25 20:34:08.294   680  2035 W ActivityManager: Slow operation: 122ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-25 20:34:08.463   680   776 W ActivityManager: Unable to start service Intent { act=grpc.io.action.BIND xflg=0x4 cmp=com.google.android.apps.stargate/.endpointservice.GrpcEndpointService } U=0: not found
+12-25 20:34:08.463   680   776 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@2f593e0
+12-25 20:34:09.369   680   714 W ActivityManager: pid 680 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:34:54.587  3167  3231 I Veyro   : ok the message part
+12-25 20:34:54.587  3167  3231 I Veyro   : ok the Shorts part
+12-25 20:34:54.588  3167  3231 I Veyro   : ok the website part
+12-25 20:35:00.706  3167  3231 I Veyro   : ok the page can be talked about
+12-25 20:35:06.369   680  2035 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.expressintegrityservice.BIND_EXPRESS_INTEGRITY_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:35:19.251   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 5555
+12-25 20:35:20.646   680  1299 W ActivityManager: pid 680 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-25 20:35:21.353  3167  3231 I Veyro   : ok Shorts stay blocked in its own browser
+12-25 20:35:26.741  3167  3231 I Veyro   : ok name and request in one breath
+12-25 20:35:26.741  3167  3231 I Veyro   : ok the AI got the sound of it
+12-25 20:35:30.713   680  2037 E ActivityManager: Unable to freeze binder for 4891: -11
+12-25 20:35:30.740   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 4891
+12-25 20:35:32.092   680   716 W ActivityManager: Slow operation: 999ms so far, now at startProcess: asking zygote to start proc
+12-25 20:35:32.093   680   709 W ActivityManager: Slow operation: 1014ms so far, now at startProcess: done starting proc!
+12-25 20:35:32.141   680   716 W ActivityManager: Slow operation: 1047ms so far, now at startProcess: returned from zygote!
+12-25 20:35:32.141   680   716 W ActivityManager: Slow operation: 1047ms so far, now at startProcess: done updating battery stats
+12-25 20:35:32.141   680   716 W ActivityManager: Slow operation: 1047ms so far, now at startProcess: building log message
+12-25 20:35:32.141   680   716 W ActivityManager: Slow operation: 1048ms so far, now at startProcess: starting to update pids map
+12-25 20:35:32.141   680   716 W ActivityManager: Slow operation: 1048ms so far, now at startProcess: done updating pids map
+12-25 20:35:35.833  3167  3167 I Veyro   : Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 43 ms
+12-25 20:35:37.519  3167  3231 I Veyro   : ok the assistant gesture opens it
+12-25 20:35:40.384  3167  3231 I Veyro   : ok and sees what was there
+12-25 20:35:42.010   680   716 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-25 20:35:49.428   680  2014 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.expressintegrityservice.BIND_EXPRESS_INTEGRITY_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:36:18.778  3167  3231 I Veyro   : ok works on in its own browser without floating
+12-25 20:36:21.403   680   777 E ActivityManager: Unable to freeze binder for 3167: -11
+12-25 20:36:21.487   680   700 W ActivityManager: pid 2562 com.google.android.tts sent binder code 6 with flags 1 to frozen apps and got error -32
+12-25 20:36:21.509   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 3167
+12-25 20:36:21.512   680   680 W ActivityManager: pid 680 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:36:22.313   680  2029 W ActivityManager: pid 680 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-25 20:36:23.841   680  1299 W ActivityManager: pid 3131 com.google.android.documentsui sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+12-25 20:36:25.457  6845  6858 I Veyro   : ok sentences: dev 103/103
+12-25 20:36:25.626  6845  6858 I Veyro   : ok sentences: holdout 64/65
+12-25 20:36:28.378  6845  6858 I Veyro   : ok hands are off to start with
+12-25 20:36:29.792  6845  6858 I Veyro   : ok time
+12-25 20:36:29.811  6845  6858 I Veyro   : ok volume
+12-25 20:36:29.833  6845  6858 I Veyro   : ok remember
+12-25 20:36:29.861  6845  6858 I Veyro   : ok recall
+12-25 20:36:30.133  6845  6858 I Veyro   : ok no secrets
+12-25 20:36:30.455  6845  6858 I Veyro   : ok teach
+12-25 20:36:30.915  6845  6858 I Veyro   : ok reminder
+12-25 20:36:31.056  6845  6858 I Veyro   : ok Hindi
+12-25 20:36:31.364  6845  6858 I Veyro   : ok status
+12-25 20:36:31.655  6845  6858 I Veyro   : ok unknown app
+12-25 20:36:33.208  6845  6858 I Veyro   : ok not possible is said plainly
+12-25 20:36:33.888  6845  6858 I Veyro   : ok asks before clearing
+12-25 20:36:34.311  6845  6858 I Veyro   : ok cancelled
+12-25 20:36:34.568  6845  6858 I Veyro   : ok confirmed
+12-25 20:36:35.645  6845  6858 I Veyro   : ok routine
+12-25 20:36:35.847  6845  6858 I Veyro   : ok schedule
+12-25 20:36:35.945  6845  6858 I Veyro   : ok plain timer
+12-25 20:36:42.154  6845  6858 I Veyro   : ok a reminder rings by itself
+12-25 20:36:53.096  6845  6858 I Veyro   : ok start by phrase
+12-25 20:36:53.432  6845  6858 I Veyro   : ok only one session
+12-25 20:36:56.287  6845  6858 I Veyro   : ok timer notification
+12-25 20:36:56.327  6845  6858 I Veyro   : ok paused
+12-25 20:36:56.415  6845  6858 I Veyro   : ok ended
+12-25 20:36:56.452  6845  6858 I Veyro   : ok without a key it says how to get one
+12-25 20:36:57.993  6845  6858 I Veyro   : ok key is stored encrypted
+12-25 20:36:58.254  6845  6858 I Veyro   : ok AI chat
+12-25 20:36:58.521  6845  6858 I Veyro   : ok AI small talk
+12-25 20:36:58.522  6845  6858 I Veyro   : ok it remembers what was said
+12-25 20:36:58.522  6845  6858 I Veyro   : ok memories stay home unless allowed
+12-25 20:36:59.113  6845  6858 I Veyro   : ok AI picks safe actions
+12-25 20:36:59.546  6845  6858 I Veyro   : ok clear commands don't need the AI
+12-25 20:36:59.996  6845  6858 I Veyro   : ok no video yet
+12-25 20:37:03.019  6845  6858 I Veyro   : ok shared video
+12-25 20:37:06.287  6845  6858 I Veyro   : ok asks about the video
+12-25 20:37:09.370  6845  6858 I Veyro   : ok looks at the screen
+12-25 20:37:14.449  6845  6858 I Veyro   : ok no connection is said plainly
+12-25 20:37:15.987  6845  6858 I Veyro   : ok focus with website blocking
+12-25 20:37:17.796  6845  6858 I Veyro   : ok website blocking runs
+12-25 20:37:17.803  6845  6858 I Veyro   : ok youtube.com is blocked
+12-25 20:37:17.879  6845  6858 I Veyro   : ok other sites work
+12-25 20:37:18.210  6845  6858 I Veyro   : ok free again after focus
+12-25 20:37:20.856  6845  6858 I Veyro   : ok hands switch on
+12-25 20:37:35.692  6845  6858 I Veyro   : ok message by voice words
+12-25 20:37:35.693  6845  6858 I Veyro   : ok it asked before sending
+12-25 20:37:38.269   680  1736 W ActivityManager: Unable to start service Intent { act=com.google.android.finsky.BIND_PLAY_MODULE_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:37:38.287   680  2043 W ActivityManager: Unable to start service Intent { act=com.google.android.finsky.BIND_PLAY_MODULE_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-25 20:37:50.128  6845  6858 I Veyro   : ok no means not sent
+12-25 20:38:04.943  6845  6858 I Veyro   : ok a name nobody has
+12-25 20:38:10.388  6845  6858 I Veyro   : ok taps by name
+12-25 20:38:12.604  6845  6858 I Veyro   : ok types
+12-25 20:38:13.960  6845  6858 I Veyro   : ok sees the screen
+12-25 20:38:15.476  6845  6858 I Veyro   : ok takes a picture without asking (Android 11+)
+12-25 20:38:21.076   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 6501
+12-25 20:38:21.121   680  1410 W ActivityManager: pid 1672 com.google.android.inputmethod.latin sent binder code 1 with flags 1 to frozen apps and got error -32
+12-25 20:38:23.573  6845  6858 I Veyro   : ok closes an app
+12-25 20:38:31.267  6845  6858 I Veyro   : ok the panel stays over other apps
+12-25 20:38:34.658  6845  6858 I Veyro   : ok back to the orb
+12-25 20:38:34.658  6845  6858 I Veyro   : ok wake word engine loads
+12-25 20:38:34.721  6845  6858 I Veyro   : ok wake clip command-1.raw
+12-25 20:38:34.954  6845  6858 I Veyro   : ok wake clip english-voice-5.raw
+12-25 20:38:35.172  6845  6858 I Veyro   : ok wake clip hindi-voice-5.raw
+12-25 20:38:35.752  6845  6858 I Veyro   : ok wake clip other-words-0.raw
+12-25 20:38:41.052  6845  6858 I Veyro   : ok name and request in one breath
+12-25 20:38:41.052  6845  6858 I Veyro   : ok the AI got the sound of it
+12-25 20:38:59.114   680   716 W ActivityManager: Slow operation: 56ms so far, now at startProcess: returned from zygote!
+12-25 20:38:59.114   680   716 W ActivityManager: Slow operation: 56ms so far, now at startProcess: done updating battery stats
+12-25 20:38:59.116   680   716 W ActivityManager: Slow operation: 58ms so far, now at startProcess: building log message
+12-25 20:38:59.118   680   716 W ActivityManager: Slow operation: 59ms so far, now at startProcess: starting to update pids map
+12-25 20:38:59.118   680   716 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done updating pids map
+12-25 20:38:59.859   680  2029 W ActivityManager: Slow operation: 667ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-25 20:38:59.862   680  2029 W ActivityManager: Slow operation: 669ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-25 20:38:59.862   680  2029 W ActivityManager: Slow operation: 670ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-25 20:39:31.248   680  2042 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+12-25 20:39:31.737  6845  6866 I Veyro   : Shorts: App: YouTube~[1] text "Video unavailable"~[2] text "This content isn’t available."~[3] button "Skip video"~[4] button "Cast. Disconnected"~[5] icon "Search"~[6] icon "More"~[7] button "Home"~[8] button "Shorts" (on)~[9] button "Subscriptions"~[10] button "You"~
+12-25 20:39:32.796   680  1080 W ActivityManager: Slow operation: 747ms so far, now at startProcess: done creating new process record
+12-25 20:39:32.796   680  1080 W ActivityManager: Slow operation: 747ms so far, now at startProcess: stepping in to startProcess
+12-25 20:39:32.796   680  1080 W ActivityManager: Slow operation: 747ms so far, now at startProcess: done starting proc!
+12-25 20:39:32.859   680   716 W ActivityManager: Slow operation: 63ms so far, now at startProcess: returned from zygote!
+12-25 20:39:32.859   680   716 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating battery stats
+12-25 20:39:32.859   680   716 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+12-25 20:39:32.859   680   716 W ActivityManager: Slow operation: 63ms so far, now at startProcess: starting to update pids map
+12-25 20:39:33.673   680   716 W ActivityManager: Slow operation: 877ms so far, now at startProcess: done updating pids map
+12-25 20:39:33.673   680   716 W ActivityManager: Slow operation: 839ms so far, now at startProcess: asking zygote to start proc
+12-25 20:39:33.702   680   716 W ActivityManager: Slow operation: 868ms so far, now at startProcess: returned from zygote!
+12-25 20:39:33.702   680   716 W ActivityManager: Slow operation: 868ms so far, now at startProcess: done updating battery stats
+12-25 20:39:33.702   680   716 W ActivityManager: Slow operation: 868ms so far, now at startProcess: building log message
+12-25 20:39:33.702   680   716 W ActivityManager: Slow operation: 868ms so far, now at startProcess: starting to update pids map
+12-25 20:39:33.707   680   716 W ActivityManager: Slow operation: 872ms so far, now at startProcess: done updating pids map
+12-25 20:39:33.837   680   716 W ActivityManager: Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-25 20:39:33.837   680   716 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating battery stats
+12-25 20:39:33.837   680   716 W ActivityManager: Slow operation: 79ms so far, now at startProcess: building log message
+12-25 20:39:33.838   680   716 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-25 20:39:33.838   680   716 W ActivityManager: Slow operation: 80ms so far, now at startProcess: done updating pids map
+12-25 20:39:34.379   680  2029 W ActivityManager: pid 680 system sent binder code 41 with flags 1 to frozen apps and got error -32
+12-25 20:39:34.381   680  2029 W ActivityManager: pid 680 system sent binder code 12 with flags 1 to frozen apps and got error -32
+12-25 20:39:34.381   680  2029 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7
+12-25 20:39:34.381   680  2029 W ActivityManager: android.os.DeadObjectException
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1751)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.app.IApplicationThread$Delegator.scheduleUnbindService(IApplicationThread.java:271)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:6673)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:4581)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:14004)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:3144)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2735)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+12-25 20:39:34.381   680  2029 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1365)
+12-25 20:39:36.874   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 7343
+12-25 20:39:42.092   680   716 W ActivityManager: Slow operation: 68ms so far, now at startProcess: returned from zygote!
+12-25 20:39:42.092   680   716 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+12-25 20:39:42.092   680   716 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+12-25 20:39:42.092   680   716 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-25 20:39:42.092   680   716 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating pids map
+12-25 20:39:53.171   680   716 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-25 20:39:53.172   680   716 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-25 20:39:53.172   680   716 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+12-25 20:39:53.172   680   716 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-25 20:39:53.172   680   716 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-25 20:39:56.068   680   716 W ActivityManager: Slow operation: 61ms so far, now at startProcess: returned from zygote!
+12-25 20:39:56.069   680   716 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+12-25 20:39:56.069   680   716 W ActivityManager: Slow operation: 62ms so far, now at startProcess: building log message
+12-25 20:39:56.069   680   716 W ActivityManager: Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-25 20:39:56.069   680   716 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-25 20:40:09.300  6845  6858 I Veyro   : ok the message part
+12-25 20:40:09.301  6845  6858 I Veyro   : ok the Shorts part
+12-25 20:40:09.302  6845  6858 I Veyro   : ok the website part
+12-25 20:40:12.892  6845  6858 I Veyro   : ok sees the screen without asking
+12-25 20:40:27.979  6845  6858 I Veyro   : ok answers a chat
+12-25 20:40:27.980  6845  6858 I Veyro   : ok it read the chat first
+12-25 20:40:29.087   680   716 W ActivityManager: Slow operation: 53ms so far, now at startProcess: returned from zygote!
+12-25 20:40:29.087   680   716 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating battery stats
+12-25 20:40:29.087   680   716 W ActivityManager: Slow operation: 53ms so far, now at startProcess: building log message
+12-25 20:40:29.087   680   716 W ActivityManager: Slow operation: 53ms so far, now at startProcess: starting to update pids map
+12-25 20:40:29.087   680   716 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-25 20:40:36.417   680   716 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-25 20:40:44.989   680   680 W ActivityManager: pid 680 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:40:45.413   680   699 W ActivityManager: pid 680 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-25 20:40:45.673   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 7865
+12-25 20:40:46.730  6845  6858 I Veyro   : ok permissions given for the test
+12-25 20:40:47.557  6845  6858 I Veyro   : ok block by name
+12-25 20:40:48.053  6845  6858 I Veyro   : ok start hard
+12-25 20:40:48.621  6845  6858 I Veyro   : ok hard can't be stopped
+12-25 20:40:49.014  6845  6858 I Veyro   : ok hard can't be unblocked
+12-25 20:40:49.504  6845  6858 I Veyro   : ok Veyro won't open it either
+12-25 20:40:51.076  6845  6858 I Veyro   : ok covered com.google.android.deskclock
+12-25 20:40:55.607  6845  6858 I Veyro   : ok home screen is free
+12-25 20:41:03.473   680   699 E ActivityManager: Unable to freeze binder for 6845: -11
+12-25 20:41:03.889   680   680 W ActivityManager: pid 680 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-25 20:41:03.908   680  1713 W ActivityManager: pid 680 system sent binder code 6 with flags 1 to frozen apps and got error -32
+12-25 20:41:03.983   680   709 W ActivityManager: setHasOverlayUi called on unknown pid: 6845

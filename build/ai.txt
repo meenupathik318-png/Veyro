@@ -1,0 +1,1 @@
+24 AI and lookup checks passed, 200,000 damaged packets survived

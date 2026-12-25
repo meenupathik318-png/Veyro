@@ -1,0 +1,268 @@
+12-25 20:33:01.785   523   567 W ActivityManager: Slow operation: 213ms so far, now at startProcess: done updating battery stats
+12-25 20:33:01.785   523   567 W ActivityManager: Slow operation: 213ms so far, now at startProcess: building log message
+12-25 20:33:01.785   523   567 W ActivityManager: Slow operation: 213ms so far, now at startProcess: starting to update pids map
+12-25 20:33:01.786   523   567 W ActivityManager: Slow operation: 214ms so far, now at startProcess: done updating pids map
+12-25 20:33:03.245   523   567 W ActivityManager: Slow operation: 134ms so far, now at startProcess: returned from zygote!
+12-25 20:33:03.246   523   567 W ActivityManager: Slow operation: 134ms so far, now at startProcess: done updating battery stats
+12-25 20:33:03.246   523   567 W ActivityManager: Slow operation: 134ms so far, now at startProcess: building log message
+12-25 20:33:03.246   523   567 W ActivityManager: Slow operation: 134ms so far, now at startProcess: starting to update pids map
+12-25 20:33:03.246   523   567 W ActivityManager: Slow operation: 134ms so far, now at startProcess: done updating pids map
+12-25 20:33:03.700   523  2926 W ActivityManager: Slow operation: 63ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-25 20:33:09.182   523   567 W ActivityManager: Slow operation: 140ms so far, now at startProcess: returned from zygote!
+12-25 20:33:09.182   523   567 W ActivityManager: Slow operation: 140ms so far, now at startProcess: done updating battery stats
+12-25 20:33:09.182   523   567 W ActivityManager: Slow operation: 141ms so far, now at startProcess: building log message
+12-25 20:33:09.182   523   567 W ActivityManager: Slow operation: 141ms so far, now at startProcess: starting to update pids map
+12-25 20:33:09.186   523   567 W ActivityManager: Slow operation: 144ms so far, now at startProcess: done updating pids map
+12-25 20:33:13.055   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 1000ms for start-requested
+12-25 20:33:13.055   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 11000ms for connection
+12-25 20:33:13.055   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.presencemanager.service.PresenceManagerPresenceReportService in 21000ms for start-requested
+12-25 20:33:13.055   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 30999ms for connection
+12-25 20:33:13.056   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 40999ms for connection
+12-25 20:33:13.056   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 50999ms for connection
+12-25 20:33:13.056   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 60999ms for connection
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.PushMessagingRegistrarProxy in 70998ms for connection
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 80998ms for start-requested
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 90998ms for start-requested
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 100997ms for start-requested
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 110997ms for start-requested
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 120997ms for start-requested
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 130997ms for start-requested
+12-25 20:33:13.058   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 140997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 150997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 160997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 170997ms for connection
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 180997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 190997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 200997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 210997ms for start-requested
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 220996ms for connection
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.CastPersistentBoundBrokerService in 230996ms for connection
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 240996ms for connection
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 250996ms for connection
+12-25 20:33:13.059   523  2004 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 260996ms for start-requested
+12-25 20:33:13.066   523   566 W ActivityManager: ProcessRecord{760ca21 0:com.google.android.gms.persistent/u0a102} is attached to a previous process 1057
+12-25 20:33:13.078   523   922 W ActivityManager: ProcessRecord{760ca21 0:com.google.android.gms.persistent/u0a102} is attached to a previous process 1057
+12-25 20:33:13.170   523   567 W ActivityManager: Slow operation: 104ms so far, now at startProcess: asking zygote to start proc
+12-25 20:33:13.177   523   567 W ActivityManager: Slow operation: 112ms so far, now at startProcess: returned from zygote!
+12-25 20:33:13.177   523   567 W ActivityManager: Slow operation: 112ms so far, now at startProcess: done updating battery stats
+12-25 20:33:13.177   523   567 W ActivityManager: Slow operation: 112ms so far, now at startProcess: building log message
+12-25 20:33:13.281   523   567 W ActivityManager: Slow operation: 216ms so far, now at startProcess: starting to update pids map
+12-25 20:33:13.281   523   567 W ActivityManager: Slow operation: 216ms so far, now at startProcess: done updating pids map
+12-25 20:33:13.411   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 3046ms for connection
+12-25 20:33:13.411   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 13046ms for start-requested
+12-25 20:33:13.412   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.ads.identifier.service.AdvertisingIdService in 23046ms for connection
+12-25 20:33:13.412   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 33046ms for connection
+12-25 20:33:13.415   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 43043ms for connection
+12-25 20:33:13.415   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 53043ms for connection
+12-25 20:33:13.415   523   869 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 63042ms for start-requested
+12-25 20:33:18.791   523  2055 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-25 20:33:18.791   523  2055 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@c060f5c
+12-25 20:33:20.592   523  2902 W ActivityManager: Unable to start service Intent { act=com.google.android.finsky.BIND_PLAY_MODULE_SERVICE pkg=com.android.vending } U=0: not found
+12-25 20:33:20.606   523  2926 W ActivityManager: Unable to start service Intent { act=com.google.android.finsky.BIND_PLAY_MODULE_SERVICE pkg=com.android.vending } U=0: not found
+12-25 20:33:42.937   523   566 W ActivityManager: Stopping service due to app idle: u0a135 -1m19s768ms com.google.pixel.exo/.core.PersistentService
+12-25 20:33:42.991   523  1199 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@e793515
+12-25 20:33:46.170  3197  3218 I Veyro   : ok the message part
+12-25 20:33:46.170  3197  3218 I Veyro   : ok the Shorts part
+12-25 20:33:46.170  3197  3218 I Veyro   : ok the website part
+12-25 20:33:51.631  3197  3218 I Veyro   : ok the page can be talked about
+12-25 20:33:58.553   523   567 W ActivityManager: Slow operation: 196ms so far, now at startProcess: returned from zygote!
+12-25 20:33:58.553   523   567 W ActivityManager: Slow operation: 196ms so far, now at startProcess: done updating battery stats
+12-25 20:33:58.553   523   567 W ActivityManager: Slow operation: 197ms so far, now at startProcess: building log message
+12-25 20:33:58.554   523   567 W ActivityManager: Slow operation: 198ms so far, now at startProcess: starting to update pids map
+12-25 20:33:58.554   523   567 W ActivityManager: Slow operation: 198ms so far, now at startProcess: done updating pids map
+12-25 20:34:05.660   523   869 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5
+12-25 20:34:05.660   523   869 W ActivityManager: android.os.DeadObjectException
+12-25 20:34:05.660   523   869 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1790)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:4453)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:2997)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:12005)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2631)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2498)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1179)
+12-25 20:34:05.660   523   869 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1143)
+12-25 20:34:07.997   523  2055 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8 in 1000ms for connection
+12-25 20:34:09.328   523   558 W ActivityManager: setHasOverlayUi called on unknown pid: 6440
+12-25 20:34:10.332  3197  3218 I Veyro   : ok Shorts stay blocked in its own browser
+12-25 20:34:10.409   523  2926 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:10 in 1000ms for connection
+12-25 20:34:11.862   523   869 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11
+12-25 20:34:11.862   523   869 W ActivityManager: android.os.DeadObjectException
+12-25 20:34:11.862   523   869 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1790)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:4453)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:2997)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:12005)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2631)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2498)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1179)
+12-25 20:34:11.862   523   869 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1143)
+12-25 20:34:15.747  3197  3218 I Veyro   : ok name and request in one breath
+12-25 20:34:15.747  3197  3218 I Veyro   : ok the AI got the sound of it
+12-25 20:34:19.012   523   558 W ActivityManager: setHasOverlayUi called on unknown pid: 4398
+12-25 20:34:23.851  3197  3197 I Veyro   : Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 9 ms
+12-25 20:34:25.434  3197  3218 I Veyro   : ok the assistant gesture opens it
+12-25 20:34:27.710  3197  3218 I Veyro   : ok and sees what was there
+12-25 20:34:28.362   523  2004 W ActivityManager: Slow operation: 68ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-25 20:34:28.362   523  2004 W ActivityManager: Slow operation: 68ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-25 20:34:28.362   523  2004 W ActivityManager: Slow operation: 68ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-25 20:34:28.372   523  2004 W ActivityManager: Slow operation: 79ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-25 20:34:51.409  3197  3218 I Veyro   : ok works on in its own browser without floating
+12-25 20:34:54.297   523   558 W ActivityManager: setHasOverlayUi called on unknown pid: 3197
+12-25 20:34:56.990  8170  8273 I Veyro   : ok sentences: dev 103/103
+12-25 20:34:57.148  8170  8273 I Veyro   : ok sentences: holdout 64/65
+12-25 20:34:59.974  8170  8273 I Veyro   : ok hands are off to start with
+12-25 20:35:01.342  8170  8273 I Veyro   : ok time
+12-25 20:35:01.380  8170  8273 I Veyro   : ok volume
+12-25 20:35:01.416  8170  8273 I Veyro   : ok remember
+12-25 20:35:01.472  8170  8273 I Veyro   : ok recall
+12-25 20:35:01.528  8170  8273 I Veyro   : ok no secrets
+12-25 20:35:01.584  8170  8273 I Veyro   : ok teach
+12-25 20:35:01.675  8170  8273 I Veyro   : ok reminder
+12-25 20:35:01.751  8170  8273 I Veyro   : ok Hindi
+12-25 20:35:01.809  8170  8273 I Veyro   : ok status
+12-25 20:35:01.908  8170  8273 I Veyro   : ok unknown app
+12-25 20:35:02.443  8170  8273 I Veyro   : ok not possible is said plainly
+12-25 20:35:02.596  8170  8273 I Veyro   : ok asks before clearing
+12-25 20:35:02.696  8170  8273 I Veyro   : ok cancelled
+12-25 20:35:03.088  8170  8273 I Veyro   : ok confirmed
+12-25 20:35:03.175  8170  8273 I Veyro   : ok routine
+12-25 20:35:03.223  8170  8273 I Veyro   : ok schedule
+12-25 20:35:03.414   523   567 W ActivityManager: Slow operation: 89ms so far, now at startProcess: returned from zygote!
+12-25 20:35:03.414   523   567 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating battery stats
+12-25 20:35:03.414   523   567 W ActivityManager: Slow operation: 89ms so far, now at startProcess: building log message
+12-25 20:35:03.414   523   567 W ActivityManager: Slow operation: 89ms so far, now at startProcess: starting to update pids map
+12-25 20:35:03.415   523   567 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating pids map
+12-25 20:35:03.427  8170  8273 I Veyro   : ok plain timer
+12-25 20:35:03.527   523  3051 W ActivityManager: Slow operation: 74ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-25 20:35:03.527   523  3051 W ActivityManager: Slow operation: 74ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-25 20:35:03.536   523  3051 W ActivityManager: Slow operation: 83ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-25 20:35:09.161  8170  8273 I Veyro   : ok a reminder rings by itself
+12-25 20:35:15.645  8170  8273 I Veyro   : ok start by phrase
+12-25 20:35:15.724  8170  8273 I Veyro   : ok only one session
+12-25 20:35:18.346  8170  8273 I Veyro   : ok timer notification
+12-25 20:35:18.354  8170  8273 I Veyro   : ok paused
+12-25 20:35:18.484  8170  8273 I Veyro   : ok ended
+12-25 20:35:18.632  8170  8273 I Veyro   : ok without a key it says how to get one
+12-25 20:35:19.861  8170  8273 I Veyro   : ok key is stored encrypted
+12-25 20:35:20.126  8170  8273 I Veyro   : ok AI chat
+12-25 20:35:20.381  8170  8273 I Veyro   : ok AI small talk
+12-25 20:35:20.381  8170  8273 I Veyro   : ok it remembers what was said
+12-25 20:35:20.381  8170  8273 I Veyro   : ok memories stay home unless allowed
+12-25 20:35:20.678  8170  8273 I Veyro   : ok AI picks safe actions
+12-25 20:35:20.788  8170  8273 I Veyro   : ok clear commands don't need the AI
+12-25 20:35:21.069  8170  8273 I Veyro   : ok no video yet
+12-25 20:35:24.083  8170  8273 I Veyro   : ok shared video
+12-25 20:35:26.945  8170  8273 I Veyro   : ok asks about the video
+12-25 20:35:29.526  8170  8273 I Veyro   : ok looks at the screen
+12-25 20:35:33.067  8170  8273 I Veyro   : ok no connection is said plainly
+12-25 20:35:34.422  8170  8273 I Veyro   : ok focus with website blocking
+12-25 20:35:36.225  8170  8273 I Veyro   : ok website blocking runs
+12-25 20:35:36.241  8170  8273 I Veyro   : ok youtube.com is blocked
+12-25 20:35:36.303  8170  8273 I Veyro   : ok other sites work
+12-25 20:35:36.694  8170  8273 I Veyro   : ok free again after focus
+12-25 20:35:39.228  8170  8273 I Veyro   : ok hands switch on
+12-25 20:35:49.482  8170  8273 I Veyro   : ok message by voice words
+12-25 20:35:49.482  8170  8273 I Veyro   : ok it asked before sending
+12-25 20:35:59.215  8170  8273 I Veyro   : ok no means not sent
+12-25 20:36:11.198  8170  8273 I Veyro   : ok a name nobody has
+12-25 20:36:14.441  8170  8273 I Veyro   : ok taps by name
+12-25 20:36:16.556  8170  8273 I Veyro   : ok types
+12-25 20:36:16.567  8170  8273 I Veyro   : ok sees the screen
+12-25 20:36:17.256  8170  8273 I Veyro   : ok takes a picture without asking (Android 11+)
+12-25 20:36:18.102   523  3051 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:36:18.107   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@4ac4f10
+12-25 20:36:18.893   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:36:18.895   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@a5ca141
+12-25 20:36:18.906   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:36:18.913   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@daae6d4
+12-25 20:36:26.382   523  2902 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:36:26.542   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@b65867a
+12-25 20:36:30.322  8170  8273 I Veyro   : ok closes an app
+12-25 20:36:30.382   523  2902 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:36:30.385   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@c81bf93
+12-25 20:36:34.217   523   856 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:36:34.217   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@92ab3fd
+12-25 20:36:35.846  8170  8273 I Veyro   : ok the panel stays over other apps
+12-25 20:36:38.638  8170  8273 I Veyro   : ok back to the orb
+12-25 20:36:38.638  8170  8273 I Veyro   : ok wake word engine loads
+12-25 20:36:38.681  8170  8273 I Veyro   : ok wake clip command-1.raw
+12-25 20:36:38.924  8170  8273 I Veyro   : ok wake clip english-voice-5.raw
+12-25 20:36:39.125  8170  8273 I Veyro   : ok wake clip hindi-voice-5.raw
+12-25 20:36:39.563  8170  8273 I Veyro   : ok wake clip other-words-0.raw
+12-25 20:36:44.143  8170  8273 I Veyro   : ok name and request in one breath
+12-25 20:36:44.144  8170  8273 I Veyro   : ok the AI got the sound of it
+12-25 20:36:47.084   523   811 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:36:47.085   523   811 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:36:47.101   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@236ec8b
+12-25 20:36:47.102   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@bf74168
+12-25 20:36:57.538   523   811 W ActivityManager: Slow operation: 63ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-25 20:36:57.540   523   811 W ActivityManager: Slow operation: 64ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-25 20:36:57.540   523   811 W ActivityManager: Slow operation: 65ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-25 20:36:57.560   523   811 W ActivityManager: Slow operation: 85ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-25 20:37:25.271  8170  8294 I Veyro   : Shorts: App: YouTube~[1] text "Update your app"~[2] text "An update is available with new features, a faster experience, fixes, and more. It typically takes less than 1 minute."~[3] tap "UPDATE"~
+12-25 20:37:25.414   523   922 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:37:25.467   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@2938ce7
+12-25 20:37:25.978   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:37:25.979   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@4821083
+12-25 20:37:25.979   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:37:25.979   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@409aa39
+12-25 20:37:25.981   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:37:25.981   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@64b31df
+12-25 20:37:26.927   523   552 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:37:26.928   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@78a50cf
+12-25 20:37:27.406   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:37:27.406   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@c4e628c
+12-25 20:37:27.433   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:37:27.433   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@be2b9ea
+12-25 20:37:27.448   523   523 W ActivityManager: Unable to start service Intent { act=android.service.contentsuggestions.ContentSuggestionsService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentSuggestionsService } U=0: not found
+12-25 20:37:27.448   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@22a8ab6
+12-25 20:37:27.820   523   558 W ActivityManager: setHasOverlayUi called on unknown pid: 8749
+12-25 20:37:27.843   523   922 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:37:27.843   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@a7252a8
+12-25 20:37:31.604   523  3049 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:37:31.633   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@cf20c7b
+12-25 20:37:31.664   523  3049 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:37:31.671   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@7604ed6
+12-25 20:37:51.472  8170  8273 I Veyro   : ok the message part
+12-25 20:37:51.472  8170  8273 I Veyro   : ok the Shorts part
+12-25 20:37:51.472  8170  8273 I Veyro   : ok the website part
+12-25 20:37:52.477  8170  8273 I Veyro   : ok sees the screen without asking
+12-25 20:38:02.332  8170  8273 I Veyro   : ok answers a chat
+12-25 20:38:02.332  8170  8273 I Veyro   : ok it read the chat first
+12-25 20:38:18.744   523   558 W ActivityManager: setHasOverlayUi called on unknown pid: 9007
+12-25 20:38:20.212  8170  8273 I Veyro   : ok permissions given for the test
+12-25 20:38:20.229  8170  8273 I Veyro   : ok block by name
+12-25 20:38:20.268  8170  8273 I Veyro   : ok start hard
+12-25 20:38:20.330  8170  8273 I Veyro   : ok hard can't be stopped
+12-25 20:38:20.432  8170  8273 I Veyro   : ok hard can't be unblocked
+12-25 20:38:20.559  8170  8273 I Veyro   : ok Veyro won't open it either
+12-25 20:38:21.571  8170  8273 I Veyro   : ok covered com.google.android.deskclock
+12-25 20:38:23.011   523   922 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:38:23.011   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@e1832b4
+12-25 20:38:23.058   523   887 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:38:23.162   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@f93999e
+12-25 20:38:23.626  8170  8273 I Veyro   : ok home screen is free
+12-25 20:38:26.750   523  3051 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-25 20:38:26.766   523   523 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@7361e17
+12-25 20:38:28.467   523   558 W ActivityManager: setHasOverlayUi called on unknown pid: 8170
+12-25 20:38:28.573   523  2902 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+--------- beginning of crash
+12-25 20:39:17.377   766   766 E AndroidRuntime: FATAL EXCEPTION: main
+12-25 20:39:17.377   766   766 E AndroidRuntime: Process: com.android.systemui, PID: 766
+12-25 20:39:17.377   766   766 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'boolean com.android.systemui.navigationbar.NavigationBarView.needsReorient(int)' on a null object reference
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.systemui.navigationbar.NavigationBar.lambda$new$7(NavigationBar.java:1611)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.systemui.navigationbar.NavigationBar.$r8$lambda$1ikVut1IKywCdr39DwIhxxpGYBw(Unknown Source:0)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.systemui.navigationbar.NavigationBar$$ExternalSyntheticLambda16.accept(Unknown Source:4)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.systemui.navigationbar.RotationButtonController$1.lambda$onRotationChanged$0(RotationButtonController.java:113)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.systemui.navigationbar.RotationButtonController$1.$r8$lambda$ZDqFx9AFCcqcToUU_dQv-zEl2Qo(Unknown Source:0)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.systemui.navigationbar.RotationButtonController$1$$ExternalSyntheticLambda0.run(Unknown Source:4)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7839)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-25 20:39:17.377   766   766 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)

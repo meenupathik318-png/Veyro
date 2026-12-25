@@ -1,0 +1,129 @@
+ok    sentences: dev 103/103
+      miss [search flights to goa, and to mumbai] got []
+ok    sentences: holdout 64/65
+      195 sentences in 666 ms
+ok    hands are off to start with
+ok    time
+ok    volume
+ok    remember
+ok    recall
+ok    no secrets
+ok    teach
+ok    reminder
+ok    Hindi
+ok    status
+ok    unknown app
+ok    not possible is said plainly
+ok    asks before clearing
+ok    cancelled
+ok    confirmed
+ok    routine
+ok    schedule
+ok    plain timer
+ok    a reminder rings by itself
+ok    start by phrase
+ok    only one session
+ok    timer notification
+ok    paused
+ok    ended
+ok    without a key it says how to get one
+ok    key is stored encrypted
+ok    AI chat
+ok    AI small talk
+ok    it remembers what was said
+ok    memories stay home unless allowed
+ok    AI picks safe actions
+ok    clear commands don't need the AI
+ok    no video yet
+ok    shared video
+ok    asks about the video
+ok    looks at the screen
+ok    no connection is said plainly
+      online: true, VPN allowed: true
+ok    focus with website blocking
+ok    website blocking runs
+ok    youtube.com is blocked
+ok    other sites work
+      websites back after 50 ms
+ok    free again after focus
+ok    hands switch on
+      . Looking for Amritansh
+      . Sending
+ok    message by voice words
+ok    it asked before sending
+      . Looking for Papa
+ok    no means not sent
+      . Looking for Zubeida
+ok    a name nobody has
+ok    taps by name
+ok    types
+ok    sees the screen
+ok    takes a picture without asking (Android 11+)
+      . Closing Chat stand-in
+ok    closes an app
+      close: I've left Chat stand-in.
+ok    the panel stays over other apps
+ok    back to the orb
+      listening for its name: true
+ok    wake word engine loads
+ok    wake clip command-1.raw
+      1.1% of a core
+ok    wake clip english-voice-5.raw
+      1.1% of a core
+ok    wake clip hindi-voice-5.raw
+      1.1% of a core
+ok    wake clip other-words-0.raw
+      1.1% of a core
+ok    name and request in one breath
+ok    the AI got the sound of it
+      microphone ear: true
+      . 1 of 4: Looking for Amritansh
+      . 1 of 4: Sending
+      | SCREEN:~App: Chat stand-in (keyboard open)~[1] field "Message"~[2] icon "Send"~
+      . 4 of 4: Searching for Treatflix
+      | SCREEN:~App: android~[1] text "WebView Shell has stopped"~[2] button "Open app again"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: android~[1] text "WebView Shell has stopped"~[2] button "Open app again"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: android~[1] text "WebView Shell has stopped"~[2] button "Open app again"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: android~[1] text "WebView Shell has stopped"~[2] button "Open app again"~
+      . 4 of 4: Opening the site
+      | SCREEN:~App: android~[1] text "WebView Shell has stopped"~[2] button "Open app again"~
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: com.android.launcher3 (keyboard open)~[1] tap~[2] text "Search"~[3] icon~[4] tap~
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: com.android.launcher3 (keyboard open)~[1] tap~[2] text "Search"~[3] icon~[4] tap~
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: com.android.launcher3 (keyboard open)~[1] tap~[2] text "Search"~[3] icon~[4] tap~
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: com.android.launcher3 (keyboard open)~[1] tap~[2] text "Search"~[3] icon~[4] tap~
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: com.android.launcher3 (keyboard open)~[1] tap~[2] text "Search"~[3] icon~[4] tap~
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: com.android.launcher3 (keyboard open)~[1] tap~[2] text "Search"~[3] icon~[4] tap~
+      . 4 of 4: Done
+      THE BIG ONE (37 s): Sent “hi kya kar raha hai” to Amritansh Test. YouTube isn't installed on this phone. I couldn't find an app called YouTube. I saw 0 prices. The lowest is
+      asked: [Send this to Amritansh Test?
+“hi kya kar raha hai”]
+      prices: {}
+ok    the message part
+      no browser on this virtual phone, so no website part
+ok    sees the screen without asking
+      . Looking for Papa
+      . Writing a reply
+      . Sending
+ok    answers a chat
+ok    it read the chat first
+      no real AI in this run
+ok    permissions given for the test
+ok    block by name
+ok    start hard
+ok    hard can't be stopped
+ok    hard can't be unblocked
+ok    Veyro won't open it either
+ok    covered com.android.deskclock
+ok    home screen is free
+      memory 54 MB
+ALL PASSED
+

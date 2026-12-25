@@ -1,0 +1,6 @@
+-rw-r--r-- 1 runner runner 3886967 Dec 25 20:29 out/debug.apk
+-rw-r--r-- 1 runner runner 3886823 Dec 25 20:29 out/lite-debug.apk
+-rw-r--r-- 1 runner runner 1065292 Dec 25 20:29 out/lite-unsigned.apk
+-rw-r--r-- 1 runner runner 1075741 Dec 25 20:29 out/release-test.apk
+-rw-r--r-- 1 runner runner 1067104 Dec 25 20:29 out/release-unsigned.apk
+-rw-r--r-- 1 runner runner   11481 Dec 25 20:29 out/standin.apk

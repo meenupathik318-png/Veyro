@@ -1,0 +1,10 @@
+  Native Heap     7960     7704        0        0    20480    16435     4044
+        TOTAL    15888     9648     1120        0    22660    17079     5580
+           Java Heap:      916
+         Native Heap:     7704
+            Graphics:        0
+               TOTAL:    15888       TOTAL SWAP PSS:        0
+    codePath=/data/app/in.veyro.app-1TywRHWjfF_zmD1l8-YuGw==
+    dataDir=/data/user/0/in.veyro.app
+idle on the home page, 10 s:
+cpu of one core: 0%

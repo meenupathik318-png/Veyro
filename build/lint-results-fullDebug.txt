@@ -1,0 +1,526 @@
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Wake.java:120: Error: Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with checkPermission) or explicitly handle a potential SecurityException [MissingPermission]
+            r = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size);
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "MissingPermission":
+   This check scans through your code and libraries and looks at the APIs
+   being used, and checks this against the set of permissions required to
+   access those APIs. If the code using those APIs is called at runtime, then
+   the program will crash.
+
+   Furthermore, for permissions that are revocable (with targetSdkVersion 23),
+   client code must also be prepared to handle the calls throwing an exception
+   if the user rejects the request for permission at runtime.
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/App.java:73: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if (n.isEmpty()) for (String f : store.facts()) if (f.toLowerCase().matches("my name is \\S+.{0,30}")) { n = f.substring(11).trim(); break; }
+                                                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Apps.java:66: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    private static String key(String s) { return s.toLowerCase().replaceAll("[^\\p{L}\\p{N} ]", "").replaceAll("\\b(?:app|the|my)\\b", "").replaceAll("\\s+", " ").trim(); }
+                                                   ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Doer.java:350: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (Map<String, Object> s : f.schedules()) if (schedule(s).toLowerCase().contains(which.toLowerCase())) hit = s;
+                                                                    ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Doer.java:350: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (Map<String, Object> s : f.schedules()) if (schedule(s).toLowerCase().contains(which.toLowerCase())) hit = s;
+                                                                                                 ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusEngine.java:409: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    private static String plain(String t) { return t.toLowerCase().replaceAll("[^a-z0-9 ]+", "").trim(); }
+                                                     ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusEngine.java:468: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String s = text.trim().toLowerCase().replaceAll("^[a-z]+://", "").replaceAll("^www\\.", "").replaceAll("/+$", "").split("[?#]", 2)[0];
+                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusEngine.java:500: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    static String channelKey(String t) { return t.toLowerCase().replaceAll("^@+", "").replaceAll("[^\\p{L}\\p{N}]", ""); }
+                                                  ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:14: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String t = Text.strip(text.trim().replaceAll("[.!?]+$", ""), ""), low = t.toLowerCase();
+                                                                                  ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:59: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String left = Rx.sub("f.DUR", parts[0].toLowerCase(), " ");
+                                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:81: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String low = t.toLowerCase();
+                       ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:84: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String b = parts[0].toLowerCase();
+                            ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:143: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                if (Text.set("everything|all|it all").contains(n.toLowerCase())) return one("end_focus");
+                                                                 ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:153: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            if (Text.set("distractions|everything|all distractions").contains(n.toLowerCase())) return one("set_mode", "mode", "productivity");
+                                                                                ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/FocusGrammar.java:173: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        while (m.find()) found.add("mon|tue|wed|thu|fri|sat|sun".indexOf(m.group(1).substring(0, 3).toLowerCase()) / 4);
+                                                                                                    ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:23: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    public static synchronized void learnApps(Iterable<String> labels) { for (String l : labels) NAMES.add(l.toLowerCase()); }
+                                                                                                             ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:25: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    static synchronized boolean known(String n) { return NAMES.contains(n.toLowerCase()); }
+                                                                          ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:28: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String t = target.toLowerCase().trim().replaceAll("\\.+$", "").replaceAll("\\s+dot\\s+", ".").replaceAll("\\s+(?:website|site|web site|homepage|home page)$", "");
+                          ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:93: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            if (VERBS.contains(Text.strip(rest.substring(off).split(" ", 2)[0].toLowerCase(), ",."))) { parts.add(text.substring(start, m.start())); start = m.end() + off; }
+                                                                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:110: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            if (m != null && !Text.set("a|the|my|new|this|that").contains(m.group(1).toLowerCase())) {
+                                                                                     ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:111: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                String w = m.group(1).toLowerCase().replaceAll("(?<=\\d)(?:st|nd|rd|th)$", "");
+                                      ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:132: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String low = seg.toLowerCase(), raw = seg.length() == low.length() ? seg : low;
+                         ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:147: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        w = w.toLowerCase().trim();
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:164: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            if (m.find()) { engine = ENGINES.get(m.group(1).toLowerCase()); q = q.substring(0, m.start()); continue; }
+                                                            ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:278: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        t = t.trim().toLowerCase().replaceAll("(?<=\\d)(?:st|nd|rd|th)$", "");
+                     ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:287: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String s = seg.trim().toLowerCase();
+                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:325: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        boolean tabs = Text.strip(body, " .").toLowerCase().matches(".*\\btabs?") && !body.toLowerCase().matches("(?:all )?tabs\\b.*");
+                                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:325: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        boolean tabs = Text.strip(body, " .").toLowerCase().matches(".*\\btabs?") && !body.toLowerCase().matches("(?:all )?tabs\\b.*");
+                                                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:328: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String n = Text.strip(part, " .").toLowerCase();
+                                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:345: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    private static String target(Act a) { return (a.args.containsKey("name") ? a.str("name") : a.str("app")).toLowerCase(); }
+                                                                                                             ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:383: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if (prev.is("open_website") && Text.set("youtube|yt").contains(prev.str("site").toLowerCase())) {
+                                                                                        ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Grammar.java:391: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String was = (prev.args.containsKey("site") ? prev.str("site") : prev.str("query")).toLowerCase();
+                                                                                            ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Hinglish.java:67: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String w = word.toLowerCase().replaceAll("[^a-z0-9]", "");
+                        ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Hinglish.java:101: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        Matcher m = Pattern.compile("[a-z]+").matcher(text.toLowerCase());
+                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Hinglish.java:144: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        w = w.toLowerCase();
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Hinglish.java:194: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        while (m.find()) for (String w : unglue(Text.strip(m.group().toLowerCase(), ".'"))) if (!w.isEmpty()) toks.add(tag(w, fuzzy));
+                                                                     ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Link.java:87: Warning: Implicitly using the default locale is a common source of bugs: Use toUpperCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        code = code.toUpperCase().replaceAll("[^A-Z2-7]", "");
+                    ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/LocalStore.java:49: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    static String norm(String t) { return t.toLowerCase().replaceAll("[^\\p{L}\\p{N}_\\s']", " ").replaceAll("\\s+", " ").trim(); }
+                                            ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Names.java:11: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (String w : Hinglish.romanise(s).toLowerCase().split("[^\\p{L}\\p{N}]+")) if (!w.isEmpty()) b.append(b.length() > 0 ? " " : "").append(Hinglish.sound(w).replace('u', 'a'));
+                                             ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:35: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = SCROLL_HI.matcher(t)).matches()) return new Act("scroll", "direction", Rx.first(m).toLowerCase().startsWith("up") ? "up" : "down", "how", "once");
+                                                                                                    ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:53: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            if (m.group(3) == null || (!what.toLowerCase().matches("(?:find|search for|locate|look for|where).*") && !Grammar.parse(what).isEmpty())) return new Act("on_pc", "command", what);
+                                             ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:56: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String w = Rx.or(Rx.first(m), "on").toLowerCase();
+                                                ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:59: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = TEXT.matcher(t)).matches()) return new Act("send_text", "who", m.group(1), "text", m.group(2), "app", t.toLowerCase().contains("sms") ? "sms" : "whatsapp");
+                                                                                                                         ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:65: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            boolean said = when.toLowerCase().matches(".*(?:a\\.?m|p\\.?m|morning|evening|night|afternoon|noon).*");
+                                ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:69: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String w = Rx.first(m).toLowerCase();
+                                   ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:76: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = PANEL.matcher(t)).matches()) return new Act("open_panel", "what", m.group(1).toLowerCase().replace("-", ""));
+                                                                                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:78: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = SHORTS.matcher(t)).matches()) { Integer n = m.group(1) == null ? null : m.group(1).matches("\\d+") ? Integer.valueOf(m.group(1)) : Text.number(m.group(1).toLowerCase().replace("do", "two").replace("teen", "three")); return n == null || n < 1 ? new Act("watch_shorts") : new Act("watch_shorts", "count", Math.min(15, n)); }
+                                                                                                                                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:81: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String unit = m.group(k + 1).toLowerCase();
+                                         ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/PhoneGrammar.java:84: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = NAV.matcher(t)).matches()) return new Act("phone_key", "key", Rx.first(m).toLowerCase().startsWith("recent") ? "recents" : "home");
+                                                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Repair.java:25: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String n = name.toLowerCase().trim();
+                        ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Repair.java:36: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            if (m.find()) fixed = fixed.substring(0, m.start()) + (fixed.toLowerCase().endsWith("s") ? "tabs" : "tab");
+                                                                         ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Repair.java:40: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String low = (sp < 0 ? fixed : fixed.substring(0, sp)).toLowerCase(), rest = sp < 0 ? "" : fixed.substring(sp + 1);
+                                                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/debug/java/in/veyro/app/SelfTest.java:416: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        check("closes an app", tell("close Chat stand-in").toLowerCase().contains("chat stand-in"), said);
+                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Skills.java:332: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (Hands.Item i : s.items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && i.box.height() > 200 && (best == null || i.box.height() > best.box.height())) best = i;
+                                                ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Skills.java:332: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (Hands.Item i : s.items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && i.box.height() > 200 && (best == null || i.box.height() > best.box.height())) best = i;
+                                                                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Skills.java:337: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String host = Web.host(), want = name.toLowerCase().replaceAll("[^a-z0-9]", "");
+                                                  ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Skills.java:399: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String t = i.text.toLowerCase(), w = want.toLowerCase();
+                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Skills.java:399: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String t = i.text.toLowerCase(), w = want.toLowerCase();
+                                                      ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:13: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        t = t.toLowerCase().trim();
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:48: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        for (int i = 1; i < w.length - 1; i++) if (Grammar.VERBS.contains(w[i].toLowerCase())) {
+                                                                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:67: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            int size = m.group(3).toLowerCase().startsWith("s") ? 1 : m.group(3).toLowerCase().startsWith("m") ? 60 : 3600;
+                                  ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:67: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            int size = m.group(3).toLowerCase().startsWith("s") ? 1 : m.group(3).toLowerCase().startsWith("m") ? 60 : 3600;
+                                                                                 ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:83: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = Rx.at("s._FORGET", t)) != null && !Text.set("it|that|about it").contains(m.group(1).toLowerCase())) return new Act("forget", "about", m.group(1));
+                                                                                                     ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:96: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                if (m.group(3).toLowerCase().startsWith("min")) n *= 60;
+                               ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:97: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                boolean back = Rx.or(m.group(1), Rx.or(m.group(4), "")).toLowerCase().startsWith("back") || t.toLowerCase().startsWith("rewind");
+                                                                        ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:97: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                boolean back = Rx.or(m.group(1), Rx.or(m.group(4), "")).toLowerCase().startsWith("back") || t.toLowerCase().startsWith("rewind");
+                                                                                                              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:102: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String w = Rx.or(m.group(1), Rx.or(m.group(2), "")).toLowerCase();
+                                                                ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:104: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+                    : w.isEmpty() ? (t.toLowerCase().matches(".*(slow|down).*") ? 0.75 : 1.5) : Double.parseDouble(w);
+                                       ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/SkillsGrammar.java:110: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if ((m = Rx.at("s._DEEP", t)) != null) return new Act("focus_preset", "name", m.group(2).toLowerCase(), "strict", m.group(1) != null || m.group(3) != null ? "hard" : null);
+                                                                                                 ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Text.java:31: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    public static String norm(String s) { return s.toLowerCase().replaceAll("[^\\w\\s'\\u0900-\\u097f]", " ").replaceAll("\\s+", " ").trim(); }
+                                                   ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Text.java:45: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        s = s.toLowerCase().replace('-', ' ').replaceAll("\\s*(?:%|percent|per cent)$", "").trim();
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Text.java:66: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        t = t.toLowerCase();
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Text.java:80: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            total += u.toLowerCase().startsWith("h") ? v * 60 : v;
+                       ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Text.java:91: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        t = t.toLowerCase();
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:143: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    private static boolean hasVerb(String t) { return t.trim().contains(" ") && Grammar.VERBS.contains(t.split(" ", 2)[0].toLowerCase()); }
+                                                                                                                          ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:175: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if (t && !l && now.split("\\s+").length <= 2 && java.util.Collections.disjoint(Arrays.asList(now.toLowerCase().split("\\s+")), Arrays.asList(old.toLowerCase().split("\\s+")))) return tail.group(1) + " " + now;
+                                                                                                         ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:175: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if (t && !l && now.split("\\s+").length <= 2 && java.util.Collections.disjoint(Arrays.asList(now.toLowerCase().split("\\s+")), Arrays.asList(old.toLowerCase().split("\\s+")))) return tail.group(1) + " " + now;
+                                                                                                                                                         ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:212: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String where = m.group(2) != null ? m.group(2).toLowerCase().trim() : m.group(1).toLowerCase().contains("youtube") ? "youtube" : "";
+                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:212: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String where = m.group(2) != null ? m.group(2).toLowerCase().trim() : m.group(1).toLowerCase().contains("youtube") ? "youtube" : "";
+                                                                                             ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:217: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        return m == null ? null : some(one(onIt(m.group(1).toLowerCase(), last)));
+                                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:240: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if (v.toLowerCase().contains(wrong.toLowerCase()) && !v.equalsIgnoreCase(wrong)) {
+              ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Understander.java:240: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        if (v.toLowerCase().contains(wrong.toLowerCase()) && !v.equalsIgnoreCase(wrong)) {
+                                           ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Wake.java:17: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+        String w = Hinglish.romanise(token).toLowerCase().replaceAll("[^a-z']", "");
+                                            ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Web.java:286: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+    private static String host(String url) { String h = Uri.parse(url).getHost(); return h == null ? "" : h.toLowerCase().replaceFirst("^www\\.", ""); }
+                                                                                                            ~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Web.java:377: Warning: Implicitly using the default locale is a common source of bugs: Use toLowerCase(Locale) instead. For strings meant to be internal use Locale.ROOT, otherwise Locale.getDefault(). [DefaultLocale]
+            String kind = String.valueOf(u.getScheme()).toLowerCase(), url = u.toString();
+                                                        ~~~~~~~~~~~
+
+   Explanation for issues of type "DefaultLocale":
+   Calling String#toLowerCase() or #toUpperCase() without specifying an
+   explicit locale is a common source of bugs. The reason for that is that
+   those methods will use the current locale on the user's device, and even
+   though the code appears to work correctly when you are developing the app,
+   it will fail in some locales. For example, in the Turkish locale, the
+   uppercase replacement for i is not I.
+
+   If you want the methods to just perform ASCII replacement, for example to
+   convert an enum name, call String#toUpperCase(Locale.ROOT) instead. If you
+   really want to use the current locale, call
+   String#toUpperCase(Locale.getDefault()) instead.
+
+   https://developer.android.com/reference/java/util/Locale.html#default_locale
+
+/home/runner/work/Veyro/Veyro/app/build.gradle:9: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk 36
+        ~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/Veyro/Veyro/app/src/main/AndroidManifest.xml:36: Warning: Attribute enableOnBackInvokedCallback is only used in API level 33 and higher (current min is 26) [UnusedAttribute]
+        android:supportsRtl="true" android:enableOnBackInvokedCallback="false">
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/res/xml/hands.xml:4: Warning: Attribute canTakeScreenshot is only used in API level 30 and higher (current min is 26) [UnusedAttribute]
+    android:canPerformGestures="true" android:canTakeScreenshot="true" android:notificationTimeout="100" android:settingsActivity="in.veyro.app.MainActivity" />
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/SettingsPage.java:88: Error: Must be one of: PackageManager.PERMISSION_GRANTED, PackageManager.PERMISSION_DENIED [WrongConstant]
+                + (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0 ? 0 : 1) + (Maker.mayOpen(c) ? 0 : 1) + (!app.ready() || Maker.steady(c) ? 0 : 1);
+                                                                                       ~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/SettingsPage.java:101: Error: Must be one of: PackageManager.PERMISSION_GRANTED, PackageManager.PERMISSION_DENIED [WrongConstant]
+        if (a.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != 0) step(R.drawable.ic_chat, "Contacts", "To find people by name. They stay on this phone", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7); } });
+                                                                                ~
+
+   Explanation for issues of type "WrongConstant":
+   Ensures that when parameter in a method only allows a specific set of
+   constants, calls obey those rules.
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Voice.java:124: Warning: Don't use a constant here; expected one of: SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT, SpeechRecognizer.ERROR_CANNOT_LISTEN_TO_DOWNLOAD_EVENTS, SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED, SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_TOO_MANY_REQUESTS [SwitchIntDef]
+            case 12: case 13: ear.failed("The phone's speech service doesn't have this language offline. Turn off offline speech in Settings, or download the language."); break;
+                 ~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Voice.java:124: Warning: Don't use a constant here; expected one of: SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT, SpeechRecognizer.ERROR_CANNOT_LISTEN_TO_DOWNLOAD_EVENTS, SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED, SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_TOO_MANY_REQUESTS [SwitchIntDef]
+            case 12: case 13: ear.failed("The phone's speech service doesn't have this language offline. Turn off offline speech in Settings, or download the language."); break;
+                          ~~
+
+   Explanation for issues of type "SwitchIntDef":
+   This check warns if a switch statement does not explicitly include all the
+   values declared by the typedef @IntDef declaration.
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Alarms.java:19: Warning: This broadcast receiver declares an intent-filter for a protected broadcast action string, which can only be sent by the system, not third-party applications. However, the receiver's onReceive method does not appear to call getAction to ensure that the received Intent's action string matches the expected value, potentially making it possible for another actor to send a spoofed intent with no action string or a different action string and cause undesired behavior. [UnsafeProtectedBroadcastReceiver]
+    @Override public void onReceive(Context c, Intent i) { wake(c.getApplicationContext()); }
+                          ~~~~~~~~~
+
+   Explanation for issues of type "UnsafeProtectedBroadcastReceiver":
+   `BroadcastReceiver`s that declare an intent-filter for a
+   protected-broadcast action string must check that the received intent's
+   action string matches the expected value, otherwise it is possible for
+   malicious actors to spoof intents.
+
+   https://goo.gle/UnsafeProtectedBroadcastReceiver
+
+/home/runner/work/Veyro/Veyro/core/src/in/veyro/core/Link.java:52: Warning: Implementing a custom X509TrustManager is error-prone and likely to be insecure. It is likely to disable certificate validation altogether, and is non-trivial to implement correctly without calling Android's default implementation. [CustomX509TrustManager]
+        X509TrustManager only = new X509TrustManager() {
+                                    ~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "CustomX509TrustManager":
+   This check looks for custom X509TrustManager implementations.
+
+   https://goo.gle/CustomX509TrustManager
+
+/home/runner/work/Veyro/Veyro/app/src/main/AndroidManifest.xml:61: Warning: Exported service does not require permission [ExportedService]
+        <service android:name=".Assistant$Ears" android:exported="true" android:label="Veyro">
+         ~~~~~~~
+
+   Explanation for issues of type "ExportedService":
+   Exported services (services which either set exported=true or contain an
+   intent-filter and do not specify exported=false) should define a permission
+   that an entity must have in order to launch the service or bind to it.
+   Without this, any application can use this service.
+
+   https://goo.gle/ExportedService
+
+/home/runner/work/Veyro/Veyro/app/src/main/AndroidManifest.xml:35: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+    <application android:name=".App" android:label="Veyro" android:icon="@mipmap/ic_launcher" android:theme="@style/Veyro" android:allowBackup="false"
+                                                                                                                                                ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Pointer.java:59: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        int[] at = new int[2];
+                   ~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/RingView.java:39: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            android.graphics.SweepGradient sweep = new android.graphics.SweepGradient(x, y, new int[]{mix(color, 0xff10306b, .6f), color, mix(color, 0xffffffff, .55f)}, new float[]{0, .55f * part, Math.min(1, part + .02f)});      // deeper where it began, bright where it is now
+                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/RingView.java:39: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            android.graphics.SweepGradient sweep = new android.graphics.SweepGradient(x, y, new int[]{mix(color, 0xff10306b, .6f), color, mix(color, 0xffffffff, .55f)}, new float[]{0, .55f * part, Math.min(1, part + .02f)});      // deeper where it began, bright where it is now
+                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/RingView.java:39: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            android.graphics.SweepGradient sweep = new android.graphics.SweepGradient(x, y, new int[]{mix(color, 0xff10306b, .6f), color, mix(color, 0xffffffff, .55f)}, new float[]{0, .55f * part, Math.min(1, part + .02f)});      // deeper where it began, bright where it is now
+                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/RingView.java:40: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            android.graphics.Matrix m = new android.graphics.Matrix();
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Companion.java:32: Warning: Do not place Android context classes in static fields (static reference to Companion which has field cover pointing to View); this is a memory leak [StaticFieldLeak]
+    private static Companion me;
+            ~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Web.java:47: Warning: Do not place Android context classes in static fields (static reference to Web which has field page pointing to WebView); this is a memory leak [StaticFieldLeak]
+    private static volatile Web me;
+            ~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+/home/runner/work/Veyro/Veyro/app/src/main/res/drawable/ic_add.xml:1: Warning: The resource R.drawable.ic_add appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#ffffff" android:pathData="M11,5h2v6h6v2h-6v6h-2v-6L5,13v-2h6z" /></vector>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Veyro/Veyro/app/src/main/res/drawable/ic_check.xml:1: Warning: The resource R.drawable.ic_check appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#ffffff" android:pathData="M9,16.2L4.8,12l-1.4,1.4L9,19L21,7l-1.4,-1.4z" /></vector>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Sheet.java:18: Warning: Custom view Sheet is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Watcher {
+            ~~~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Companion.java:306: Warning: Custom view `LinearLayout` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
+        b.setOnTouchListener(new View.OnTouchListener() {
+        ^
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Sheet.java:109: Warning: Custom view `LinearLayout` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
+        card.setOnTouchListener(new OnTouchListener() {                                    // pull down to put it away
+        ^
+/home/runner/work/Veyro/Veyro/app/src/main/java/in/veyro/app/Sheet.java:111: Warning: onTouch should call View#performClick when a click is detected [ClickableViewAccessibility]
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                                     ~~~~~~~
+
+   Explanation for issues of type "ClickableViewAccessibility":
+   If a View that overrides onTouchEvent or uses an OnTouchListener does not
+   also implement performClick and call it when clicks are detected, the View
+   may not handle accessibility actions properly. Logic handling the click
+   actions should ideally be placed in View#performClick as some accessibility
+   services invoke performClick when a click action should occur.
+
+3 errors, 106 warnings

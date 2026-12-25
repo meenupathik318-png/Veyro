@@ -1,0 +1,283 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :app
+Checking the license for package NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 27.0.12077973 accepted.
+Preparing "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973".
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" ready.
+Installing NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/ndk/27.0.12077973
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" complete.
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" finished.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preFullDebugBuild UP-TO-DATE
+> Task :app:mergeFullDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateFullDebugBuildConfig
+> Task :app:javaPreCompileFullDebug
+> Task :app:checkFullDebugAarMetadata
+> Task :app:processFullDebugNavigationResources
+> Task :app:generateFullDebugResValues
+> Task :app:compileFullDebugNavigationResources
+> Task :app:mapFullDebugSourceSetPaths
+> Task :app:generateFullDebugResources
+> Task :app:packageFullDebugResources
+> Task :app:mergeFullDebugResources
+> Task :app:createFullDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksFullDebug
+> Task :app:parseFullDebugLocalResources
+> Task :app:processFullDebugMainManifest
+> Task :app:processFullDebugManifest
+> Task :app:mergeFullDebugShaders
+> Task :app:compileFullDebugShaders NO-SOURCE
+> Task :app:generateFullDebugAssets UP-TO-DATE
+> Task :app:mergeFullDebugAssets
+> Task :app:processFullDebugManifestForPackage
+> Task :app:desugarFullDebugFileDependencies
+> Task :app:checkFullDebugDuplicateClasses
+> Task :app:processFullDebugJavaRes NO-SOURCE
+> Task :app:compressFullDebugAssets
+> Task :app:mergeExtDexFullDebug
+> Task :app:preLiteDebugBuild UP-TO-DATE
+> Task :app:mergeLibDexFullDebug
+> Task :app:mergeFullDebugJavaResource
+> Task :app:processFullDebugResources
+
+> Task :app:configureCMakeDebug[arm64-v8a]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+
+> Task :app:compileFullDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderFullDebug
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:mergeProjectDexFullDebug
+> Task :app:configureCMakeDebug[armeabi-v7a]
+> Task :app:buildCMakeDebug[armeabi-v7a]
+> Task :app:configureCMakeDebug[x86_64]
+> Task :app:buildCMakeDebug[x86_64]
+> Task :app:mergeFullDebugJniLibFolders
+> Task :app:mergeFullDebugNativeLibs
+> Task :app:validateSigningFullDebug
+> Task :app:writeFullDebugAppMetadata
+> Task :app:stripFullDebugDebugSymbols
+> Task :app:writeFullDebugSigningConfigVersions
+> Task :app:mergeLiteDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateLiteDebugBuildConfig
+> Task :app:javaPreCompileLiteDebug
+> Task :app:checkLiteDebugAarMetadata
+> Task :app:processLiteDebugNavigationResources
+> Task :app:compileLiteDebugNavigationResources
+> Task :app:generateLiteDebugResValues
+> Task :app:mapLiteDebugSourceSetPaths
+> Task :app:generateLiteDebugResources
+> Task :app:mergeLiteDebugResources
+> Task :app:packageLiteDebugResources
+> Task :app:createLiteDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksLiteDebug
+> Task :app:parseLiteDebugLocalResources
+> Task :app:processLiteDebugMainManifest
+> Task :app:packageFullDebug
+> Task :app:createFullDebugApkListingFileRedirect
+> Task :app:assembleFullDebug
+> Task :app:processLiteDebugManifest
+> Task :app:mergeLiteDebugShaders
+> Task :app:compileLiteDebugShaders NO-SOURCE
+> Task :app:generateLiteDebugAssets UP-TO-DATE
+> Task :app:mergeLiteDebugAssets
+> Task :app:processLiteDebugManifestForPackage
+> Task :app:checkLiteDebugDuplicateClasses
+> Task :app:desugarLiteDebugFileDependencies
+> Task :app:processLiteDebugJavaRes NO-SOURCE
+> Task :app:mergeExtDexLiteDebug
+> Task :app:mergeLibDexLiteDebug
+> Task :app:mergeLiteDebugJavaResource
+> Task :app:compressLiteDebugAssets
+> Task :app:mergeLiteDebugJniLibFolders
+> Task :app:mergeLiteDebugNativeLibs
+> Task :app:validateSigningLiteDebug
+> Task :app:writeLiteDebugAppMetadata
+> Task :app:writeLiteDebugSigningConfigVersions
+> Task :app:preLiteReleaseBuild UP-TO-DATE
+> Task :app:stripLiteDebugDebugSymbols
+> Task :app:processLiteDebugResources
+> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+
+> Task :app:compileLiteDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderLiteDebug
+> Task :app:mergeProjectDexLiteDebug
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:configureCMakeRelWithDebInfo[x86_64]
+> Task :app:buildCMakeRelWithDebInfo[x86_64]
+> Task :app:preFullReleaseBuild UP-TO-DATE
+> Task :app:mergeFullReleaseJniLibFolders
+> Task :app:checkFullReleaseDuplicateClasses
+> Task :app:mergeFullReleaseNativeLibs
+> Task :app:packageLiteDebug
+> Task :app:createLiteDebugApkListingFileRedirect
+> Task :app:assembleLiteDebug
+> Task :app:generateFullReleaseBuildConfig
+> Task :app:checkFullReleaseAarMetadata
+> Task :app:stripFullReleaseDebugSymbols
+> Task :app:processFullReleaseNavigationResources
+> Task :app:javaPreCompileFullRelease
+> Task :app:compileFullReleaseNavigationResources
+> Task :app:generateFullReleaseResValues
+> Task :app:mapFullReleaseSourceSetPaths
+> Task :app:generateFullReleaseResources
+> Task :app:extractFullReleaseNativeSymbolTables
+> Task :app:mergeFullReleaseNativeDebugMetadata
+> Task :app:mergeFullReleaseResources
+> Task :app:packageFullReleaseResources
+> Task :app:createFullReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksFullRelease
+> Task :app:parseFullReleaseLocalResources
+> Task :app:processFullReleaseMainManifest
+> Task :app:processFullReleaseManifest
+> Task :app:processFullReleaseManifestForPackage
+> Task :app:mergeFullReleaseArtProfile
+> Task :app:extractProguardFiles
+> Task :app:processFullReleaseJavaRes NO-SOURCE
+> Task :app:mergeFullReleaseJavaResource
+> Task :app:mergeFullReleaseStartupProfile
+> Task :app:mergeFullReleaseShaders
+> Task :app:compileFullReleaseShaders NO-SOURCE
+> Task :app:generateFullReleaseAssets UP-TO-DATE
+> Task :app:mergeFullReleaseAssets
+> Task :app:compressFullReleaseAssets
+> Task :app:extractFullReleaseVersionControlInfo
+> Task :app:processFullReleaseResources
+> Task :app:writeFullReleaseAppMetadata
+
+> Task :app:compileFullReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:expandFullReleaseArtProfileWildcards
+> Task :app:mergeFullReleaseGeneratedProguardFiles
+> Task :app:writeFullReleaseSigningConfigVersions
+> Task :app:mergeLiteReleaseJniLibFolders
+> Task :app:checkLiteReleaseDuplicateClasses
+> Task :app:mergeLiteReleaseNativeLibs
+> Task :app:generateLiteReleaseBuildConfig
+> Task :app:javaPreCompileLiteRelease
+> Task :app:checkLiteReleaseAarMetadata
+> Task :app:processLiteReleaseNavigationResources
+> Task :app:generateLiteReleaseResValues
+> Task :app:compileLiteReleaseNavigationResources
+> Task :app:stripLiteReleaseDebugSymbols
+> Task :app:mapLiteReleaseSourceSetPaths
+> Task :app:generateLiteReleaseResources
+> Task :app:extractLiteReleaseNativeSymbolTables
+> Task :app:mergeLiteReleaseNativeDebugMetadata
+> Task :app:mergeLiteReleaseResources
+> Task :app:packageLiteReleaseResources
+> Task :app:createLiteReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksLiteRelease
+> Task :app:parseLiteReleaseLocalResources
+> Task :app:processLiteReleaseMainManifest
+> Task :app:processLiteReleaseManifest
+> Task :app:mergeLiteReleaseArtProfile
+> Task :app:processLiteReleaseManifestForPackage
+> Task :app:processLiteReleaseJavaRes NO-SOURCE
+> Task :app:mergeLiteReleaseStartupProfile
+> Task :app:mergeLiteReleaseJavaResource
+> Task :app:mergeLiteReleaseShaders
+> Task :app:compileLiteReleaseShaders NO-SOURCE
+> Task :app:generateLiteReleaseAssets UP-TO-DATE
+> Task :app:mergeLiteReleaseAssets
+> Task :app:extractLiteReleaseVersionControlInfo
+> Task :app:writeLiteReleaseAppMetadata
+> Task :app:writeLiteReleaseSigningConfigVersions
+> Task :standin:preBuild UP-TO-DATE
+> Task :standin:preDebugBuild UP-TO-DATE
+> Task :standin:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compressLiteReleaseAssets
+> Task :standin:javaPreCompileDebug
+> Task :standin:checkDebugAarMetadata
+> Task :standin:processDebugNavigationResources
+> Task :standin:generateDebugResValues
+> Task :standin:compileDebugNavigationResources
+> Task :standin:mapDebugSourceSetPaths
+> Task :standin:generateDebugResources
+> Task :standin:packageDebugResources
+> Task :standin:mergeDebugResources
+> Task :app:processLiteReleaseResources
+> Task :standin:parseDebugLocalResources
+
+> Task :app:compileLiteReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:expandLiteReleaseArtProfileWildcards
+> Task :app:mergeLiteReleaseGeneratedProguardFiles
+> Task :standin:createDebugCompatibleScreenManifests
+> Task :standin:extractDeepLinksDebug
+> Task :standin:processDebugMainManifest
+> Task :standin:processDebugManifest
+> Task :standin:processDebugManifestForPackage
+> Task :standin:mergeDebugShaders
+> Task :standin:compileDebugShaders NO-SOURCE
+> Task :standin:generateDebugAssets UP-TO-DATE
+> Task :standin:mergeDebugAssets
+> Task :standin:compressDebugAssets
+> Task :standin:processDebugJavaRes NO-SOURCE
+> Task :standin:mergeDebugJavaResource
+> Task :standin:checkDebugDuplicateClasses
+> Task :standin:desugarDebugFileDependencies
+> Task :standin:mergeExtDexDebug
+> Task :standin:mergeLibDexDebug
+> Task :standin:mergeDebugJniLibFolders
+> Task :standin:mergeDebugNativeLibs NO-SOURCE
+> Task :standin:stripDebugDebugSymbols NO-SOURCE
+> Task :standin:validateSigningDebug
+> Task :standin:processDebugResources
+> Task :standin:writeDebugAppMetadata
+
+> Task :standin:compileDebugJavaWithJavac
+Note: /home/runner/work/Veyro/Veyro/standin/src/main/java/in/veyro/standin/Chats.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :standin:dexBuilderDebug
+> Task :standin:writeDebugSigningConfigVersions
+> Task :standin:mergeProjectDexDebug
+> Task :standin:packageDebug
+> Task :standin:createDebugApkListingFileRedirect
+> Task :standin:assembleDebug
+> Task :app:minifyFullReleaseWithR8
+> Task :app:compileFullReleaseArtProfile
+> Task :app:convertShrunkResourcesToBinaryFullRelease
+> Task :app:optimizeFullReleaseResources
+> Task :app:packageFullRelease
+> Task :app:createFullReleaseApkListingFileRedirect
+> Task :app:assembleFullRelease
+> Task :app:minifyLiteReleaseWithR8
+> Task :app:compileLiteReleaseArtProfile
+> Task :app:convertShrunkResourcesToBinaryLiteRelease
+> Task :app:optimizeLiteReleaseResources
+> Task :app:packageLiteRelease
+> Task :app:createLiteReleaseApkListingFileRedirect
+> Task :app:assembleLiteRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798230496205.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Veyro/Veyro/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 53s
+200 actionable tasks: 200 executed

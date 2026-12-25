@@ -1,0 +1,34 @@
+ok    sentences: dev 103/103
+      miss [search flights to goa, and to mumbai] got []
+ok    sentences: holdout 64/65
+      195 sentences in 630 ms
+ok    no accessibility service inside
+ok    newer version numbers
+ok    no screenshot before it's the assistant
+ok    other apps are out of reach, and it says so
+ok    it can be the phone's assistant
+ok    the orb is on, with the microphone
+ok    speech goes to the phone's real service
+      speech service: null
+ok    sees the app underneath, without a popup
+ok    answers the open chat
+ok    it read the chat first
+ok    looks away from passwords
+ok    nor at one without a name
+      no web view on this virtual phone, so no browser part
+ok    without a web view it says so
+      . 1 of 4: Writing to Amritansh
+      THE BIG ONE, own browser (8 s): Your message to Amritansh was ready to send. This phone has no Android System WebView, which my browser needs. Get it from the Play Store. I've left YouTube. Taking it out of the recent apps is up to you. This phone has no Android System WebView, which my browser needs. Get it from the Play Store.
+      asked: [YOURS 1 of 4: Pick Amritansh and press send, then tap Done.]
+      prices: {}
+ok    the message part
+      no internet on this virtual phone
+ok    the page can be talked about
+ok    name and request in one breath
+ok    the AI got the sound of it
+      microphone ear: true
+ok    the assistant gesture opens it
+ok    and sees what was there
+      memory with the browser 61 MB
+ALL PASSED
+

@@ -1,0 +1,5 @@
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+12-25 20:31:29.848  3327  3327 I StandIn : SHARED hi kya kar raha hai
+12-25 20:31:30.839  3327  3327 I StandIn : SENT to Amritansh Test: hi kya kar raha hai

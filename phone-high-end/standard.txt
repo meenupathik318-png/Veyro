@@ -1,0 +1,98 @@
+ok    sentences: dev 103/103
+      miss [search flights to goa, and to mumbai] got []
+ok    sentences: holdout 64/65
+      195 sentences in 3733 ms
+ok    no accessibility service inside
+ok    newer version numbers
+ok    no screenshot before it's the assistant
+ok    other apps are out of reach, and it says so
+ok    it can be the phone's assistant
+ok    the orb is on, with the microphone
+ok    speech goes to the phone's real service
+      speech service: ComponentInfo{com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService}
+ok    sees the app underneath, without a popup
+ok    answers the open chat
+ok    it read the chat first
+ok    takes a screenshot
+ok    looks away from passwords
+ok    nor at one without a name
+      page: App: browser, page “Test shop” at http://127.0.0.1:44037/, scrolled 0% down~[1] link "Shop home"~[2] button "Menu"~[3] field "Search products"~[4] button "Go"~[5] heading "Best plans"~[6] text "Read the terms before you order."~[7] link "terms"~[8] button "Plan 1 · was ₹199 ₹93 /month"~[9] button "Plan 2 · was ₹299 ₹86 /month"~[10] button "Plan 3 · was ₹399 ₹79 /month"~[11] button "Plan 4 · was ₹499 ₹72 /month"~[12] button "Plan 5 · was ₹599 ₹65 /month"~
+ok    reads a page
+ok    types and submits
+ok    the pointer taps
+ok    scrolls
+ok    knows the end of the page
+ok    picks from a list
+ok    ticks a box
+ok    a card number box is off limits
+ok    takes a picture of the page
+ok    sees a popup, not what's behind it
+ok    and puts it away
+ok    notices a password box
+ok    a wrong address is said plainly
+ok    closes
+      . 1 of 4: Writing to Amritansh
+      . 2 of 4: Opening Shorts
+      . 2 of 4: Watching short 1 of 2
+      . 2 of 4: Opening Shorts in YouTube
+      | SCREEN:~App: browser, page “” at about:blank, all of it on screen~(nothing readable here, use look)
+      . 4 of 4: Searching for Treatflix
+      | SCREEN:~App: browser, page “treatflix - Google Search” at https://www.google.com/search?q=treatflix&sei=PdMua-mqOOmviLMPqdms4AU, scrolled 0% down~[1] link "Merry Christmas 2026"~[2] link "Sign in"~[3] button "Main menu"~[4] button "Google Search"~[5] field "Google Search = treatflix"~[6] button "Clear Search"~[7] link "AI Mode"~[8] link "All"~[9] link "Videos"~[10] link "News"~[11] link "Images"~[12] link "Shopping"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: browser, page “treatflix - Google Search” at https://www.google.com/search?q=treatflix&sei=PdMua-mqOOmviLMPqdms4AU, scrolled 0% down~[1] link "Merry Christmas 2026"~[2] link "Sign in"~[3] button "Main menu"~[4] button "Google Search"~[5] field "Google Search = treatflix"~[6] button "Clear Search"~[7] link "AI Mode"~[8] link "All"~[9] link "Videos"~[10] link "News"~[11] link "Images"~[12] link "Shopping"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: browser, page “treatflix - Google Search” at https://www.google.com/search?q=treatflix&sei=PdMua-mqOOmviLMPqdms4AU, scrolled 0% down~[1] link "Merry Christmas 2026"~[2] link "Sign in"~[3] button "Main menu"~[4] button "Google Search"~[5] field "Google Search = treatflix"~[6] button "Clear Search"~[7] link "AI Mode"~[8] link "All"~[9] link "Videos"~[10] link "News"~[11] link "Images"~[12] link "Shopping"~
+      . 4 of 4: Looking for the site
+      | SCREEN:~App: browser, page “treatflix - Google Search” at https://www.google.com/search?q=treatflix&sei=PdMua-mqOOmviLMPqdms4AU, scrolled 0% down~[1] link "Merry Christmas 2026"~[2] link "Sign in"~[3] button "Main menu"~[4] button "Google Search"~[5] field "Google Search = treatflix"~[6] button "Clear Search"~[7] link "AI Mode"~[8] link "All"~[9] link "Videos"~[10] link "News"~[11] link "Images"~[12] link "Shopping"~
+      . 4 of 4: Opening the site
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 0% down~[1] link "Treatfl · ı · x"~[2] field "Search"~[3] button "Search"~[4] switch "Dark mode" (on)~[5] link "Cart"~[6] link "Home"~[7] link "All products"~[8] link "OTT · 8"~[9] link "Music"~[10] link "AI Tools · 4"~[11] text "New here? Use WELCOME10 for 10% off your first order (up to ₹30)."
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 6% down~[1] text "Happy holidays"~[2] text "Merry Christmas"~[3] text "Happy holidays"~[4] text "Netflix, Prime Video, JioHotstar and more at Christmas prices. Your own profile, paid by UPI, and help on WhatsApp if anything goes wrong."~[5] link "Browse all plans"~[6] link "See biggest deals"~[7
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 13% down~[1] text "Pay by UPI, matched automatically"~[2] text "Fixed if it stops working"~[3] heading "Lowest prices today"~[4] link "Crunchyroll · from ₹39 was ₹99 1 Month · 61% OFF"~[5] link "JioHotstar Super · from ₹49 was ₹149 1 Month · 67% OFF"~[6] link "YouTube Premium · from ₹59 was ₹149
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 19% down~[1] heading "Most bought this month"~[2] button "Save for later"~[3] link "85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD…"~[4] link "Choose pl
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 25% down~[1] link "85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD…"~[2] link "Choose plan"~[3] link "75% OFF · Prime Video · 65+ bought · From · ₹299 · 
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 19% down~[1] text "support hours on WhatsApp"~[2] button "🤔 · Not sure what to buy? · Answer 3 quick questions and we suggest the right plan."~[3] text "Our team replies Every day, 9 AM to 11 PM"~[4] heading "OTT and digital subscriptions in India"~[5] text "Treatflix is an independent online s
+      . 4 of 4: Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 23% down~[1] text "Treatflix is an independent online store for OTT and digital subscriptions in India. Pick a plan, pay with any UPI app, and get it activated on your own number or email, or delivered on scre…"~[2] link "Questions and answers"~[3] link "About us"~[4] link "Refund policy"~[5] li
+      . 4 of 4: Done
+      THE BIG ONE, own browser (91 s): Your message to Amritansh was ready to send. I opened Shorts in the YouTube app. I've left YouTube. Taking it out of the recent apps is up to you. I saw 8 prices. The lowest is link "Crunchyroll · from ₹39 was ₹99 1 Month · 61% OFF"
+      asked: [YOURS 1 of 4: Pick Amritansh and press send, then tap Done., YOURS 2 of 4: Swipe through your Shorts, then tap Done.]
+      prices: {link "Today's top deal · Prime Video 6 Months · ₹299 was ₹1,198 75% off"=299, link "Crunchyroll · from ₹39 was ₹99 1 Month · 61% OFF"=39, link "JioHotstar Super · from ₹49 was ₹149 1 Month · 67% OFF"=49, link "YouTube Premium · from ₹59 was ₹149 1 Month · 60% OFF"=59, link "JioHotstar Premium · from ₹79 was ₹299 1 Month · 74% OFF"=79, link "85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD…"=99, link "75% OFF · Prime Video · 65+ bought · From · ₹299 · was ₹1,198 · for 6 Months · 2 plans, 1 sold out · Activated by our team · You save ₹899 · Full-plan cover"=299, link "60% OFF · YouTube Premium · 65+ bought · From · ₹59 · was ₹149 · for 1 Month · 4 plans · Out of stock · You save ₹90 · Full-plan cover"=59}
+ok    the message part
+ok    the Shorts part
+ok    the website part
+ok    the page can be talked about
+      a video:       . Searching YouTube
+Playing cozy winter music ❄️ lofi beats to study / relax to.
+ok    Shorts stay blocked in its own browser
+ok    name and request in one breath
+ok    the AI got the sound of it
+      microphone ear: true
+ok    the assistant gesture opens it
+ok    and sees what was there
+      | SCREEN:~App: browser, page “” at about:blank, all of it on screen~(nothing readable here, use look)
+      . Searching for Treatflix
+      | SCREEN:~App: browser, page “treatflix - Google Search” at https://www.google.com/search?q=treatflix, scrolled 0% down~[1] link "Merry Christmas 2026"~[2] link "Sign in"~[3] button "Main menu"~[4] button "Google Search"~[5] field "Google Search = treatflix"~[6] button "Clear Search"~[7] link "AI Mode"~[8] link "All"~[9] link "Videos"~[10] link "News"~[11] link "Images"~[12] link "Shopping"~[13] link "Forums"~[14] link
+      . Opening Treatflix
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 0% down~[1] link "Treatfl · ı · x"~[2] field "Search"~[3] button "Search"~[4] switch "Dark mode" (on)~[5] link "Cart"~[6] link "Home"~[7] link "All products"~[8] link "OTT · 8"~[9] link "Music"~[10] link "AI Tools · 4"~[11] text "New here? Use WELCOME10 for 10% off your first order (up to ₹30)."
+      . Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 6% down~[1] text "Happy holidays"~[2] text "Merry Christmas"~[3] text "Happy holidays"~[4] text "Netflix, Prime Video, JioHotstar and more at Christmas prices. Your own profile, paid by UPI, and help on WhatsApp if anything goes wrong."~[5] link "Browse all plans"~[6] link "See biggest deals"~[7
+      . Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 13% down~[1] text "Pay by UPI, matched automatically"~[2] text "Fixed if it stops working"~[3] heading "Lowest prices today"~[4] link "Crunchyroll · from ₹39 was ₹99 1 Month · 61% OFF"~[5] link "JioHotstar Super · from ₹49 was ₹149 1 Month · 67% OFF"~[6] link "YouTube Premium · from ₹59 was ₹149
+      . Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 19% down~[1] heading "Most bought this month"~[2] button "Save for later"~[3] link "85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD…"~[4] link "Choose pl
+      . Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 25% down~[1] link "85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · ₹48 a month on longer plans · for 1 Month · 5 plans, 1 sold out · Instant delivery · Own profile with PIN · 4K Ultra HD…"~[2] link "Choose plan"~[3] link "75% OFF · Prime Video · 65+ bought · From · ₹299 · 
+      . Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 19% down~[1] text "support hours on WhatsApp"~[2] button "🤔 · Not sure what to buy? · Answer 3 quick questions and we suggest the right plan."~[3] text "Our team replies Every day, 9 AM to 11 PM"~[4] heading "OTT and digital subscriptions in India"~[5] text "Treatflix is an independent online s
+      . Comparing prices
+      | SCREEN:~App: browser, page “Treatflix – OTT Plans and Digital Subscriptions, Pay by UPI” at https://treatflix.in/, scrolled 23% down~[1] text "Treatflix is an independent online store for OTT and digital subscriptions in India. Pick a plan, pay with any UPI app, and get it activated on your own number or email, or delivered on scre…"~[2] link "Questions and answers"~[3] link "About us"~[4] link "Refund policy"~[5] li
+      . Done
+ok    works on in its own browser without floating
+      memory with the browser 140 MB
+ALL PASSED
+

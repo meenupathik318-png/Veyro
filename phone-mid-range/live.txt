@@ -1,0 +1,154 @@
+--------- beginning of main
+12-25 20:31:36.400 I/Veyro   ( 3197): ok sentences: dev 103/103
+12-25 20:31:36.764 I/Veyro   ( 3197): ok sentences: holdout 64/65
+12-25 20:31:41.098 I/Veyro   ( 3197): ok no accessibility service inside
+12-25 20:31:41.098 I/Veyro   ( 3197): ok newer version numbers
+12-25 20:31:46.083 I/Veyro   ( 3197): ok no screenshot before it's the assistant
+12-25 20:31:46.923 I/Veyro   ( 3197): ok other apps are out of reach, and it says so
+12-25 20:31:48.156 I/Veyro   ( 3197): ok it can be the phone's assistant
+12-25 20:31:49.656 I/Veyro   ( 3197): ok the orb is on, with the microphone
+12-25 20:31:49.657 I/Veyro   ( 3197): ok speech goes to the phone's real service
+12-25 20:31:54.081 I/Veyro   ( 3197): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 18 ms
+12-25 20:31:54.090 I/Veyro   ( 3197): Looked: in.veyro.standin 5 items, secret false, unsure false, picture, 28 ms
+12-25 20:31:54.569 I/Veyro   ( 3197): ok sees the app underneath, without a popup
+12-25 20:31:56.732 I/Veyro   ( 3197): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 20 ms
+12-25 20:31:56.737 I/Veyro   ( 3197): Looked: in.veyro.standin 5 items, secret false, unsure false, picture, 25 ms
+12-25 20:31:57.899 I/Veyro   ( 3197): ok answers the open chat
+12-25 20:31:57.912 I/Veyro   ( 3197): ok it read the chat first
+12-25 20:31:59.485 I/Veyro   ( 3197): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1 ms
+12-25 20:31:59.498 I/Veyro   ( 3197): Looked: in.veyro.standin 5 items, secret false, unsure false, picture, 13 ms
+12-25 20:32:00.026 I/Veyro   ( 3197): ok takes a screenshot
+12-25 20:32:03.716 I/Veyro   ( 3197): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 3 ms
+12-25 20:32:03.720 I/Veyro   ( 3197): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 7 ms
+12-25 20:32:03.844 I/Veyro   ( 3197): ok looks away from passwords
+12-25 20:32:08.636 I/Veyro   ( 3197): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1 ms
+12-25 20:32:08.646 I/Veyro   ( 3197): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 10 ms
+12-25 20:32:09.086 I/Veyro   ( 3197): ok nor at one without a name
+12-25 20:32:13.495 I/Veyro   ( 3197): ok reads a page
+12-25 20:32:15.189 I/Veyro   ( 3197): ok types and submits
+12-25 20:32:16.372 I/Veyro   ( 3197): ok the pointer taps
+12-25 20:32:19.019 I/Veyro   ( 3197): ok scrolls
+12-25 20:32:21.576 I/Veyro   ( 3197): ok knows the end of the page
+12-25 20:32:22.411 I/Veyro   ( 3197): ok picks from a list
+12-25 20:32:23.357 I/Veyro   ( 3197): ok ticks a box
+12-25 20:32:23.357 I/Veyro   ( 3197): ok a card number box is off limits
+12-25 20:32:23.593 I/Veyro   ( 3197): ok takes a picture of the page
+12-25 20:32:25.116 I/Veyro   ( 3197): ok sees a popup, not what's behind it
+12-25 20:32:26.176 I/Veyro   ( 3197): ok and puts it away
+12-25 20:32:27.168 I/Veyro   ( 3197): ok notices a password box
+12-25 20:32:27.231 I/Veyro   ( 3197): Page error -2 net::ERR_NAME_NOT_RESOLVED https://nothing.veyro.invalid/
+12-25 20:32:27.581 I/Veyro   ( 3197): ok a wrong address is said plainly
+12-25 20:32:27.782 I/Veyro   ( 3197): ok closes
+12-25 20:32:29.157 I/StandIn ( 4398): SHARED hi kya kar raha hai
+12-25 20:32:32.648 I/StandIn ( 4398): SENT to Amritansh Test: hi kya kar raha hai
+12-25 20:32:59.301 I/Veyro   ( 3197): Short 1 https://m.youtube.com/shorts/-lQ6zMzh_PU plays false 0,2,false,0,,0 OK  avc true vp9 true ua Mozilla/5.0 (Linux; Android 12; sdk_gphone64_x86_64 Build/SE1A.220826.008; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36
+12-25 20:33:46.170 I/Veyro   ( 3197): ok the message part
+12-25 20:33:46.170 I/Veyro   ( 3197): ok the Shorts part
+12-25 20:33:46.170 I/Veyro   ( 3197): ok the website part
+12-25 20:33:51.631 I/Veyro   ( 3197): ok the page can be talked about
+12-25 20:34:10.332 I/Veyro   ( 3197): ok Shorts stay blocked in its own browser
+12-25 20:34:15.747 I/Veyro   ( 3197): ok name and request in one breath
+12-25 20:34:15.747 I/Veyro   ( 3197): ok the AI got the sound of it
+12-25 20:34:23.851 I/Veyro   ( 3197): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 9 ms
+12-25 20:34:25.434 I/Veyro   ( 3197): ok the assistant gesture opens it
+12-25 20:34:27.710 I/Veyro   ( 3197): ok and sees what was there
+12-25 20:34:51.409 I/Veyro   ( 3197): ok works on in its own browser without floating
+12-25 20:34:56.990 I/Veyro   ( 8170): ok sentences: dev 103/103
+12-25 20:34:57.148 I/Veyro   ( 8170): ok sentences: holdout 64/65
+12-25 20:34:59.974 I/Veyro   ( 8170): ok hands are off to start with
+12-25 20:35:01.342 I/Veyro   ( 8170): ok time
+12-25 20:35:01.380 I/Veyro   ( 8170): ok volume
+12-25 20:35:01.416 I/Veyro   ( 8170): ok remember
+12-25 20:35:01.472 I/Veyro   ( 8170): ok recall
+12-25 20:35:01.528 I/Veyro   ( 8170): ok no secrets
+12-25 20:35:01.584 I/Veyro   ( 8170): ok teach
+12-25 20:35:01.675 I/Veyro   ( 8170): ok reminder
+12-25 20:35:01.751 I/Veyro   ( 8170): ok Hindi
+12-25 20:35:01.809 I/Veyro   ( 8170): ok status
+12-25 20:35:01.908 I/Veyro   ( 8170): ok unknown app
+12-25 20:35:02.443 I/Veyro   ( 8170): ok not possible is said plainly
+12-25 20:35:02.596 I/Veyro   ( 8170): ok asks before clearing
+12-25 20:35:02.696 I/Veyro   ( 8170): ok cancelled
+12-25 20:35:03.088 I/Veyro   ( 8170): ok confirmed
+12-25 20:35:03.175 I/Veyro   ( 8170): ok routine
+12-25 20:35:03.223 I/Veyro   ( 8170): ok schedule
+12-25 20:35:03.427 I/Veyro   ( 8170): ok plain timer
+12-25 20:35:09.161 I/Veyro   ( 8170): ok a reminder rings by itself
+12-25 20:35:15.645 I/Veyro   ( 8170): ok start by phrase
+12-25 20:35:15.724 I/Veyro   ( 8170): ok only one session
+12-25 20:35:18.346 I/Veyro   ( 8170): ok timer notification
+12-25 20:35:18.354 I/Veyro   ( 8170): ok paused
+12-25 20:35:18.484 I/Veyro   ( 8170): ok ended
+12-25 20:35:18.632 I/Veyro   ( 8170): ok without a key it says how to get one
+12-25 20:35:19.861 I/Veyro   ( 8170): ok key is stored encrypted
+12-25 20:35:20.126 I/Veyro   ( 8170): ok AI chat
+12-25 20:35:20.381 I/Veyro   ( 8170): ok AI small talk
+12-25 20:35:20.381 I/Veyro   ( 8170): ok it remembers what was said
+12-25 20:35:20.381 I/Veyro   ( 8170): ok memories stay home unless allowed
+12-25 20:35:20.678 I/Veyro   ( 8170): ok AI picks safe actions
+12-25 20:35:20.788 I/Veyro   ( 8170): ok clear commands don't need the AI
+12-25 20:35:21.069 I/Veyro   ( 8170): ok no video yet
+12-25 20:35:24.083 I/Veyro   ( 8170): ok shared video
+12-25 20:35:26.945 I/Veyro   ( 8170): ok asks about the video
+12-25 20:35:29.526 I/Veyro   ( 8170): ok looks at the screen
+12-25 20:35:33.067 I/Veyro   ( 8170): ok no connection is said plainly
+12-25 20:35:34.422 I/Veyro   ( 8170): ok focus with website blocking
+12-25 20:35:36.225 I/Veyro   ( 8170): ok website blocking runs
+12-25 20:35:36.241 I/Veyro   ( 8170): ok youtube.com is blocked
+12-25 20:35:36.303 I/Veyro   ( 8170): ok other sites work
+12-25 20:35:36.694 I/Veyro   ( 8170): ok free again after focus
+12-25 20:35:39.228 I/Veyro   ( 8170): ok hands switch on
+12-25 20:35:47.970 I/StandIn ( 7867): SENT to Amritansh Test: hi kya kar raha hai
+12-25 20:35:49.482 I/Veyro   ( 8170): ok message by voice words
+12-25 20:35:49.482 I/Veyro   ( 8170): ok it asked before sending
+12-25 20:35:59.215 I/Veyro   ( 8170): ok no means not sent
+12-25 20:36:11.198 I/Veyro   ( 8170): ok a name nobody has
+12-25 20:36:14.441 I/Veyro   ( 8170): ok taps by name
+12-25 20:36:16.556 I/Veyro   ( 8170): ok types
+12-25 20:36:16.567 I/Veyro   ( 8170): ok sees the screen
+12-25 20:36:17.256 I/Veyro   ( 8170): ok takes a picture without asking (Android 11+)
+12-25 20:36:30.322 I/Veyro   ( 8170): ok closes an app
+12-25 20:36:35.846 I/Veyro   ( 8170): ok the panel stays over other apps
+12-25 20:36:38.638 I/Veyro   ( 8170): ok back to the orb
+12-25 20:36:38.638 I/Veyro   ( 8170): ok wake word engine loads
+12-25 20:36:38.681 I/Veyro   ( 8170): ok wake clip command-1.raw
+12-25 20:36:38.924 I/Veyro   ( 8170): ok wake clip english-voice-5.raw
+12-25 20:36:39.125 I/Veyro   ( 8170): ok wake clip hindi-voice-5.raw
+12-25 20:36:39.563 I/Veyro   ( 8170): ok wake clip other-words-0.raw
+12-25 20:36:44.143 I/Veyro   ( 8170): ok name and request in one breath
+12-25 20:36:44.144 I/Veyro   ( 8170): ok the AI got the sound of it
+12-25 20:36:56.180 I/StandIn ( 7867): SENT to Amritansh Test: hi kya kar raha hai
+12-25 20:37:25.271 I/Veyro   ( 8170): Shorts: App: YouTube~[1] text "Update your app"~[2] text "An update is available with new features, a faster experience, fixes, and more. It typically takes less than 1 minute."~[3] tap "UPDATE"~
+12-25 20:37:51.472 I/Veyro   ( 8170): ok the message part
+12-25 20:37:51.472 I/Veyro   ( 8170): ok the Shorts part
+12-25 20:37:51.472 I/Veyro   ( 8170): ok the website part
+12-25 20:37:52.477 I/Veyro   ( 8170): ok sees the screen without asking
+12-25 20:38:01.211 I/StandIn ( 7867): SENT to Papa: haan papa, 10 minute mein karta hoon
+12-25 20:38:02.332 I/Veyro   ( 8170): ok answers a chat
+12-25 20:38:02.332 I/Veyro   ( 8170): ok it read the chat first
+12-25 20:38:20.212 I/Veyro   ( 8170): ok permissions given for the test
+12-25 20:38:20.229 I/Veyro   ( 8170): ok block by name
+12-25 20:38:20.268 I/Veyro   ( 8170): ok start hard
+12-25 20:38:20.330 I/Veyro   ( 8170): ok hard can't be stopped
+12-25 20:38:20.432 I/Veyro   ( 8170): ok hard can't be unblocked
+12-25 20:38:20.559 I/Veyro   ( 8170): ok Veyro won't open it either
+12-25 20:38:21.571 I/Veyro   ( 8170): ok covered com.google.android.deskclock
+12-25 20:38:23.626 I/Veyro   ( 8170): ok home screen is free
+--------- beginning of crash
+12-25 20:39:17.377 E/AndroidRuntime(  766): FATAL EXCEPTION: main
+12-25 20:39:17.377 E/AndroidRuntime(  766): Process: com.android.systemui, PID: 766
+12-25 20:39:17.377 E/AndroidRuntime(  766): java.lang.NullPointerException: Attempt to invoke virtual method 'boolean com.android.systemui.navigationbar.NavigationBarView.needsReorient(int)' on a null object reference
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.systemui.navigationbar.NavigationBar.lambda$new$7(NavigationBar.java:1611)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.systemui.navigationbar.NavigationBar.$r8$lambda$1ikVut1IKywCdr39DwIhxxpGYBw(Unknown Source:0)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.systemui.navigationbar.NavigationBar$$ExternalSyntheticLambda16.accept(Unknown Source:4)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.systemui.navigationbar.RotationButtonController$1.lambda$onRotationChanged$0(RotationButtonController.java:113)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.systemui.navigationbar.RotationButtonController$1.$r8$lambda$ZDqFx9AFCcqcToUU_dQv-zEl2Qo(Unknown Source:0)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.systemui.navigationbar.RotationButtonController$1$$ExternalSyntheticLambda0.run(Unknown Source:4)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at android.os.Handler.handleCallback(Handler.java:938)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at android.os.Looper.loopOnce(Looper.java:201)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at android.os.Looper.loop(Looper.java:288)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at android.app.ActivityThread.main(ActivityThread.java:7839)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at java.lang.reflect.Method.invoke(Native Method)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-25 20:39:17.377 E/AndroidRuntime(  766): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)

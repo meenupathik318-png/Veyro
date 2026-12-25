@@ -1,0 +1,23 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Veyro
+V2 Signer: certificate SHA-256 digest: c6c4ff2dd40681ab082729f776dec65d827132c6eccfa6551d1d548b5b5bb153
+V2 Signer: certificate SHA-1 digest: 54ee2cb5aec862a5e306772ac4b835d9c1ae23d6
+V2 Signer: certificate MD5 digest: 95fc96c99f037ce66e9a4bb21f503d79
+V2 Signer: key algorithm: EC
+V2 Signer: key size (bits): 256
+V2 Signer: public key SHA-256 digest: 38edfcf16195cc20bc2083455bb37924ebcdeacb8fbdcdfbf7c6e12fc7850ad8
+V2 Signer: public key SHA-1 digest: 09f8d6f50297071471be02178f7a223f062f5d30
+V2 Signer: public key MD5 digest: f02164f73bb3932be8003a3eaf9c8caf
+aligned
+V2 Signer: certificate DN: CN=Veyro
+V2 Signer: certificate SHA-256 digest: c6c4ff2dd40681ab082729f776dec65d827132c6eccfa6551d1d548b5b5bb153
+V2 Signer: certificate SHA-1 digest: 54ee2cb5aec862a5e306772ac4b835d9c1ae23d6
+V2 Signer: certificate MD5 digest: 95fc96c99f037ce66e9a4bb21f503d79

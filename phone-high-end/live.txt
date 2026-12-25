@@ -1,0 +1,138 @@
+--------- beginning of main
+12-25 20:31:34.662 I/Veyro   ( 3167): ok sentences: dev 103/103
+12-25 20:31:35.232 I/Veyro   ( 3167): ok sentences: holdout 64/65
+12-25 20:31:41.653 I/Veyro   ( 3167): ok no accessibility service inside
+12-25 20:31:41.654 I/Veyro   ( 3167): ok newer version numbers
+12-25 20:31:48.679 I/Veyro   ( 3167): ok no screenshot before it's the assistant
+12-25 20:31:51.894 I/Veyro   ( 3167): ok other apps are out of reach, and it says so
+12-25 20:31:54.875 I/Veyro   ( 3167): ok it can be the phone's assistant
+12-25 20:31:56.394 I/Veyro   ( 3167): ok the orb is on, with the microphone
+12-25 20:31:56.402 I/Veyro   ( 3167): ok speech goes to the phone's real service
+12-25 20:32:06.593 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 250 ms
+12-25 20:32:07.144 I/Veyro   ( 3167): Looked: in.veyro.standin 0 items, secret false, unsure false, picture, 801 ms
+12-25 20:32:08.921 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 7 ms
+12-25 20:32:09.292 I/Veyro   ( 3167): Looked: in.veyro.standin 5 items, secret false, unsure false, picture, 378 ms
+12-25 20:32:10.676 I/Veyro   ( 3167): ok sees the app underneath, without a popup
+12-25 20:32:17.560 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 2 ms
+12-25 20:32:17.945 I/Veyro   ( 3167): Looked: in.veyro.standin 5 items, secret false, unsure false, picture, 387 ms
+12-25 20:32:19.570 I/Veyro   ( 3167): ok answers the open chat
+12-25 20:32:19.570 I/Veyro   ( 3167): ok it read the chat first
+12-25 20:32:25.661 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 4 ms
+12-25 20:32:25.991 I/Veyro   ( 3167): Looked: in.veyro.standin 5 items, secret false, unsure false, picture, 335 ms
+12-25 20:32:28.429 I/Veyro   ( 3167): ok takes a screenshot
+12-25 20:32:36.429 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1267 ms
+12-25 20:32:36.624 I/Veyro   ( 3167): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 1462 ms
+12-25 20:32:37.134 I/Veyro   ( 3167): ok looks away from passwords
+12-25 20:32:44.068 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 4 ms
+12-25 20:32:44.609 I/Veyro   ( 3167): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 545 ms
+12-25 20:32:45.029 I/Veyro   ( 3167): ok nor at one without a name
+12-25 20:32:52.611 I/Veyro   ( 3167): ok reads a page
+12-25 20:32:57.350 I/Veyro   ( 3167): ok types and submits
+12-25 20:33:02.600 I/Veyro   ( 3167): ok the pointer taps
+12-25 20:33:06.390 I/Veyro   ( 3167): ok scrolls
+12-25 20:33:11.988 I/Veyro   ( 3167): ok knows the end of the page
+12-25 20:33:13.114 I/Veyro   ( 3167): ok picks from a list
+12-25 20:33:14.593 I/Veyro   ( 3167): ok ticks a box
+12-25 20:33:14.593 I/Veyro   ( 3167): ok a card number box is off limits
+12-25 20:33:15.067 I/Veyro   ( 3167): ok takes a picture of the page
+12-25 20:33:17.903 I/Veyro   ( 3167): ok sees a popup, not what's behind it
+12-25 20:33:19.453 I/Veyro   ( 3167): ok and puts it away
+12-25 20:33:21.093 I/Veyro   ( 3167): ok notices a password box
+12-25 20:33:21.207 I/Veyro   ( 3167): Page error -2 net::ERR_NAME_NOT_RESOLVED https://nothing.veyro.invalid/
+12-25 20:33:21.592 I/Veyro   ( 3167): ok a wrong address is said plainly
+12-25 20:33:21.995 I/Veyro   ( 3167): ok closes
+12-25 20:33:27.280 I/StandIn ( 4891): SHARED hi kya kar raha hai
+12-25 20:33:31.990 I/StandIn ( 4891): SENT to Amritansh Test: hi kya kar raha hai
+12-25 20:33:53.769 I/Veyro   ( 3167): Short 1 https://m.youtube.com/shorts/cuxLUWuDfvs plays false 0,0,false,0,,0 UNPLAYABLE Video unavailable avc true vp9 true ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36
+12-25 20:34:54.587 I/Veyro   ( 3167): ok the message part
+12-25 20:34:54.587 I/Veyro   ( 3167): ok the Shorts part
+12-25 20:34:54.588 I/Veyro   ( 3167): ok the website part
+12-25 20:35:00.706 I/Veyro   ( 3167): ok the page can be talked about
+12-25 20:35:21.353 I/Veyro   ( 3167): ok Shorts stay blocked in its own browser
+12-25 20:35:26.741 I/Veyro   ( 3167): ok name and request in one breath
+12-25 20:35:26.741 I/Veyro   ( 3167): ok the AI got the sound of it
+12-25 20:35:35.833 I/Veyro   ( 3167): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 43 ms
+12-25 20:35:37.519 I/Veyro   ( 3167): ok the assistant gesture opens it
+12-25 20:35:40.384 I/Veyro   ( 3167): ok and sees what was there
+12-25 20:36:18.778 I/Veyro   ( 3167): ok works on in its own browser without floating
+12-25 20:36:25.457 I/Veyro   ( 6845): ok sentences: dev 103/103
+12-25 20:36:25.626 I/Veyro   ( 6845): ok sentences: holdout 64/65
+12-25 20:36:28.378 I/Veyro   ( 6845): ok hands are off to start with
+12-25 20:36:29.792 I/Veyro   ( 6845): ok time
+12-25 20:36:29.811 I/Veyro   ( 6845): ok volume
+12-25 20:36:29.833 I/Veyro   ( 6845): ok remember
+12-25 20:36:29.861 I/Veyro   ( 6845): ok recall
+12-25 20:36:30.133 I/Veyro   ( 6845): ok no secrets
+12-25 20:36:30.455 I/Veyro   ( 6845): ok teach
+12-25 20:36:30.915 I/Veyro   ( 6845): ok reminder
+12-25 20:36:31.056 I/Veyro   ( 6845): ok Hindi
+12-25 20:36:31.364 I/Veyro   ( 6845): ok status
+12-25 20:36:31.655 I/Veyro   ( 6845): ok unknown app
+12-25 20:36:33.208 I/Veyro   ( 6845): ok not possible is said plainly
+12-25 20:36:33.888 I/Veyro   ( 6845): ok asks before clearing
+12-25 20:36:34.311 I/Veyro   ( 6845): ok cancelled
+12-25 20:36:34.568 I/Veyro   ( 6845): ok confirmed
+12-25 20:36:35.645 I/Veyro   ( 6845): ok routine
+12-25 20:36:35.847 I/Veyro   ( 6845): ok schedule
+12-25 20:36:35.945 I/Veyro   ( 6845): ok plain timer
+12-25 20:36:42.154 I/Veyro   ( 6845): ok a reminder rings by itself
+12-25 20:36:53.096 I/Veyro   ( 6845): ok start by phrase
+12-25 20:36:53.432 I/Veyro   ( 6845): ok only one session
+12-25 20:36:56.287 I/Veyro   ( 6845): ok timer notification
+12-25 20:36:56.327 I/Veyro   ( 6845): ok paused
+12-25 20:36:56.415 I/Veyro   ( 6845): ok ended
+12-25 20:36:56.452 I/Veyro   ( 6845): ok without a key it says how to get one
+12-25 20:36:57.993 I/Veyro   ( 6845): ok key is stored encrypted
+12-25 20:36:58.254 I/Veyro   ( 6845): ok AI chat
+12-25 20:36:58.521 I/Veyro   ( 6845): ok AI small talk
+12-25 20:36:58.522 I/Veyro   ( 6845): ok it remembers what was said
+12-25 20:36:58.522 I/Veyro   ( 6845): ok memories stay home unless allowed
+12-25 20:36:59.113 I/Veyro   ( 6845): ok AI picks safe actions
+12-25 20:36:59.546 I/Veyro   ( 6845): ok clear commands don't need the AI
+12-25 20:36:59.996 I/Veyro   ( 6845): ok no video yet
+12-25 20:37:03.019 I/Veyro   ( 6845): ok shared video
+12-25 20:37:06.287 I/Veyro   ( 6845): ok asks about the video
+12-25 20:37:09.370 I/Veyro   ( 6845): ok looks at the screen
+12-25 20:37:14.449 I/Veyro   ( 6845): ok no connection is said plainly
+12-25 20:37:15.987 I/Veyro   ( 6845): ok focus with website blocking
+12-25 20:37:17.796 I/Veyro   ( 6845): ok website blocking runs
+12-25 20:37:17.803 I/Veyro   ( 6845): ok youtube.com is blocked
+12-25 20:37:17.879 I/Veyro   ( 6845): ok other sites work
+12-25 20:37:18.210 I/Veyro   ( 6845): ok free again after focus
+12-25 20:37:20.856 I/Veyro   ( 6845): ok hands switch on
+12-25 20:37:34.155 I/StandIn ( 6501): SENT to Amritansh Test: hi kya kar raha hai
+12-25 20:37:35.692 I/Veyro   ( 6845): ok message by voice words
+12-25 20:37:35.693 I/Veyro   ( 6845): ok it asked before sending
+12-25 20:37:50.128 I/Veyro   ( 6845): ok no means not sent
+12-25 20:38:04.943 I/Veyro   ( 6845): ok a name nobody has
+12-25 20:38:10.388 I/Veyro   ( 6845): ok taps by name
+12-25 20:38:12.604 I/Veyro   ( 6845): ok types
+12-25 20:38:13.960 I/Veyro   ( 6845): ok sees the screen
+12-25 20:38:15.476 I/Veyro   ( 6845): ok takes a picture without asking (Android 11+)
+12-25 20:38:23.573 I/Veyro   ( 6845): ok closes an app
+12-25 20:38:31.267 I/Veyro   ( 6845): ok the panel stays over other apps
+12-25 20:38:34.658 I/Veyro   ( 6845): ok back to the orb
+12-25 20:38:34.658 I/Veyro   ( 6845): ok wake word engine loads
+12-25 20:38:34.721 I/Veyro   ( 6845): ok wake clip command-1.raw
+12-25 20:38:34.954 I/Veyro   ( 6845): ok wake clip english-voice-5.raw
+12-25 20:38:35.172 I/Veyro   ( 6845): ok wake clip hindi-voice-5.raw
+12-25 20:38:35.752 I/Veyro   ( 6845): ok wake clip other-words-0.raw
+12-25 20:38:41.052 I/Veyro   ( 6845): ok name and request in one breath
+12-25 20:38:41.052 I/Veyro   ( 6845): ok the AI got the sound of it
+12-25 20:38:58.293 I/StandIn ( 7304): SENT to Amritansh Test: hi kya kar raha hai
+12-25 20:39:31.737 I/Veyro   ( 6845): Shorts: App: YouTube~[1] text "Video unavailable"~[2] text "This content isn’t available."~[3] button "Skip video"~[4] button "Cast. Disconnected"~[5] icon "Search"~[6] icon "More"~[7] button "Home"~[8] button "Shorts" (on)~[9] button "Subscriptions"~[10] button "You"~
+12-25 20:40:09.300 I/Veyro   ( 6845): ok the message part
+12-25 20:40:09.301 I/Veyro   ( 6845): ok the Shorts part
+12-25 20:40:09.302 I/Veyro   ( 6845): ok the website part
+12-25 20:40:12.892 I/Veyro   ( 6845): ok sees the screen without asking
+12-25 20:40:26.241 I/StandIn ( 7304): SENT to Papa: haan papa, 10 minute mein karta hoon
+12-25 20:40:27.979 I/Veyro   ( 6845): ok answers a chat
+12-25 20:40:27.980 I/Veyro   ( 6845): ok it read the chat first
+12-25 20:40:46.730 I/Veyro   ( 6845): ok permissions given for the test
+12-25 20:40:47.557 I/Veyro   ( 6845): ok block by name
+12-25 20:40:48.053 I/Veyro   ( 6845): ok start hard
+12-25 20:40:48.621 I/Veyro   ( 6845): ok hard can't be stopped
+12-25 20:40:49.014 I/Veyro   ( 6845): ok hard can't be unblocked
+12-25 20:40:49.504 I/Veyro   ( 6845): ok Veyro won't open it either
+12-25 20:40:51.076 I/Veyro   ( 6845): ok covered com.google.android.deskclock
+12-25 20:40:55.607 I/Veyro   ( 6845): ok home screen is free
