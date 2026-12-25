@@ -43,11 +43,25 @@ final class Voice implements RecognitionListener {
     /** The wake word lets go of the microphone while someone talks to Veyro, and takes it back after. */
     private void set(boolean on) { if (on != listening) { listening = on; ears += on ? 1 : -1; Companion.ears(); } }
 
+    /** The phone's real speech service: Google's if it's there, otherwise the maker's. */
+    static android.content.ComponentName service(Context c) {
+        android.content.ComponentName best = null;
+        int top = -1;
+        for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentServices(new Intent(android.speech.RecognitionService.SERVICE_INTERFACE), 0)) {
+            String p = r.serviceInfo.packageName;
+            if (p.equals(c.getPackageName())) continue;
+            int n = p.equals("com.google.android.googlequicksearchbox") ? 3 : p.equals("com.google.android.tts") ? 2 : p.startsWith("com.google.") ? 1 : 0;
+            if (n > top) { top = n; best = new android.content.ComponentName(p, r.serviceInfo.name); }
+        }
+        return best;
+    }
+
     void listen() {
         hush();
         if (listening) return;
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) { ear.failed("This phone has no speech service. Install \"Speech Recognition & Synthesis\" from Google, or type instead."); return; }
-        if (recognizer == null) { recognizer = SpeechRecognizer.createSpeechRecognizer(context); recognizer.setRecognitionListener(this); }
+        android.content.ComponentName own = Assistant.chosen(context) ? service(context) : null;       // as the assistant, Veyro itself is the usual one
+        if (!SpeechRecognizer.isRecognitionAvailable(context) || (own == null && Assistant.chosen(context))) { ear.failed("This phone has no speech service. Install \"Speech Recognition & Synthesis\" from Google, or type instead."); return; }
+        if (recognizer == null) { recognizer = own != null ? SpeechRecognizer.createSpeechRecognizer(context, own) : SpeechRecognizer.createSpeechRecognizer(context); recognizer.setRecognitionListener(this); }
         whole = "";
         parts = 0;
         ending = false;

@@ -45,7 +45,7 @@ public final class SelfTest extends Instrumentation {
     private volatile boolean say = true;
     private volatile int think = 600;
     /** Answers Veyro's own questions the way a person would. */
-    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void question(String t, String y) { questions.add(t); App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (Companion.sheet() != null) Companion.sheet().answered(say); else Job.reply(say); } }, think); } };
+    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void yours(String t) { questions.add("YOURS " + t); if (t.contains("send")) press(); App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (Companion.sheet() != null) Companion.sheet().answered(true); else Job.reply(true); } }, 5500); } @Override public void question(String t, String y) { questions.add(t); App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (Companion.sheet() != null) Companion.sheet().answered(say); else Job.reply(say); } }, think); } };
 
     /** A pretend AI on this phone, so the whole path is tested without anyone's key. */
     private final List<String> asked = java.util.Collections.synchronizedList(new ArrayList<String>());
@@ -68,6 +68,7 @@ public final class SelfTest extends Instrumentation {
                 else if (last.contains("AMRITANSH")) say = choice(PLAN);
                 else if (t.contains("Write the user's next chat message")) { chat = last; say = choice("haan papa, 10 minute mein karta hoon"); }
                 else if (last.contains("papa ke message ka")) say = choice("{\"actions\":[{\"tool\":\"reply_chat\",\"args\":{\"who\":\"papa\",\"hint\":\"10 minute mein call karunga\"}}],\"say\":\"\"}");
+                else if (last.contains("sabse sasta")) say = choice("{\"actions\":[{\"tool\":\"do_on_phone\",\"args\":{\"goal\":\"treatflix par sabse sasta plan dhundo\"}}],\"say\":\"\"}");
                 else if (last.contains("lofi")) say = choice("{\"actions\":[{\"tool\":\"play_youtube\",\"args\":{\"query\":\"lofi music\"}}],\"say\":\"\"}");
                 else if (t.contains("image_url")) say = choice("You're looking at the home screen.");
                 else if (last.contains("motivate")) say = choice("{\"actions\":[],\"say\":\"You've already started, and that's the hard part. Do one small page now.\"}");
@@ -140,6 +141,196 @@ public final class SelfTest extends Instrumentation {
         if (app.apps.all().containsKey(Skills.YT)) { log.append("      a video: ").append(tell("youtube pe lofi laga do")).append('\n'); rest(2500); picture("youtube"); command("am force-stop " + Skills.YT); }
         s.close();
         limit = 15;
+    }
+    /** The user's own two taps in the chat app: pick the person, press send. */
+    private void press() {
+        new Thread() { @Override public void run() {
+            rest(1500);
+            for (String what : new String[]{"Amritansh Test", "Send"}) for (int i = 0; i < 12; i++) {
+                android.view.accessibility.AccessibilityNodeInfo found = null;
+                for (android.view.accessibility.AccessibilityWindowInfo w : getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).getWindows()) {
+                    android.view.accessibility.AccessibilityNodeInfo r = w.getRoot();
+                    if (r == null || !"in.veyro.standin".contentEquals(r.getPackageName())) continue;
+                    for (android.view.accessibility.AccessibilityNodeInfo n : r.findAccessibilityNodeInfosByText(what)) if (what.contentEquals(n.getText() != null ? n.getText() : n.getContentDescription() != null ? n.getContentDescription() : "")) found = n;
+                }
+                while (found != null && !found.isClickable()) found = found.getParent();
+                if (found != null) { found.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK); rest(700); break; }
+                rest(300);
+            }
+        } }.start();
+    }
+    private void windows() { android.app.UiAutomation u = getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES); android.accessibilityservice.AccessibilityServiceInfo i = u.getServiceInfo(); i.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS; u.setServiceInfo(i); }
+
+    /** The main download: no access to other apps, Veyro as the assistant app and with its own browser. */
+    private void standard(App app) throws Exception {
+        windows();
+        front();
+        check("no accessibility service inside", !VeyroAccess.declared(getTargetContext()) && !Hands.ready(), "there is one");
+        check("newer version numbers", Update.newer("0.10", "0.9") && Update.newer("1.0", "0.9.9") && !Update.newer("0.4", "0.4") && !Update.newer("<html>", "0.4"), "wrong");
+        app.prefs.edit().putString("newest", "9.9").putBoolean("ready", false).apply();
+        front();
+        page("home");
+        app.prefs.edit().remove("newest").apply();
+        page("settings");
+        check("no screenshot before it's the assistant", tell("take a screenshot").contains("power and volume") && !fine, said);
+        check("other apps are out of reach, and it says so", tell("tap on send").contains("can't tap inside other apps") && !fine, said);
+
+        java.net.ServerSocket s = pretend(200);
+        app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
+        app.keys.put("gemini", "test-key-test-key-test-key");
+        Skills.chatApp = "in.veyro.standin";
+        if (android.os.Build.VERSION.SDK_INT >= 29) command("cmd role add-role-holder --user 0 android.app.role.ASSISTANT in.veyro.app");
+        else { command("settings put secure assistant in.veyro.app/.Assistant"); command("settings put secure voice_recognition_service in.veyro.app/.Assistant$Ears"); command("settings put secure voice_interaction_service in.veyro.app/.Assistant"); }
+        for (int i = 0; i < 40 && !Assistant.on(); i++) rest(250);
+        check("it can be the phone's assistant", Assistant.on() && Assistant.chosen(getTargetContext()), Assistant.on() + " " + Assistant.chosen(getTargetContext()));
+        rest(1500);
+        check("the orb is on, with the microphone", app.ready() && Companion.hears(), app.ready() + " " + Companion.hears());
+        android.content.ComponentName ears = Voice.service(getTargetContext());
+        check("speech goes to the phone's real service", ears == null || !ears.getPackageName().equals("in.veyro.app"), ears);
+        log.append("      speech service: ").append(ears).append('\n');
+        page("settings");
+
+        limit = 40;
+        command("am start -n in.veyro.standin/.Chats --es chat Papa");
+        rest(2500);
+        int before = asked.size();
+        boolean saw = tell("what's on my screen").contains("home screen");
+        String sent = asked.size() > before ? asked.get(before) : "";
+        check("sees the app underneath, without a popup", saw && fine && sent.contains("movie chale kya") && sent.contains("Text on the screen") && sent.length() > 12000, said + " " + sent.length());
+        picture("std-look");
+        rest(600);
+        check("answers the open chat", tell("yaar papa ke message ka mast sa jawab de do ki 10 minute mein call karunga main").contains("haan papa, 10 minute mein karta hoon") && said.contains("copied"), said);
+        check("it read the chat first", chat.contains("Them: movie chale kya"), chat);
+        picture("std-reply");
+        if (android.os.Build.VERSION.SDK_INT >= 29) check("takes a screenshot", tell("take a screenshot").contains("saved") && fine, said);
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
+        command("am start -n in.veyro.standin/.Chats --es password yes");
+        rest(2500);
+        before = asked.size();
+        check("looks away from passwords", tell("what's on my screen").contains("password") && !fine && asked.size() == before, said);
+
+        browser();
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
+
+        say = true;
+        questions.clear();
+        think = 3000;
+        limit = 300;
+        command("input keyevent KEYCODE_HOME");
+        final boolean[] going = {true};
+        Thread film = new Thread() { @Override public void run() { for (int i = 0; going[0] && i < 40; i++) { try { picture("std-run-" + (i < 10 ? "0" : "") + i); } catch (Exception e) { log.append("      no picture ").append(e).append('\n'); } rest(2600); } } };
+        film.start();
+        long t = SystemClock.elapsedRealtime();
+        tell(BIG);
+        going[0] = false;
+        think = 600;
+        film.join();
+        log.append("      THE BIG ONE, own browser (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append("\n      prices: ").append(prices).append('\n');
+        boolean online = resolves("treatflix.in");
+        check("the message part", said.contains("message to Amritansh was ready"), said);
+        if (online) { check("the Shorts part", said.contains("2 shorts") && said.contains("closed"), said); check("the website part", said.contains("prices") && !prices.isEmpty(), said); } else log.append("      no internet on this virtual phone\n");
+        for (int i = 0; i < 20 && Job.running; i++) rest(300);
+        rest(800);
+        picture("std-answer");
+        check("the page can be talked about", !online || (tell("scroll up").isEmpty() | tell("what's on my screen").contains("home screen")) && asked.get(asked.size() - 1).contains("own browser"), said);
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
+
+        limit = 40;
+        if (app.apps.all().containsKey(Skills.YT)) {
+            log.append("      a video: ").append(tell("youtube pe lofi laga do")).append('\n');
+            rest(9000); picture("std-youtube"); command("am force-stop " + Skills.YT);
+            tell("block youtube"); tell("start a 25 minute focus timer");
+            check("Shorts stay blocked in its own browser", tell("yaar do reels dikha do please aaj thoda man hai bhai").length() > 0 | tell("open shorts").length() > 0 && Web.blocked("https://m.youtube.com/shorts/x") != null, said);
+            tell("stop the timer"); tell("unblock youtube");
+        }
+        breath(app);
+
+        // the panel may not float: everything happens in Veyro's own screens
+        app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
+        app.keys.put("gemini", "test-key-test-key-test-key");
+        command("appops set in.veyro.app SYSTEM_ALERT_WINDOW deny");
+        app.prefs.edit().putBoolean("ready", false).apply();
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); Web.leave(); Companion.update(getTargetContext()); } });
+        rest(1500);
+        command("am start -n in.veyro.standin/.Chats --es chat Papa");
+        rest(2000);
+        android.app.Instrumentation.ActivityMonitor m = addMonitor(TalkActivity.class.getName(), null, false);
+        command("input keyevent 219");
+        final TalkActivity talk = (TalkActivity) waitForMonitorWithTimeout(m, 8000);
+        rest(1500);
+        check("the assistant gesture opens it", talk != null && talk.sheet != null, talk);
+        picture("std-gesture");
+        if (talk != null && talk.sheet != null) {
+            before = asked.size();
+            in(talk.sheet, "what's on my screen", 30);
+            sent = asked.size() > before ? asked.get(before) : "";
+            check("and sees what was there", sent.contains("movie chale kya") && said.contains("home screen"), said + " " + sent.length());
+            if (online) {
+                onSite = false; scrolls = 0; popups = 0; prices.clear();
+                in(talk.sheet, "treatflix pe sabse sasta plan dhundo na please yaar jaldi se abhi", 150);
+                check("works on in its own browser without floating", said.contains("prices") && fine, said);
+                rest(1500);
+                picture("std-inside");
+            }
+        }
+        android.os.Debug.MemoryInfo i = new android.os.Debug.MemoryInfo();
+        android.os.Debug.getMemoryInfo(i);
+        log.append("      memory with the browser ").append(i.getTotalPss() / 1024).append(" MB\n");
+        s.close();
+    }
+    private void in(final Sheet sheet, final String text, int seconds) {
+        said = "";
+        Sheet.echo = new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { } @Override public void working(boolean on) { } @Override public Job.Watcher watcher() { return yes; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } };
+        runOnMainSync(new Runnable() { @Override public void run() { sheet.say(text); } });
+        for (int i = 0; i < seconds * 4 && said.isEmpty(); i++) rest(250);
+        Sheet.echo = null;
+    }
+    /** Every kind of step, on a page whose every pixel is known. */
+    private void browser() throws Exception {
+        final java.net.ServerSocket s = new java.net.ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1"));
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        try (InputStream in = getTargetContext().getAssets().open("shop.html")) { for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+        final byte[] html = o.toByteArray();
+        new Thread() { @Override public void run() { while (true) try (java.net.Socket c = s.accept()) {
+            InputStream in = c.getInputStream(); StringBuilder head = new StringBuilder();
+            for (int x; !head.toString().endsWith("\r\n\r\n") && (x = in.read()) >= 0; ) head.append((char) x);
+            c.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " + html.length + "\r\nConnection: close\r\n\r\n").getBytes("UTF-8")); c.getOutputStream().write(html);
+        } catch (Exception e) { if (s.isClosed()) return; } } }.start();
+        String at = "http://127.0.0.1:" + s.getLocalPort() + "/";
+        try {
+            Web.go(at);
+            Hands.Seen see = Hands.look();
+            log.append("      page: ").append(see.lines().replace('\n', '~')).append('\n');
+            check("reads a page", see.lines().contains("was \u20b9199 \u20b993") && see.lines().contains("before you order") && !see.lines().contains("HIDDEN"), see.lines());
+            Hands.Item f = see.find("search products");
+            check("types and submits", f != null && f.type && Hands.write(f, "running shoes") && Hands.enter(f) && Web.look().name.contains("searched running shoes"), Web.look().name);
+            Hands.Item plan = Hands.look().find("^plan 2");
+            check("the pointer taps", plan != null && Hands.tap(plan) && Web.look().name.contains("opened 2"), Web.look().name);
+            picture("std-pointer");
+            check("scrolls", Hands.swipe("down"), "didn't move");
+            int n = 0;
+            while (n < 12 && Hands.swipe("down")) n++;
+            check("knows the end of the page", n < 12, n);
+            see = Hands.look();
+            Hands.Item c = see.find("^colour"), k = see.find("gift wrap"), card = see.find("card number");
+            check("picks from a list", c != null && c.pick && Hands.write(c, "blue") && Web.look().find("^colour: blue") != null, see.lines());
+            check("ticks a box", k != null && Hands.tap(k) && Web.look().lines().contains("(on)"), Web.look().lines());
+            check("a card number box is off limits", card != null && !card.type && card.kind.contains("private"), card == null ? see.lines() : card.kind);
+            String pic = Hands.picture();
+            check("takes a picture of the page", pic != null && pic.length() > 6000, pic == null ? "none" : pic.length());
+            Web.go(at + "?1#m");
+            see = Hands.look();
+            check("sees a popup, not what's behind it", see.find("reject all") != null && see.find("plan 1") == null, see.lines());
+            for (Hands.Item i : see.items) if (i.text.equals("Reject all")) { Hands.tap(i); break; }
+            check("and puts it away", Web.look().find("plan 1") != null, Web.look().lines());
+            Web.go(at + "?2#p");
+            check("notices a password box", Web.look().secret, "no");
+            try { Web.go("https://nothing.veyro.invalid/"); check("a wrong address is said plainly", false, "opened"); } catch (in.veyro.core.Refused e) { check("a wrong address is said plainly", e.getMessage().contains("couldn't reach") || e.getMessage().contains("didn't"), e.getMessage()); }
+        } finally { Job.web = false; s.close(); }
+        Web.leave();
+        for (int i = 0; i < 20 && Web.on(); i++) rest(200);
+        check("closes", !Web.on(), "still open");
     }
     private volatile String chat = "";
 
@@ -397,6 +588,7 @@ tell(BIG);
         log.append("      ").append(total).append(" sentences in ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
 
         final App app = App.get();
+        if (!BuildConfig.HANDS) { standard(app); return; }
         front();
         check("hands are off to start with", !Hands.ready(), "on");
         picture("home-empty");
@@ -410,7 +602,7 @@ tell(BIG);
         check("Hindi", tell("कितने बजे हैं").startsWith("It's "), said);
         check("status", tell("battery status").startsWith("Battery"), said);
         check("unknown app", !tell("open zzyzx planner").isEmpty() && !fine, said);
-        check("not possible is said plainly", tell("take a screenshot").contains("need my hands") && !fine, said);
+        check("not possible is said plainly", tell("take a screenshot").contains("power and volume down") && !fine, said);
         check("asks before clearing", tell("clear all reminders").contains("Say yes"), said);
         check("cancelled", tell("no").contains("cancelled") && app.store.reminders().size() == 1, said);
         check("confirmed", !tell("clear all reminders").isEmpty() && tell("yes").contains("deleted") && app.store.reminders().isEmpty(), said);

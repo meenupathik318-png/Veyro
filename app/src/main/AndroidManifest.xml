@@ -29,6 +29,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <package android:name="com.google.android.youtube" />
     </queries>
 
     <application android:name=".App" android:label="Veyro" android:icon="@mipmap/ic_launcher" android:theme="@style/Veyro" android:allowBackup="false"
@@ -48,6 +49,18 @@
             <intent-filter android:label="Veyro"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.VOICE_COMMAND" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
         </activity>
+
+        <activity android:name=".Web" android:exported="false" android:label="Veyro's browser" android:launchMode="singleTask" android:taskAffinity="in.veyro.web" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
+
+        <service android:name=".Assistant" android:exported="true" android:label="Veyro" android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <intent-filter><action android:name="android.service.voice.VoiceInteractionService" /></intent-filter>
+            <meta-data android:name="android.voice_interaction" android:resource="@xml/assistant" />
+        </service>
+        <service android:name=".Assistant$Sessions" android:exported="true" android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <service android:name=".Assistant$Ears" android:exported="true" android:label="Veyro">
+            <intent-filter><action android:name="android.speech.RecognitionService" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </service>
 
         <service android:name=".Companion" android:exported="false" android:foregroundServiceType="specialUse|microphone">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Shows the focus timer and floating button, and covers apps the user chose to block during a focus session" />

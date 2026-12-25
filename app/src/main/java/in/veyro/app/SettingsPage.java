@@ -40,7 +40,7 @@ final class SettingsPage extends MainActivity.Page {
         q.addView(Ui.toggle(a, "Wake up when I say \u201cVeyro\u201d", "The name is recognised on this phone. Listens while the screen is on, and uses some battery." + (android.os.Build.VERSION.SDK_INT < 29 ? " On this Android version other apps can't record sound meanwhile." : ""), App.get().wakes(), new CompoundButton.OnCheckedChangeListener() { @Override public void onCheckedChanged(CompoundButton b, boolean on) { App.get().prefs.edit().putBoolean("wake", on).apply(); Companion.update(a); Companion.ears(); } }), Ui.wide(a, 6));
         toggle(q, "ai_ears", "Let the AI hear the request", "What you say right after the name goes to your AI as sound, so nothing gets lost. Off: the phone's own speech service writes it down.", true);
         toggle(q, "ask_send", "Ask before sending a message", "Off: messages go out as soon as they're written.", true);
-        q.addView(Ui.button(a, "Open Veyro with the assistant gesture", false, new View.OnClickListener() { @Override public void onClick(View x) { a.startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); } }), Ui.wide(a, 12));
+        q.addView(Ui.button(a, "Assistant gesture", false, new View.OnClickListener() { @Override public void onClick(View x) { assistant(a); } }), Ui.wide(a, 12));
         l.addView(q, Ui.wide(a, 14));
 
         l.addView(pcCard, Ui.wide(a, 14));
@@ -51,14 +51,27 @@ final class SettingsPage extends MainActivity.Page {
         me.setText(App.get().prefs.getString("name", App.get().name()));
         me.setOnFocusChangeListener(new View.OnFocusChangeListener() { @Override public void onFocusChange(View x, boolean has) { if (!has) App.get().prefs.edit().putString("name", me.getText().toString().trim()).apply(); } });
         d.addView(me, Ui.wide(a, 10));
+        toggle(d, "updates", "Tell me about new versions", "Looks at Veyro's GitHub page twice a day at most.", true);
         toggle(d, "calm", "Calm motion", "Keeps the clouds still. Uses the least battery.", false);
         d.addView(Ui.button(a, "Permissions for Veyro", false, new View.OnClickListener() { @Override public void onClick(View x) { a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()))); } }), Ui.wide(a, 10));
         l.addView(d, Ui.wide(a, 14));
 
         LinearLayout p = Ui.card(a);
         p.addView(Ui.title(a, "Your data"));
-        p.addView(Ui.text(a, "Veyro recognises its name on this phone and forgets the sound; only what you say right after it goes to your AI. With hands and eyes on, Veyro reads a screen only while doing something you asked, and sends that screen to the AI when the job needs it. Password boxes, banking and payment apps are off limits. Reminders, memories and focus stay on this phone, and on your PC if you pair it. Commands Veyro knows never leave the phone. What you say to the AI goes to Google Gemini (or Groq) with your own key, and Google may use what free accounts send to improve its products. Your voice goes to the phone's own speech service, as with the keyboard mic.", 15, Ui.MUTED, false), Ui.wide(a, 6));
+        p.addView(Ui.text(a, "Veyro recognises its name on this phone and forgets the sound; only what you say right after it goes to your AI. Veyro looks at a screen only for something you asked, and sends that screen to the AI when the job needs it. Password boxes, banking and payment apps are off limits. Veyro's own browser keeps its cookies apart from your usual one, and you can clear them here. Reminders, memories and focus stay on this phone, and on your PC if you pair it. Commands Veyro knows never leave the phone. What you say to the AI goes to Google Gemini (or Groq) with your own key, and Google may use what free accounts send to improve its products. Your voice goes to the phone's own speech service, as with the keyboard mic.", 15, Ui.MUTED, false), Ui.wide(a, 6));
+        p.addView(Ui.button(a, "Clear Veyro's browser", false, new View.OnClickListener() { @Override public void onClick(View x) {
+            android.webkit.CookieManager.getInstance().removeAllCookies(null);
+            android.webkit.WebStorage.getInstance().deleteAllData();
+            android.widget.Toast.makeText(a, "Veyro's browser is empty again.", android.widget.Toast.LENGTH_SHORT).show();
+        } }), Ui.wide(a, 12));
         l.addView(p, Ui.wide(a, 14));
+        if (!VeyroAccess.declared(a)) {
+            LinearLayout h = Ui.card(a);
+            h.addView(Ui.title(a, "Tapping inside other apps"));
+            h.addView(Ui.text(a, "This version can't do that. Android's safety check stops downloaded apps that can, so there's a second version for it. It's put on the phone from a PC with a cable, on top of this one, and keeps everything.", 15, Ui.MUTED, false), Ui.wide(a, 4));
+            h.addView(Ui.button(a, "How to get it", false, new View.OnClickListener() { @Override public void onClick(View x) { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/meenupathik318-png/Veyro#install"))); } }), Ui.wide(a, 12));
+            l.addView(h, Ui.wide(a, 14));
+        }
         l.addView(Ui.text(a, "Veyro " + version(), 14, Ui.MUTED, false), Ui.wide(a, 16));
         return MainActivity.scroll(a, l);
     }
@@ -71,24 +84,23 @@ final class SettingsPage extends MainActivity.Page {
     // ---------------------------------------------------------------- what's needed to be fully on
     static int stepsLeft(android.content.Context c) {
         App app = App.get();
-        return (app.cloud.configured() ? 0 : 1) + (Voice.allowed(c) ? 0 : 1) + (!VeyroAccess.declared(c) || VeyroAccess.enabled(c) ? 0 : 1) + (app.ready() && Overlay.allowed(c) ? 0 : 1)
+        return (app.cloud.configured() ? 0 : 1) + (Voice.allowed(c) ? 0 : 1) + (VeyroAccess.declared(c) ? VeyroAccess.enabled(c) ? 0 : 1 : Assistant.chosen(c) ? 0 : 1) + (app.ready() && Overlay.allowed(c) ? 0 : 1)
                 + (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0 ? 0 : 1) + (Maker.mayOpen(c) ? 0 : 1) + (!app.ready() || Maker.steady(c) ? 0 : 1);
     }
     private void steps() {
         steps.removeAllViews();
         int left = stepsLeft(a);
-        boolean lite = !VeyroAccess.declared(a);
-        steps.setVisibility(left == 0 && !lite ? View.GONE : View.VISIBLE);
-        if (left == 0 && !lite) return;
-        steps.addView(Ui.title(a, left == 0 ? "This is Veyro lite" : left == 1 ? "One step left" : left + " steps left"));
+        steps.setVisibility(left == 0 ? View.GONE : View.VISIBLE);
+        if (left == 0) return;
+        steps.addView(Ui.title(a, left == 1 ? "One step left" : left + " steps left"));
         App app = App.get();
         if (!Voice.allowed(a)) step(R.drawable.ic_mic, "Microphone", "To hear you", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 6); } });
         if (VeyroAccess.declared(a) && !VeyroAccess.enabled(a)) step(R.drawable.ic_hand, "Hands and eyes", "To send messages, tap, scroll and see your screen", new View.OnClickListener() { @Override public void onClick(View v) { hands(a); } });
+        if (!VeyroAccess.declared(a) && !Assistant.chosen(a)) step(R.drawable.ic_eye, "Be my assistant", "Opens with the home gesture, and sees your screen when you ask", "Choose", new View.OnClickListener() { @Override public void onClick(View v) { assistant(a); } });
         if (!app.ready() || !Overlay.allowed(a)) step(R.drawable.ic_cloud, "Stay on my screen", "The orb over other apps, and waking up to \u201cVeyro\u201d", new View.OnClickListener() { @Override public void onClick(View v) { ready(true); } });
         if (a.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != 0) step(R.drawable.ic_chat, "Contacts", "To find people by name. They stay on this phone", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7); } });
         if (!Maker.mayOpen(a)) step(R.drawable.ic_pc, "Open other apps", "In the list, allow \u201cOpen new windows while running in the background\u201d", new View.OnClickListener() { @Override public void onClick(View v) { Maker.openSwitch(a); } });
         if (app.ready() && !Maker.steady(a)) step(R.drawable.ic_timer, "Keep running", Maker.xiaomi() ? "Or the battery saver closes the orb. Also allow Autostart in App info" : "Or the battery saver closes the orb after a while", new View.OnClickListener() { @Override public void onClick(View v) { Maker.askSteady(a); } });
-        if (lite) step(R.drawable.ic_hand, "Hands and eyes", "Only in the full version. It comes on top of this one, and keeps everything", "How", new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/meenupathik318-png/Veyro#install"))); } });
         if (!app.cloud.configured()) step(R.drawable.ic_spark, "AI brain", "Your free Google key, just below", null);
     }
     private void step(int icon, String name, String note, View.OnClickListener click) { step(icon, name, note, "Allow", click); }
@@ -105,6 +117,13 @@ final class SettingsPage extends MainActivity.Page {
         r.addView(w, Ui.share());
         if (click != null) { android.widget.TextView b = Ui.button(a, button, true, click); b.setMinHeight(Ui.dp(a, 44)); b.setContentDescription(button + " " + name); r.addView(b, new LinearLayout.LayoutParams(-2, -2)); }
         steps.addView(r, Ui.wide(a, 10));
+    }
+    /** Android has no direct question for this, so it says what to pick before Android's own screen. */
+    static void assistant(final MainActivity a) {
+        new android.app.AlertDialog.Builder(a).setTitle("Make Veyro your assistant").setMessage("Veyro then opens when you swipe up from a bottom corner, or hold the home button. When you ask about your screen, Android shows it to Veyro. It leaves out passwords and protected screens.\n\nThis replaces Gemini or Google Assistant on that gesture. You can change it back in the same place.\n\nNext: tap Default digital assistant app, then choose Veyro.")
+                .setPositiveButton("Continue", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
+                    try { a.startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); } catch (RuntimeException e) { a.startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); }
+                } }).setNegativeButton("Not now", null).show();
     }
     /** Says plainly what this permission means before Android's own screen. */
     static void hands(final MainActivity a) {

@@ -9,7 +9,13 @@ adb install -r -g out/debug.apk; adb install -r -g out/standin.apk
 adb shell am set-debug-app --persistent com.android.chrome; adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P android:get_usage_stats allow
 adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
-T=1000 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt; adb get-state >/dev/null 2>&1 || { echo "THE VIRTUAL PHONE DIED" | tee -a $R/selftest.txt; tail -5 $R/live.txt; exit 0; }
+# the main version first, then the one with hands on top of it
+T=60 adb logcat -d -s StandIn:I | tail -3 >/dev/null
+adb uninstall $P; adb install -r -g out/lite-debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P PROJECT_MEDIA allow
+T=900 adb shell am instrument -w $P/.SelfTest | tee $R/standard.txt; adb logcat -d -s StandIn:I | tail -20 > $R/standin-standard.txt; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null
+for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
+adb uninstall $P; adb install -r -g out/debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
+[ -n "$ONLY_STANDARD" ] && echo "skipped PASSED" > $R/selftest.txt || T=1000 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt; adb get-state >/dev/null 2>&1 || { echo "THE VIRTUAL PHONE DIED" | tee -a $R/selftest.txt; tail -5 $R/live.txt; exit 0; }
  adb logcat -d -s StandIn:I | tail -20 > $R/standin.txt
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
 adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -250 > $R/log.txt

@@ -24,6 +24,8 @@ import java.util.regex.Pattern;
 final class Hands {
     static final class Item {
         AccessibilityNodeInfo node; String text = "", id = "", kind = "text"; final Rect box = new Rect(); boolean tap, type, on;
+        /** On a page in Veyro's own browser: which one it is, a spot where it can be touched, and whether it's a list to pick from. */
+        int web = -1, x, y; boolean pick;
         boolean says(Pattern p) { return p.matcher(text).find(); }
         boolean named(String... ids) { for (String i : ids) if (id.equals(i)) return true; return false; }
     }
@@ -32,12 +34,13 @@ final class Hands {
         Item find(String regex) { Pattern p = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); for (Item i : items) if (i.says(p)) return i; return null; }
         Item id(String... ids) { for (Item i : items) if (i.named(ids)) return i; return null; }
         Item box() { Item best = null; for (Item i : items) if (i.type && (best == null || i.box.top > best.box.top)) best = i; return best; }
-        String lines() {
+        String lines() { return lines(7500); }
+        String lines(int most) {
             StringBuilder b = new StringBuilder("App: ").append(name.isEmpty() ? app : name).append(keyboard ? " (keyboard open)" : "").append('\n');
             int n = 0;
             for (Item i : items) {
                 n++;
-                if (b.length() > 7500) { b.append("(more below, scroll)\n"); break; }
+                if (b.length() > most) { b.append("(more below, scroll)\n"); break; }
                 b.append('[').append(n).append("] ").append(i.kind);
                 if (!i.text.isEmpty()) b.append(" \"").append(i.text.length() > 190 ? i.text.substring(0, 190) + "…" : i.text).append('"');
                 if (i.on) b.append(" (on)");
@@ -55,10 +58,13 @@ final class Hands {
         return a;
     }
     static boolean ready() { return VeyroAccess.on != null; }
+    /** Something here can be read and touched: other apps with the special access, or a page in Veyro's own browser. */
+    static boolean able() { return ready() || Web.on(); }
     static void rest(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
     /** Waits until the screen has been quiet for a moment, at most `most` ms. */
     static void settle(long most) {
+        if (Web.on()) { Web.settle(most); return; }
         long end = System.currentTimeMillis() + most;
         rest(250);
         while (System.currentTimeMillis() < end && System.currentTimeMillis() - VeyroAccess.changed < 420) rest(80);
@@ -66,6 +72,7 @@ final class Hands {
 
     // ---------------------------------------------------------------- looking
     static Seen look() {
+        if (Web.on()) return Web.look();
         VeyroAccess a = a();
         Seen s = new Seen();
         AccessibilityNodeInfo root = null;
@@ -102,7 +109,7 @@ final class Hands {
         return false;
     }
     /** What an item says now, not when it was last looked at. */
-    static String again(Item i) { return i.node.refresh() ? words(i.node) : ""; }
+    static String again(Item i) { return i.node != null && i.node.refresh() ? words(i.node) : ""; }
     private static String words(AccessibilityNodeInfo n) {
         CharSequence t = n.getText(), d = n.getContentDescription();
         String a = t == null ? "" : t.toString().trim(), b = d == null ? "" : d.toString().trim();
@@ -162,7 +169,7 @@ final class Hands {
     /** Keeps looking until something shows up. Null if it never does. */
     private static final Pattern LATER = Pattern.compile("(?i)^(?:no,? thanks|not now|maybe later|skip|remind me later|अभी नहीं)$");
     /** Moves a popup that's in the way, without deciding anything for you: permission questions are only put off. */
-    static void clear(boolean offers) { for (int i = 0; i < 3 && !Job.stopped() && aside(look(), offers); i++) rest(350); }
+    static void clear(boolean offers) { if (Web.on()) return; for (int i = 0; i < 3 && !Job.stopped() && aside(look(), offers); i++) rest(350); }
     /** offers: also say "not now" to an app's own suggestions, not only put off Android's questions. */
     private static boolean aside(Seen s, boolean offers) {
         if (s.app.endsWith("permissioncontroller") || s.app.endsWith("packageinstaller")) { back(); return true; }
@@ -174,7 +181,7 @@ final class Hands {
     static Item await(long ms, Wanted w) {
         long end = System.currentTimeMillis() + ms;
         int popups = 0;
-        do { Seen s = look(); Item i = w.in(s); if (i != null) return i; if (popups < 3 && aside(s, true)) { popups++; end += 1500; } rest(280); } while (System.currentTimeMillis() < end && !Job.stopped());
+        do { Seen s = look(); Item i = w.in(s); if (i != null) return i; if (popups < 3 && !Web.on() && aside(s, true)) { popups++; end += 1500; } rest(280); } while (System.currentTimeMillis() < end && !Job.stopped());
         return null;
     }
 
@@ -184,6 +191,7 @@ final class Hands {
 
     // ---------------------------------------------------------------- touching
     static boolean tap(Item i) {
+        if (i.web >= 0) return Web.tap(i);
         guard(look());
         Pointer.to(i.box.centerX(), i.box.centerY());
         AccessibilityNodeInfo n = i.node;
@@ -191,6 +199,7 @@ final class Hands {
         return touch(i.box.centerX(), i.box.centerY());
     }
     static boolean touch(float x, float y) {
+        if (Web.on()) return Web.touch(x, y);
         Pointer.to(x, y);
         Path p = new Path();
         p.moveTo(x, y);
@@ -199,6 +208,7 @@ final class Hands {
         return ok;
     }
     static boolean swipe(String way) {
+        if (Web.on()) return Web.swipe(way);
         a();
         android.graphics.Point m = size();
         float w = m.x, h = m.y, x = w / 2, y = h / 2;
@@ -213,8 +223,8 @@ final class Hands {
         settle(1600);
         return ok;
     }
-    static boolean fling(float x1, float y1, float x2, float y2, long ms) { Path p = new Path(); p.moveTo(x1, y1); p.lineTo(x2, y2); boolean ok = stroke(p, ms); settle(1200); return ok; }
-    static android.graphics.Point size() { android.graphics.Point p = new android.graphics.Point(); a().getSystemService(android.view.WindowManager.class).getDefaultDisplay().getRealSize(p); return p; }
+    static boolean fling(float x1, float y1, float x2, float y2, long ms) { if (Web.on()) return Web.drag(x1, y1, x2, y2, ms); Path p = new Path(); p.moveTo(x1, y1); p.lineTo(x2, y2); boolean ok = stroke(p, ms); settle(1200); return ok; }
+    static android.graphics.Point size() { if (Web.on()) return Web.size(); android.graphics.Point p = new android.graphics.Point(); a().getSystemService(android.view.WindowManager.class).getDefaultDisplay().getRealSize(p); return p; }
 
     private static boolean stroke(final Path p, final long ms) {
         final VeyroAccess a = a();
@@ -232,6 +242,7 @@ final class Hands {
     }
 
     static boolean write(Item i, String text) {
+        if (i.web >= 0) return Web.write(i, text);
         guard(look());
         if (i.node.isPassword()) throw new Refused("That's a password box. I never type into those.");
         Pointer.to(i.box.centerX(), i.box.centerY());
@@ -244,17 +255,19 @@ final class Hands {
         return ok;
     }
     static boolean enter(Item i) {
+        if (i.web >= 0) return Web.enter(i);
         boolean ok = Build.VERSION.SDK_INT >= 30 && i.node.refresh() && i.node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId());
         settle(3000);
         return ok;
     }
-    static void back() { a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); settle(1500); }
+    static void back() { if (Web.on()) { Web.back(); return; } a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); settle(1500); }
     static void home() { a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME); settle(1500); }
     static void recents() { a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS); rest(500); settle(1800); }
     static boolean global(int action) { return a().performGlobalAction(action); }
 
     // ---------------------------------------------------------------- a picture, Android 11 and newer
     static String picture() {
+        if (Web.on()) return Web.picture();
         if (Build.VERSION.SDK_INT < 30) return null;
         final VeyroAccess a = a();
         if (look().secret) return null;

@@ -18,8 +18,16 @@ public final class Chats extends Activity {
     private LinearLayout page;
     private boolean inChat, searching;
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); list(""); }
-    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); if (!inChat) list(""); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(getIntent()); }
+    private String typed = "";
+    private void begin(android.content.Intent i) {
+        String shared = i.getStringExtra(android.content.Intent.EXTRA_TEXT), who = i.getStringExtra("chat");
+        typed = shared == null ? "" : shared;
+        if (shared != null) Log.i("StandIn", "SHARED " + shared);
+        if (i.hasExtra("password")) { fresh(); page.addView(text("Sign in", 24, 0)); EditText e = new EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setText("hunter22"); page.addView(e); }
+        else if (who != null) chat(who); else list("");
+    }
+    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); if (i.getExtras() != null) begin(i); else if (!inChat) list(""); }
     @Override public void onBackPressed() { if (inChat || searching) list(""); else super.onBackPressed(); }
 
     private TextView text(String s, int sp, int id) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(0xff111111); t.setPadding(40, 30, 40, 30); if (id != 0) t.setId(id); return t; }
@@ -75,6 +83,8 @@ public final class Chats extends Activity {
         final EditText e = new EditText(this);
         e.setId(R.id.entry);
         e.setHint("Message");
+        e.setText(typed);
+        typed = "";
         row.addView(e, new LinearLayout.LayoutParams(0, -2, 1));
         ImageButton b = new ImageButton(this);
         b.setId(R.id.send);

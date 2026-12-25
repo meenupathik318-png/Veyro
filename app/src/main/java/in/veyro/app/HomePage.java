@@ -20,7 +20,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     private MainActivity a;
     private Voice voice;
     private OrbView orb;
-    private LinearLayout talk, ideas, head, setup, live;
+    private LinearLayout talk, ideas, head, setup, live, fresh;
     private ScrollView scroll;
     private TextView hint, hello, liveText;
     private ImageView mic;
@@ -79,6 +79,8 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         scroll.addView(talk);
         low.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        fresh = strip(R.drawable.ic_reload, new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Update.GET))); } });
+        low.addView(fresh, side(p));
         setup = strip(R.drawable.ic_spark, new View.OnClickListener() { @Override public void onClick(View v) { a.open("settings"); } });
         low.addView(setup, side(p));
         live = strip(R.drawable.ic_timer, new View.OnClickListener() { @Override public void onClick(View v) { a.open(App.get().focus.status().active ? "focus" : "memory"); } });
@@ -139,7 +141,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
 
     private void suggest() {
         ideas.removeAllViews();
-        Object[][] list = {{R.drawable.ic_chat, "Message mummy that I'll be late"}, {R.drawable.ic_play, "Play lofi music on YouTube"}, {R.drawable.ic_eye, "What's on my screen?"}, {R.drawable.ic_timer, "Start a 25 minute focus"}};
+        Object[][] list = {{R.drawable.ic_chat, "Message mummy that I'll be late"}, {R.drawable.ic_play, "Play lofi music on YouTube"}, {R.drawable.ic_search, "Find the cheapest running shoes online"}, {R.drawable.ic_eye, "What's on my screen?"}, {R.drawable.ic_timer, "Start a 25 minute focus"}};
         for (final Object[] x : list) {
             LinearLayout r = Ui.row(a);
             r.setMinimumHeight(Ui.dp(a, 50));
@@ -184,9 +186,12 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         if (h < 5) part = "Still up";
         hello.setText(n.isEmpty() ? part : part + ", " + n);
         hint.setText(Companion.listeningForName() ? "Say \u201cVeyro\u201d, or tap the orb" : "Tap the orb and talk");
+        String newest = Update.ready();
+        fresh.setVisibility(newest.isEmpty() ? View.GONE : View.VISIBLE);
+        ((TextView) fresh.getChildAt(1)).setText("Veyro " + newest + " is ready. Tap to get it");
         int left = SettingsPage.stepsLeft(a);
         setup.setVisibility(left > 0 ? View.VISIBLE : View.GONE);
-        ((TextView) setup.getChildAt(1)).setText(!app.cloud.configured() ? "Give Veyro its AI brain, free" : !Hands.ready() && VeyroAccess.declared(a) ? "Give Veyro hands, so it can use your apps" : left + (left == 1 ? " step" : " steps") + " left to switch Veyro fully on");
+        ((TextView) setup.getChildAt(1)).setText(!app.cloud.configured() ? "Give Veyro its AI brain, free" : !Hands.ready() && VeyroAccess.declared(a) ? "Give Veyro hands, so it can use your apps" : !VeyroAccess.declared(a) && !Assistant.chosen(a) ? "Make Veyro your phone's assistant" : left + (left == 1 ? " step" : " steps") + " left to switch Veyro fully on");
         FocusEngine.Status s = app.focus.status();
         List<Object[]> due = app.store.reminders();
         live.setVisibility(s.active || !due.isEmpty() ? View.VISIBLE : View.GONE);
@@ -238,6 +243,8 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     @Override public void working(boolean on) { orb.setPalette(on ? "executing" : "idle"); }
     @Override public Job.Watcher watcher() { return this; }
     @Override public void status(String t) { hint.setText(t); }
+    @Override public void yours(String text) { hint.setText(text); new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton("Done", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.reply(true); } })
+            .setNegativeButton("Stop", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.halt(); } }).show(); }
     @Override public void question(String text, String yes) {
         new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton(yes, new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.reply(true); } })
                 .setNegativeButton("Don't", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.reply(false); } }).show();

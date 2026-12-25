@@ -26,8 +26,9 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          gradle --console=plain :app:assembleFullDebug :app:assembleFullRelease :app:assembleLiteRelease :standin:assembleDebug 2>&1 | tee out/build.txt
+          gradle --console=plain :app:assembleFullDebug :app:assembleLiteDebug :app:assembleFullRelease :app:assembleLiteRelease :standin:assembleDebug 2>&1 | tee out/build.txt
           cp app/build/outputs/apk/full/debug/*.apk out/debug.apk
+          cp app/build/outputs/apk/lite/debug/*.apk out/lite-debug.apk
           cp standin/build/outputs/apk/debug/*.apk out/standin.apk
           cp app/build/outputs/apk/lite/release/*.apk out/lite-unsigned.apk
           cp app/build/outputs/apk/full/release/*.apk out/release-unsigned.apk
@@ -46,7 +47,8 @@ jobs:
   phones:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
+    env: { ONLY_STANDARD: "${{ contains(github.event.head_commit.message, '[standard]') && '1' || '' }}" }
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +131,7 @@ jobs:
         with: { path: all }
       - name: Put the results on the builds branch
         run: |
-          mkdir /tmp/r && cp -r all/* /tmp/r/ && rm -f /tmp/r/build/debug.apk /tmp/r/build/release-test.apk /tmp/r/build/standin.apk && cd /tmp/r
+          mkdir /tmp/r && cp -r all/* /tmp/r/ && rm -f /tmp/r/build/debug.apk /tmp/r/build/lite-debug.apk /tmp/r/build/release-test.apk /tmp/r/build/standin.apk && cd /tmp/r
           echo "$GITHUB_SHA" > commit.txt
           git init -q -b builds && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Results for $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds

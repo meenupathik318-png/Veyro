@@ -1,0 +1,11 @@
+<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Test shop</title>
+<style>body{margin:0;font:16px sans-serif}.nav{position:sticky;top:0;background:#fff;padding:12px;display:flex;gap:12px}.card{margin:12px;padding:12px;border:1px solid #ccc;cursor:pointer}.price span{margin-right:0}.modal{position:fixed;inset:0;background:#0008;display:none}.modal>div{background:#fff;margin:200px 30px;padding:20px}.gone{display:none}</style>
+<div class=nav><a href="#home"><img alt="Shop home" width=40 height=30></a><button aria-label="Menu"><svg width=20 height=20><path d="M0 0h20v20z"/></svg></button><form action="/s" onsubmit="document.title='searched '+q.value;return false"><input id=q name=q type=search placeholder="Search products"><button>Go</button></form></div>
+<h1>Best plans</h1><p>Read the <a href="#terms">terms</a> before you <b>or</b>der.</p>
+<div id=l></div><p class=gone>HIDDEN TEXT</p>
+<label for=c>Colour</label><select id=c><option>Red<option>Blue</select>
+<label><input type=checkbox id=k> Gift wrap</label>
+<input name=cardnumber autocomplete=cc-number placeholder="Card number">
+<div class=modal id=m><div>Cookies? <button id=no>Reject all</button><button>Accept all</button></div></div>
+<script>for(let i=1;i<9;i++)l.insertAdjacentHTML('beforeend',`<div class=card data-i=${i}><h3>Plan ${i}</h3><div class=price><s>₹${i}99</s><span>₹${100-i*7}</span><small>/month</small></div></div>`);
+l.onclick=e=>{let c=e.target.closest('.card');if(c)document.title='opened '+c.dataset.i};no.onclick=()=>m.style.display='none';if(location.hash=='#m')m.style.display='block';if(location.hash=='#p')l.insertAdjacentHTML('beforebegin','<input type=password placeholder=Password>');</script>

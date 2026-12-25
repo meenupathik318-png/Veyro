@@ -52,6 +52,8 @@ public final class Companion extends Service implements Sheet.Host {
         return m.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), c.getPackageName()) == AppOpsManager.MODE_ALLOWED;
     }
     static boolean listeningForName() { return me != null && me.wake != null && me.wake.running(); }
+    /** The microphone is ours, so talking can start at once. */
+    static boolean hears() { return me != null && me.mic; }
     static boolean open() { return me != null && me.sheet != null; }
     static void shut() { if (me != null) me.close(); }
     static Sheet sheet() { return me == null ? null : me.sheet; }
@@ -96,7 +98,7 @@ public final class Companion extends Service implements Sheet.Host {
     /** The microphone is only granted to a service that starts while one of our screens is open, and is kept from then on. */
     private void foreground() {
         Notification n = notification();
-        boolean may = Voice.allowed(this) && (mic || MainActivity.visible || TalkActivity.visible);
+        boolean may = Voice.allowed(this) && (mic || MainActivity.visible || TalkActivity.visible || Web.front || Assistant.on());      // Android trusts the assistant app with it at any time
         if (Build.VERSION.SDK_INT >= 30 && may && (App.get().ready() || waiting != null || mic)) {
             try { startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE | (Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE : 0)); mic = true; return; }
             catch (RuntimeException e) { mic = false; android.util.Log.w("Veyro", "No microphone in the background yet", e); }
@@ -220,7 +222,7 @@ public final class Companion extends Service implements Sheet.Host {
     /** While working it's a slim strip at the top, out of the way of the app underneath. */
     @Override public void small(boolean on) {
         if (sheet == null) return;
-        sheetAt.gravity = (on ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
+        sheetAt.gravity = (on && !Web.front ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
         sheetAt.y = Ui.dp(this, on ? 6 : 12);
         Overlay.update(sheet, sheetAt);
     }
@@ -273,7 +275,7 @@ public final class Companion extends Service implements Sheet.Host {
 
     // ---------------------------------------------------------------- the floating orb, with the time during focus
     private void bubble(boolean on, FocusEngine.Status s) {
-        on = on && !MainActivity.visible && !TalkActivity.visible && cover == null && sheet == null;
+        on = on && !MainActivity.visible && !TalkActivity.visible && !Web.front && cover == null && sheet == null;
         if (!on) { if (bubble != null) { Overlay.remove(bubble); bubble = null; } return; }
         if (bubble == null && !makeBubble()) return;
         orb.setPalette(s.onBreak() ? "speaking" : s.strict.equals(FocusEngine.HARD) && s.active ? "error" : "idle");
@@ -326,7 +328,9 @@ public final class Companion extends Service implements Sheet.Host {
     }
 
     /** Our own screens came or went: show or hide the floating orb at once. */
-    static void screens(Context c) { if (App.get().ready() || App.get().focus.status().active || open()) update(c); }
+    static void screens(Context c) {
+        if (me != null && me.sheet != null && me.sheet.folded()) me.small(true);              // top or bottom, whichever leaves the page free
+        if (App.get().ready() || App.get().focus.status().active || open()) update(c); }
 
     @Override public void onDestroy() {
         ticking = false;

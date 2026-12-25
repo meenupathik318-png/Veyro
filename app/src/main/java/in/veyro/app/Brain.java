@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /** One sentence from words to result. Clear short commands run at once, offline; everything else goes to the AI, which answers or plans the steps. Main thread only. */
 final class Brain {
     interface Screen { void you(String text); void thinking(); void veyro(String text, boolean ok); void ask(); void working(boolean on); Job.Watcher watcher(); }
-    private static final Pattern YES = Pattern.compile("(?i)(?:yes|yeah|yep|sure|confirm|do it|go ahead|ok|okay|send(?: it)?|haan|haa|ha|han|yes please|bhej ?(?:do|de)|kar ?(?:do|de)|हाँ|हां|भेज ?दो|भेजो|कर ?दो|ओके|यस|सेंड)(?: (?:send|bhej do|please|do it|भेज दो))?[.! ]*"),
+    private static final Pattern YES = Pattern.compile("(?i)(?:yes|yeah|yep|sure|done|next|ho ?gaya|kar ?diya|bhej ?diya|हो ?गया|भेज ?दिया|कर ?दिया|डन|confirm|do it|go ahead|ok|okay|send(?: it)?|haan|haa|ha|han|yes please|bhej ?(?:do|de)|kar ?(?:do|de)|हाँ|हां|भेज ?दो|भेजो|कर ?दो|ओके|यस|सेंड)(?: (?:send|bhej do|please|do it|भेज दो))?[.! ]*"),
             NO = Pattern.compile("(?i)(?:no|nope|cancel|don'?t(?: send)?|stop|never ?mind|nahi+n?|mat (?:bhejo|karo)|rehne do|नहीं|मत भेजो|रहने दो|नो|कैंसिल)[.! ]*"), STOP = Pattern.compile("(?i)(?:veyro |vero )?(?:stop|ruko|ruk ja(?:o)?|bas(?: karo)?|cancel|band karo|रुको|रुक जाओ|बस|बस करो|स्टॉप)[.! ]*"),
             QUESTION = Pattern.compile("(?i)^(?:what|who|whose|when|where|why|how|which|is|are|was|were|can|could|does|do|did|should|would|will|tell me|explain|define|calculate|convert)\\b.*"),
             VIDEO = Pattern.compile("(?:youtu\\.be/|youtube\\.com/(?:watch\\?(?:\\S*&)?v=|shorts/|live/|embed/))([A-Za-z0-9_-]{11})");
@@ -115,7 +115,8 @@ final class Brain {
         StringBuilder b = new StringBuilder(new java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.ENGLISH).format(new java.util.Date()));
         if (s.active) b.append("\nFocus session: ").append(s.left / 60).append(" min left, ").append(s.onBreak() ? "on a break" : "working").append(", ").append(s.strict).append(" mode").append(s.task.isEmpty() ? "" : ", task: " + s.task);
         if (!VeyroAccess.front.isEmpty()) b.append("\nApp on the screen: ").append(a.apps.name(VeyroAccess.front));
-        b.append(Hands.ready() ? "\nYour hands and eyes are on: you can work inside other apps." : "\nYour hands and eyes are off: you can open apps, but not work inside them until the user switches them on in Settings.");
+        b.append(Hands.ready() ? "\nYour hands and eyes are on: you can work inside other apps." : "\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen." + (VeyroAccess.declared(a) ? " The user can switch your hands on in Settings." : "") + (Assistant.on() ? "" : " To see the screen without a popup, you have to be the phone's assistant app, chosen in Settings."));
+        if (Web.on()) b.append("\nYour own browser is open. click_on, type_text, scroll and describe_screen work on its page.");
         if (a.video().length() > 0) b.append("\nThe user shared a YouTube video with you.");
         if (a.pc.pc() != null) b.append("\nTheir PC is paired.");
         if (!a.name().isEmpty()) b.append("\nTheir name: ").append(a.name());
@@ -124,8 +125,11 @@ final class Brain {
     }
 
     private static boolean looks(Act x) { return x.is("describe_screen", "explain_error", "summarise_page", "read_aloud", "read_screen"); }
-    private static boolean hands(Act x) { return x.is("do_on_phone", "reply_chat", "watch_shorts", "click_on", "browser_click", "type_text", "type_into", "scroll", "close_application", "close_window", "take_screenshot", "lock_pc", "find_website") || (x.is("send_text") && !x.str("app").equals("sms")) || (x.is("play_youtube", "phone_key") && Hands.ready()); }
-    private static boolean slow(Act x) { return x.is("on_pc", "summarise_video", "ask_video", "find_in_video") || hands(x) || (looks(x) && Hands.ready()); }
+    private static boolean hands(Act x) { return x.is("do_on_phone", "reply_chat", "watch_shorts", "click_on", "browser_click", "type_text", "type_into", "scroll", "close_application", "close_window", "take_screenshot")
+            || (x.is("lock_pc", "find_website") && Hands.ready()) || (x.is("send_text") && !x.str("app").equals("sms")) || (x.is("play_youtube", "phone_key") && Hands.ready()) || (x.is("phone_key") && Web.on()); }
+    /** The screen can be looked at without Android's popup. */
+    private static boolean sees() { return Hands.able() || (Assistant.on() && (Overlay.allowed(App.get()) || !MainActivity.visible)); }
+    private static boolean slow(Act x) { return x.is("on_pc", "summarise_video", "ask_video", "find_in_video") || hands(x) || (looks(x) && sees()); }
 
     /** The PC's words for things that are different on a phone, and routines written out, so their steps can use the hands too. */
     private static List<Act> plain(List<Act> acts, int depth) {
@@ -146,12 +150,14 @@ final class Brain {
 
     private static void run(final Context from, final String text, final List<Act> asked, final String say, final boolean sure, final Screen screen) {
         final List<Act> acts = plain(asked, 0);
+        if (acts.size() > 1 && !Hands.ready() && !Overlay.allowed(App.get()))              // WhatsApp would cover us and end the work, so it comes last
+            for (int i = 0, n = acts.size(); i < n; i++) if (acts.get(i).is("send_text")) { acts.add(acts.remove(i)); break; }
         for (Act x : acts) {
             String ask = sure ? null : Doer.question(x);
             if (ask != null) { pending = acts; until = System.currentTimeMillis() + 30_000; screen.veyro(ask, true); screen.ask(); return; }
         }
         boolean out = false, wait = false;
-        for (Act x : acts) { wait |= slow(x); out |= (hands(x) || looks(x)) && Hands.ready(); }
+        for (Act x : acts) { wait |= slow(x); out |= hands(x) || (looks(x) && sees()); }
         if (out && !(screen instanceof Sheet) && Overlay.allowed(from)) {                 // leaving our own app: carry on in the floating panel
             Companion.open(from, new Runnable() { @Override public void run() { Sheet s = Companion.sheet(); if (s == null) return; s.you(text); if (from instanceof Activity) ((Activity) from).moveTaskToBack(true); work(from, text, acts, say, s); } });
             return;
@@ -189,8 +195,8 @@ final class Brain {
         if (Job.running) { screen.veyro("I'm still busy with the last thing. Say stop, or wait a moment.", false); return; }
         boolean h = false;
         for (Act x : acts) h |= hands(x);
-        final boolean busy = h && Hands.ready();
-        Job.begin(screen.watcher());
+        final boolean busy = h;
+        Job.begin(screen);
         if (busy) screen.working(true); else screen.thinking();
         App.WORK.execute(new Runnable() { @Override public void run() {
             final List<String> said = new ArrayList<>();
@@ -200,15 +206,24 @@ final class Brain {
                     Act x = acts.get(i);
                     Job.part = acts.size() > 1 ? i + 1 + " of " + acts.size() + ": " : "";
                     try {
-                        String r = slow(x) ? slowly(x, text) : Doer.run(App.get(), x);
+                        String r = slow(x) ? slowly(x, text, i + 1 < acts.size()) : Doer.run(App.get(), x);
                         if (!r.isEmpty()) said.add(r);
                         any = true;
                         if (busy && i + 1 < acts.size() && !slow(x)) { Hands.rest(1100); Hands.settle(5000); }
                     } catch (RuntimeException e) { said.add(why(e)); ok = false; if (Job.stopped()) break; }
                 }
-            } finally { Job.part = ""; Job.end(); }
+            } finally {
+                Job.part = "";
+                if (Web.on() && Web.host().isEmpty()) Web.leave();                            // nothing on it any more
+                Job.end();
+            }
             final boolean good = ok || (any && acts.size() > 1);
-            App.MAIN.post(new Runnable() { @Override public void run() { if (busy) screen.working(false); finish(text, acts, busy ? "" : say, said, good, screen); } });
+            App.MAIN.post(new Runnable() { @Override public void run() { Screen now = Job.screen;
+                Job.screen = null;
+                if (now instanceof Sheet || busy) now.working(false);
+                if (good && acts.size() == 1 && now instanceof Sheet && acts.get(0).is("send_text") && !Hands.ready() && Overlay.allowed(from)) { String r = String.join(" ", said); App.get().store.log(text, r, true); App.get().persona.note(text, r); ((Sheet) now).quiet(r); return; }
+                finish(text, acts, busy ? "" : say, said, good, now);
+            } });
         } });
     }
 
@@ -225,22 +240,22 @@ final class Brain {
         screen.veyro(reply, ok);
     }
 
-    private static String slowly(Act x, String text) {
+    private static String slowly(final Act x, final String text, boolean more) {
         App a = App.get();
-        if (looks(x)) { String r = Skills.describe(question(x, text)); if (r == null) throw new Refused("I couldn't look at the screen."); return r; }
+        if (looks(x)) { String r = Skills.describe(question(x, text)); if (r != null) return r; App.MAIN.post(new Runnable() { @Override public void run() { LookActivity.start(App.get(), question(x, text)); } }); return "Allow it once, and I'll look."; }
         switch (x.tool) {
             case "on_pc": return a.pc.command(x.str("command"));
-            case "send_text": return Hands.ready() && Skills.hasChat() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Doer.run(a, x);
+            case "send_text": return !Skills.hasChat() ? Doer.run(a, x) : Hands.ready() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Skills.offer(x.str("who"), x.str("text"), x.str("app"), more);
             case "reply_chat": return Skills.reply(x.str("who"), x.str("hint"));
             case "play_youtube": return Skills.youtube(x.str("query"));
             case "watch_shorts": return Skills.shorts(x.num("count", 3));
             case "do_on_phone": return Skills.task(x.str("goal"), "Today is " + context().split("\n")[0] + ".");
             case "find_website": return Skills.task("Search Google for the " + x.str("query") + " website and open it.", "");
-            case "close_application": case "close_window": if (!Hands.ready()) return Doer.run(a, x); return Skills.close(x.str("name"));
+            case "close_application": case "close_window": return Skills.close(x.str("name"));
             case "phone_key": if (x.str("key").equals("back")) Hands.back(); else if (x.str("key").equals("recents")) Hands.recents(); else Hands.home(); return "";
-            case "take_screenshot": if (!Hands.ready()) return Doer.run(a, x); if (android.os.Build.VERSION.SDK_INT < 28) throw new Refused("This Android version doesn't let me take screenshots. Press power and volume down together."); Companion.hide(true); Hands.rest(200); Hands.global(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT); Hands.rest(900); Companion.hide(false); return "Screenshot taken.";
+            case "take_screenshot": if (!Hands.ready()) return Skills.screenshot(); if (android.os.Build.VERSION.SDK_INT < 28) throw new Refused("This Android version doesn't let me take screenshots. Press power and volume down together."); Companion.hide(true); Hands.rest(200); Hands.global(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT); Hands.rest(900); Companion.hide(false); return "Screenshot taken.";
             case "lock_pc": if (!Hands.ready() || android.os.Build.VERSION.SDK_INT < 28) return Doer.run(a, x); Hands.global(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN); return "Locked.";
-            case "click_on": case "browser_click": case "type_text": case "type_into": case "scroll": return Skills.step(x);
+            case "click_on": case "browser_click": case "type_text": case "type_into": case "scroll": if (!Hands.able()) return Doer.run(a, x); return Skills.step(x);
             default:
         }
         String url = a.video(), style = " Answer in plain spoken sentences without markdown, in the language of this request.";

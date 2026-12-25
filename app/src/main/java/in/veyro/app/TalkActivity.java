@@ -14,7 +14,7 @@ import android.widget.FrameLayout;
 /** The way in from the assistant gesture, quick settings, an earphone button or Share. It hands over to the floating panel, or holds the panel itself when Veyro may not float. */
 public final class TalkActivity extends Activity implements Sheet.Host {
     static boolean visible;
-    private Sheet sheet;
+    Sheet sheet;
 
     /** Shows an answer that was worked out while the panel was closed. */
     static void answer(Context c, String text, boolean ok) {
@@ -73,5 +73,5 @@ public final class TalkActivity extends Activity implements Sheet.Host {
 
     @Override protected void onStart() { super.onStart(); visible = true; Companion.screens(this); }
     @Override protected void onStop() { super.onStop(); visible = false; if (sheet != null && !isChangingConfigurations()) finish(); Companion.screens(this); }
-    @Override protected void onDestroy() { if (sheet != null) sheet.shut(); super.onDestroy(); }
+    @Override protected void onDestroy() { Assistant.forget(); if (sheet != null) sheet.shut(); super.onDestroy(); }
 }

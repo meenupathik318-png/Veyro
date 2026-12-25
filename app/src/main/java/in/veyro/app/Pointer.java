@@ -15,6 +15,7 @@ final class Pointer extends View {
     private final Path arrow = new Path();
     private float fromX, fromY;
     private long moved;
+    private Web home;
 
     private Pointer(Context c) {
         super(c);
@@ -26,6 +27,13 @@ final class Pointer extends View {
     /** Worker thread: glides there, then returns. */
     static void to(final float tx, final float ty) {
         App.MAIN.post(new Runnable() { @Override public void run() {
+            if (me != null && me.home != (Web.on() ? Web.now() : null)) drop();
+            if (me == null && Web.on()) {
+                me = new Pointer(Web.now());
+                me.home = Web.now();
+                Web.now().board().addView(me, new android.widget.FrameLayout.LayoutParams(-1, -1));
+                if (x < 0) { android.util.DisplayMetrics m = me.getResources().getDisplayMetrics(); x = m.widthPixels / 2f; y = m.heightPixels / 2f; }
+            }
             if (me == null) {
                 me = new Pointer(App.get());
                 WindowManager.LayoutParams p = Overlay.params(-1, -1, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
@@ -42,7 +50,8 @@ final class Pointer extends View {
         } });
         Hands.rest(App.get().calm() ? 60 : 300);
     }
-    static void gone() { App.MAIN.post(new Runnable() { @Override public void run() { if (me != null) { Overlay.remove(me); me = null; } } }); }
+    static void gone() { App.MAIN.post(new Runnable() { @Override public void run() { drop(); } }); }
+    private static void drop() { if (me == null) return; if (me.home != null) me.home.board().removeView(me); else Overlay.remove(me); me = null; }
 
     @Override protected void onDraw(Canvas g) {
         long t = android.os.SystemClock.uptimeMillis() - moved;

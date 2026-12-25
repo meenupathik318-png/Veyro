@@ -121,7 +121,7 @@ public final class MainActivity extends Activity implements App.OnChange {
     @Override public void onBackPressed() { if (at == 2) show(1); else if (at != 0) show(0); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("at", at); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); for (Page p : pages) p.view = null; int n = at; pages[n].hidden(); at = -1; show(n); }
-    @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Companion.screens(this); App.get().pc.soon(true); }
+    @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Update.check(); Companion.screens(this); App.get().pc.soon(true); }
     @Override protected void onResume() { super.onResume(); if (at >= 0) pages[at].shown(); }
     @Override protected void onStop() { super.onStop(); showing--; visible = showing > 0; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
     @Override protected void onDestroy() { ((HomePage) pages[0]).close(); super.onDestroy(); }

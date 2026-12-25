@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.DownloadManager;
 import android.app.NotificationManager;
-import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -43,7 +42,7 @@ import java.util.Map;
 final class Doer {
     private Doer() {}
     private static int depth;
-    static final String NEEDS = BuildConfig.HANDS ? "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again." : "This is Veyro lite, so I can't use other apps for you. The full version can, and it installs on top of this one.";
+    static final String NEEDS = BuildConfig.HANDS ? "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again." : "I can't tap inside other apps in this version. I can work on websites in my own browser, look at your screen when I'm your assistant app, and get messages ready to send.";
 
     /** A yes is needed first for things that delete more than one item. */
     static String question(Act a) {
@@ -96,11 +95,7 @@ final class Doer {
             }
             case "web_search": case "find_website": return search(c, a);
             case "play_youtube": {
-                String pkg = "com.google.android.youtube";
-                if (f.isAppBlocked(pkg)) throw new Refused("YouTube is blocked until this focus block ends.");
-                Intent i = new Intent(Intent.ACTION_SEARCH).setPackage(pkg).putExtra(SearchManager.QUERY, a.str("query"));
-                if (c.getPackageManager().getLaunchIntentForPackage(pkg) != null) go(c, i); else web(c, "https://www.youtube.com/results?search_query=" + Uri.encode(a.str("query")));
-                return "Here's " + a.str("query") + " on YouTube. Tap the one you want.";
+                return Skills.play(a.str("query"));
             }
             case "play_on": web(c, "https://open.spotify.com/search/" + Uri.encode(a.str("query"))); return "Here's " + a.str("query") + " on Spotify.";
             case "treatflix_admin": web(c, "https://treatflix.in"); return "Opening Treatflix.";

@@ -23,6 +23,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     final OrbView orb;
     private final LinearLayout card, big, buttons, small;
     private final TextView you, answer, status;
+    private final TextView done;
     private final EditText field;
     private final LinearLayout typeRow;
     private final ImageView mic;
@@ -80,11 +81,18 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
         small = Ui.row(c);                                                                // while Veyro works in other apps, only this much stays
         small.setPadding(Ui.dp(c, 58), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6));
         status = Ui.text(c, "", 16, Ui.TEXT, true);
-        status.setMaxLines(2);
+        status.setMaxLines(3);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         small.addView(status, Ui.share());
         TextView stop = Ui.button(c, "Stop", false, new OnClickListener() { @Override public void onClick(View v) { Job.halt(); status.setText("Stopping…"); } });
         stop.setMinHeight(Ui.dp(c, 44));
+        done = Ui.button(c, "Done", true, new OnClickListener() { @Override public void onClick(View v) { status.setText("Carrying on"); answered(true); } });
+        done.setMinHeight(Ui.dp(c, 44));
+        done.setVisibility(GONE);
         small.addView(stop, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
+        gap.leftMargin = Ui.dp(c, 6);
+        small.addView(done, gap);
         small.setVisibility(GONE);
         card.addView(small, Ui.wide(c, 0));
 
@@ -143,6 +151,8 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     void afterName() { asking = false; woken = true; hear(); }
     void request(byte[] wav) { taking = false; if (!working) face(false); lastBusy = System.currentTimeMillis(); Brain.hear(getContext(), wav, this); }
     /** That wasn't meant for Veyro. */
+    /** You saw it happen, so there's no need for a panel in the way of it. */
+    void quiet(String t) { if (echo != null) echo.veyro(t, true); done.setVisibility(GONE); host.close(); }
     void nothing() { taking = false; if (!working) host.close(); }
     @Override public void level(float v) { orb.setLevel(v); }
     @Override public void failed(String why) { if (woken && why.isEmpty()) { host.close(); return; } woken = false; if (asking && Job.asking()) { orb.setPalette("executing"); face(false); return; } rest(why.isEmpty() ? "Tap the orb, or say \u201cVeyro\u201d" : why); }
@@ -180,8 +190,18 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     // ---- working in other apps
     @Override public Job.Watcher watcher() { return this; }
     @Override public void working(boolean on) { working = on; if (on) { voice.cancel(); face(false); orb.setPalette("executing"); status.setText("Working on it"); } fold(on); lastBusy = System.currentTimeMillis(); }
+    /** The strip stays small, because you need the screen underneath. */
+    @Override public void yours(String text) {
+        fold(true);
+        orb.setPalette("speaking");
+        status.setText(text);
+        done.setVisibility(VISIBLE);
+        if (echo != null) echo.watcher().yours(text);
+        Voice.say(getContext(), text, null);
+    }
     @Override public void status(String t) { status.setText(t); if (echo != null) echo.watcher().status(t); }
     private boolean folded;
+    boolean folded() { return folded; }
     /** Strip or panel. It fades over the change, so the window is never seen jumping. */
     private void fold(boolean on) {
         if ((!on && working && !asking) || folded == on) return;
@@ -216,7 +236,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
         if (echo != null) echo.watcher().question(text, yes);
         Voice.say(getContext(), text.replace("\n", " "), new Runnable() { @Override public void run() { if (!shut && Job.asking() && Voice.allowed(getContext())) hear(); } });
     }
-    void answered(boolean yes) { Voice.hush(); voice.cancel(); buttons.removeAllViews(); asking = false; fold(true); orb.setPalette("executing"); Job.reply(yes); }
+    void answered(boolean yes) { Voice.hush(); voice.cancel(); buttons.removeAllViews(); done.setVisibility(GONE); asking = false; fold(true); orb.setPalette("executing"); Job.reply(yes); }
 
-    void shut() { shut = true; Voice.hush(); voice.close(); if (Job.asking()) Job.reply(false); }
+    void shut() { shut = true; Voice.hush(); voice.close(); if (Job.asking() && Job.mine(this)) Job.reply(false); }
 }

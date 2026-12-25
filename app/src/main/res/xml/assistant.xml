@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android" android:sessionService="in.veyro.app.Assistant$Sessions" android:recognitionService="in.veyro.app.Assistant$Ears" android:settingsActivity="in.veyro.app.MainActivity" android:supportsAssist="true" android:supportsLaunchVoiceAssistFromKeyguard="false" />

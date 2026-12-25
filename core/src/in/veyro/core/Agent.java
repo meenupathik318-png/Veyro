@@ -32,11 +32,13 @@ public final class Agent {
             + "Steps you can take:\n"
             + "- {\"do\":\"open\",\"app\":\"YouTube\"} open an app\n- {\"do\":\"web\",\"address\":\"treats.example or search words\"} open a site, or search Google for words\n- {\"do\":\"tap\",\"n\":4} tap item 4\n"
             + "- {\"do\":\"type\",\"n\":7,\"text\":\"...\",\"enter\":true} type into item 7; enter submits\n- {\"do\":\"scroll\",\"way\":\"down\"} up, down, left or right\n- {\"do\":\"back\"} {\"do\":\"home\"}\n- {\"do\":\"wait\",\"seconds\":2}\n"
-            + "- {\"do\":\"look\"} get a picture of the screen next turn, when the list isn't enough\n- {\"do\":\"point\",\"x\":500,\"y\":300} tap a spot in the picture, 0 to 1000 across and down\n- {\"do\":\"note\",\"text\":\"...\"} keep a fact (a name, a price); old screens are forgotten\n"
+            + "- {\"do\":\"look\"} get a picture of the screen next turn, when the list isn't enough\n- {\"do\":\"point\",\"x\":500,\"y\":300} tap a spot in the picture, 0 to 1000 across and down\n- {\"do\":\"note\",\"text\":\"...\"} keep a fact (a name, a price); old screens are forgotten\n- {\"do\":\"ask\",\"text\":\"...\"} the user does one step themselves on this screen, then you go on\n"
             + "Rules:\n"
             + "- One to three steps a turn, and only steps that make sense on the screen you see now. After a tap that opens something, stop and look.\n"
             + "- Item numbers change every turn. Never reuse an old number.\n"
             + "- Close cookie and login popups the simplest way: decline, skip, not now, or back. Never sign in, never create an account.\n"
+            + "- If a page wants proof that you're human, never try it yourself: use ask, so the user can do it.\n"
+            + "- \"was\" before a price means the old, crossed-out price.\n"
             + "- To compare things, scroll and note names with prices before you decide.\n"
             + "- Don't repeat a step that didn't work; try another way. If you're stuck or the goal can't be reached, finish and say so honestly.\n"
             + "- Never type passwords, codes or card numbers, never pay or buy. Stop before that and say so.\n"
@@ -44,7 +46,14 @@ public final class Agent {
             + "- When the goal is reached, set finished to true and put what the user wanted to know or a short confirmation in \"answer\": one to four spoken sentences, no markdown, in the language and script of the goal. Only state what you saw. If answer is Hindi or Hinglish in Latin letters, also add \"speak\": the same for the voice, Hindi words in Devanagari, English words in Latin letters.";
 
     private final Cloud cloud;
-    public Agent(Cloud cloud) { this.cloud = cloud; }
+    private final String rules;
+    public Agent(Cloud cloud) { this(cloud, false); }
+    /** web: only a browser to work in, no other apps. */
+    public Agent(Cloud cloud, boolean web) {
+        this.cloud = cloud;
+        rules = !web ? RULES : RULES.replace("on the user's Android phone", "in a web browser on the user's Android phone. You can use any website, but no other apps").replace("- {\"do\":\"open\",\"app\":\"YouTube\"} open an app\n", "").replace("{\"do\":\"back\"} {\"do\":\"home\"}", "{\"do\":\"back\"}")
+                .replace("Rules:\n", "Rules:\n- Nobody is signed in here. If the goal needs an app or an account, say so instead of trying.\n");
+    }
 
     public Result run(String goal, String context, Body body) {
         Result r = new Result();
@@ -66,7 +75,7 @@ public final class Agent {
                 b.put("type", "image_url"); b.put("image_url", Collections.singletonMap("url", "data:image/jpeg;base64," + picture));
                 content = Arrays.<Object>asList(a, b);
             }
-            String raw = ask(Arrays.asList(Cloud.message("system", RULES), Cloud.message("user", content)), picture != null ? "vision" : "text", body);
+            String raw = ask(Arrays.asList(Cloud.message("system", rules), Cloud.message("user", content)), picture != null ? "vision" : "text", body);
             picture = null;
             if (raw == null) { r.answer = "Stopped."; return r; }
             Map<String, Object> o;
