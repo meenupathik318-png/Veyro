@@ -144,16 +144,19 @@ final class Hands {
     /** Keeps looking until something shows up. Null if it never does. */
     private static final Pattern LATER = Pattern.compile("(?i)^(?:no,? thanks|not now|maybe later|skip|remind me later|अभी नहीं)$");
     /** Moves a popup that's in the way, without deciding anything for you: permission questions are only put off. */
-    private static boolean aside(Seen s) {
+    static void clear(boolean offers) { for (int i = 0; i < 3 && !Job.stopped() && aside(look(), offers); i++) rest(350); }
+    /** offers: also say "not now" to an app's own suggestions, not only put off Android's questions. */
+    private static boolean aside(Seen s, boolean offers) {
         if (s.app.endsWith("permissioncontroller") || s.app.endsWith("packageinstaller")) { back(); return true; }
         Item stuck = s.app.equals("android") ? s.find("isn.?t responding") : null;
+        if (stuck == null && !offers) return false;
         for (Item i : s.items) if (i.tap && (stuck != null ? i.text.equalsIgnoreCase("wait") : i.says(LATER))) { i.node.performAction(AccessibilityNodeInfo.ACTION_CLICK); settle(1200); return true; }
         return false;
     }
     static Item await(long ms, Wanted w) {
         long end = System.currentTimeMillis() + ms;
         int popups = 0;
-        do { Seen s = look(); Item i = w.in(s); if (i != null) return i; if (popups < 3 && aside(s)) { popups++; end += 1500; } rest(280); } while (System.currentTimeMillis() < end && !Job.stopped());
+        do { Seen s = look(); Item i = w.in(s); if (i != null) return i; if (popups < 3 && aside(s, true)) { popups++; end += 1500; } rest(280); } while (System.currentTimeMillis() < end && !Job.stopped());
         return null;
     }
 

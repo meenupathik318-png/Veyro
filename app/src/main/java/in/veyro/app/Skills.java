@@ -171,15 +171,19 @@ final class Skills {
         if (!App.get().apps.all().containsKey(YT)) throw new Refused("YouTube isn't installed on this phone.");
         Job.status("Opening Shorts");
         App.get().apps.open(App.get(), YT);
+        Hands.rest(1500);
+        Hands.settle(4000);
+        Hands.clear(true);                                                                // "Allow notifications?" would sit on top of every Short
         Hands.Item tab = Hands.await(10_000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return s.app.equals(YT) ? s.find("^shorts$") : null; } });
         if (tab != null) Hands.tap(tab); else go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/shorts")).setPackage(YT));
         int n = Math.max(1, Math.min(15, count));
         Hands.rest(2500);
+        Hands.clear(true);
         Hands.Item trouble = Hands.look().find(TROUBLE);
         if (trouble != null) throw new Refused("I opened Shorts, but YouTube says: " + trouble.text + ".");
         for (int k = 1; k <= n; k++) {
             Job.status("Watching short " + k + " of " + n);
-            for (int t = 0; t < 12; t++) { halted(); Hands.rest(500); }
+            for (int t = 0; t < 12; t++) { halted(); Hands.rest(500); if (t == 3) Hands.clear(true); }
             if (k < n) { android.graphics.Point m = Hands.size(); Hands.fling(m.x / 2f, m.y * .72f, m.x / 2f, m.y * .24f, 180); }
         }
         Hands.Seen s = Hands.look();
@@ -251,7 +255,7 @@ final class Skills {
         if (!Hands.ready()) throw new Refused(Doer.NEEDS);
         final Hands.Seen[] now = {null};
         Agent.Result r = new Agent(App.get().cloud).run(goal, context, new Agent.Body() {
-            @Override public String see() { Hands.settle(3000); now[0] = Hands.look(); Hands.guard(now[0]); return now[0].lines(); }
+            @Override public String see() { Hands.settle(3000); Hands.clear(false); now[0] = Hands.look(); Hands.guard(now[0]); return now[0].lines(); }
             @Override public String picture() { return Hands.picture(); }
             @Override public void progress(String t) { Job.status(t); }
             @Override public boolean stopped() { return Job.stopped(); }

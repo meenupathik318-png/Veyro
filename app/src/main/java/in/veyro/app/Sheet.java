@@ -181,8 +181,17 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     @Override public Job.Watcher watcher() { return this; }
     @Override public void working(boolean on) { working = on; if (on) { voice.cancel(); face(false); orb.setPalette("executing"); status.setText("Working on it"); } fold(on); lastBusy = System.currentTimeMillis(); }
     @Override public void status(String t) { status.setText(t); if (echo != null) echo.watcher().status(t); }
+    private boolean folded;
+    /** Strip or panel. It fades over the change, so the window is never seen jumping. */
     private void fold(boolean on) {
-        if (!on && working && !asking) return;
+        if ((!on && working && !asking) || folded == on) return;
+        folded = on;
+        animate().cancel();
+        setTranslationY(0);
+        setAlpha(0);
+        postOnAnimation(new Runnable() { @Override public void run() { if (shut) return; shape(folded); postDelayed(new Runnable() { @Override public void run() { animate().alpha(1).setDuration(170).start(); } }, 40); } });
+    }
+    private void shape(boolean on) {
         big.setVisibility(on ? GONE : VISIBLE);
         small.setVisibility(on ? VISIBLE : GONE);
         int d = Ui.dp(getContext(), on ? 64 : 130);
