@@ -50,11 +50,12 @@ public final class Assistant extends VoiceInteractionService {
         Hands.rest(220);
         CountDownLatch l = waiting = new CountDownLatch(2);
         App.MAIN.post(new Runnable() { @Override public void run() { Bundle b = new Bundle(); b.putBoolean("look", true); a.showSession(b, VoiceInteractionSession.SHOW_WITH_ASSIST | VoiceInteractionSession.SHOW_WITH_SCREENSHOT); } });
-        try { l.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        try { l.await(8, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         s = sight;                                                                        // before anything else can put it away
         sight = null;
         waiting = null;
         Companion.hide(false);
+        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Looked: " + (s == null ? "nothing" : (s.seen == null ? "no words" : s.seen.app + " " + s.seen.items.size() + " items, secret " + s.seen.secret + ", unsure " + s.seen.unsure) + (s.picture == null ? ", no picture" : ", picture") + ", " + (SystemClock.elapsedRealtime() - s.at) + " ms"));
         return s != null && s.seen == null && s.picture == null ? null : s;
     }
     static void forget() { sight = null; }
@@ -70,7 +71,7 @@ public final class Assistant extends VoiceInteractionService {
             final Sight mine = sight = new Sight();
             App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (sight == mine) sight = null; } }, 180_000);
             App.MAIN.removeCallbacks(done);
-            App.MAIN.postDelayed(done, 6000);
+            App.MAIN.postDelayed(done, 9000);
             if (b != null && b.getBoolean("look")) return;
             Context c = App.get();
             if (Companion.hears() && Overlay.allowed(c)) Companion.hear(c); else c.startActivity(new Intent(c, TalkActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

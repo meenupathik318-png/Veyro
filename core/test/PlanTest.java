@@ -22,6 +22,7 @@ public class PlanTest {
             return;
         }
         final String OFF = "Friday 25 December 2026, 4:02 PM\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen.";
+        try { new Persona(c).think("hi", OFF); } catch (RuntimeException e) { System.out.println("not awake yet: " + e.getMessage()); }                                                 // the first answer is slow while the model wakes up
         for (String s : SAID) {
             long t = System.currentTimeMillis();
             try { Persona.Reply r = new Persona(c).think(s, OFF); System.out.println("SAID " + s + "\n  -> " + r.acts + "\n  say: " + r.say); }
@@ -37,12 +38,12 @@ public class PlanTest {
                 {"link \"YouTube Premium · from ₹59 was ₹149 1 Month · 60% OFF\"", "link \"JioHotstar Premium · from ₹79 was ₹299 1 Month · 74% OFF\"", "heading \"Most bought this month\"", "link \"85% OFF · Instant · Netflix 4K · 240+ bought · From · ₹99 · was ₹649 · for 1 Month\"", "link \"75% OFF · Prime Video · 65+ bought · From · ₹299 · was ₹1,198 · for 6 Months\""}, {"heading \"How buying works\"", "text \"Choose a plan. Pay with any UPI app. Get your login.\""}};
         final int[] at = {0, 0};
         long t = System.currentTimeMillis();
-        Agent.Result r = new Agent(c, true).run("Google par Treatflix search karo, website kholo, products aur daam dekho, aur batao sabse accha aur sasta kaunsa hai", "Today is Friday 25 December 2026.", new Agent.Body() {
+        Agent.Result r = new Agent(c, true).run("Google par Treatflix search karo, website kholo, products aur daam dekho, aur batao sabse accha aur sasta kaunsa hai", "Today is Friday 25 December 2026.\n\"Treatflix\" (also misheard as Tweetflix) is the user's own shop at treatflix.in. Open exactly that address, no other site with a similar name.", new Agent.Body() {
             @Override public String see() { String[] l = at[0] == 0 ? new String[0] : at[0] == 1 ? G : T[at[1]]; StringBuilder b = new StringBuilder("App: browser, page " + (at[0] == 0 ? "\u201c\u201d at about:blank, all of it on screen" : at[0] == 1 ? "\u201ctreatflix - Google Search\u201d at https://www.google.com/search?q=treatflix, scrolled 0% down" : "\u201cTreatflix\u201d at https://treatflix.in/, scrolled " + at[1] * 50 + "% down") + "\n"); for (int i = 0; i < l.length; i++) b.append("[").append(i + 1).append("] ").append(l[i]).append("\n"); return b.toString(); }
             @Override public String take(String what, Map<String, Object> s) {
                 System.out.println("    " + s);
                 if (what.equals("web")) { boolean d = Json.str(s, "address", "").contains("treatflix.in"); at[0] = d ? 2 : 1; at[1] = 0; return "opened " + (d ? "https://treatflix.in" : "a Google search"); }
-                if (what.equals("tap")) { if (at[0] == 1 && Json.num(s, "n", 0) == 6) { at[0] = 2; at[1] = 0; } return "tapped"; }
+                if (what.equals("tap")) { if (at[0] == 1 && Json.num(s, "n", 0) == 6) { at[0] = 2; at[1] = 0; return "tapped"; } return "tapped, but nothing changed on the page"; }
                 if (what.equals("scroll")) { int was = at[1]; if (at[0] == 2) at[1] = Math.max(0, Math.min(2, at[1] + (Json.str(s, "way", "down").equals("up") ? -1 : 1))); return was == at[1] ? "! nothing moved, this is the end" : "scrolled"; }
                 if (what.equals("back")) { at[0] = Math.max(0, at[0] - 1); return "went back"; }
                 return "! unknown step";

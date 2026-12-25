@@ -192,7 +192,7 @@ public final class SelfTest extends Instrumentation {
         page("settings");
 
         limit = 40;
-        command("am start -n in.veyro.standin/.Chats --es chat Papa");
+        command("am start -S -n in.veyro.standin/.Chats --es chat Papa");
         rest(2500);
         int before = asked.size();
         boolean saw = tell("what's on my screen").contains("home screen");
@@ -205,12 +205,12 @@ public final class SelfTest extends Instrumentation {
         picture("std-reply");
         if (android.os.Build.VERSION.SDK_INT >= 29) check("takes a screenshot", tell("take a screenshot").contains("saved") && fine, said);
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
-        command("am start -n in.veyro.standin/.Chats --es password yes");
+        command("am start -S -n in.veyro.standin/.Chats --es password yes");
         rest(2500);
         before = asked.size();
         check("looks away from passwords", tell("what's on my screen").contains("password") && !fine && asked.size() == before, said);
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
-        command("am start -n in.veyro.standin/.Chats --es password unnamed");
+        command("am start -S -n in.veyro.standin/.Chats --es password unnamed");
         rest(2500);
         tell("what's on my screen");
         sent = asked.get(asked.size() - 1);
@@ -260,7 +260,7 @@ public final class SelfTest extends Instrumentation {
         app.prefs.edit().putBoolean("ready", false).apply();
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); Web.leave(); Companion.update(getTargetContext()); } });
         rest(1500);
-        command("am start -n in.veyro.standin/.Chats --es chat Papa");
+        command("am start -S -n in.veyro.standin/.Chats --es chat Papa");
         rest(2000);
         android.app.Instrumentation.ActivityMonitor m = addMonitor(TalkActivity.class.getName(), null, false);
         command("input keyevent 219");
