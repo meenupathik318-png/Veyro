@@ -63,7 +63,8 @@ public final class App extends Application {
     boolean handsFree() { return prefs.getBoolean("hands_free", true); }
     /** Stays on the screen as an orb, like an assistant. */
     boolean ready() { return prefs.getBoolean("ready", prefs.getBoolean("bubble", false)); }
-    boolean wakes() { return prefs.getBoolean("wake", true); }
+    /** Before Android 10 only one app at a time gets the microphone, so there it would spoil your voice messages: off unless you want it. */
+    boolean wakes() { return prefs.getBoolean("wake", android.os.Build.VERSION.SDK_INT >= 29); }
     /** After the wake word the AI hears the request itself: nothing is lost between the name and the first word, and mixed Hindi and English come through. */
     boolean hearsItself() { return prefs.getBoolean("ai_ears", true) && cloud.configured(); }
     /** What to call you: from "my name is ...", or typed in Settings. */

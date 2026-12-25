@@ -26,7 +26,7 @@ Open the file on the phone, and allow your browser to install apps if Android as
 
 ## What Android doesn't allow, or this version doesn't do
 
-- Waking up to the name works while the screen is on. It keeps the microphone in use, so Android shows its green dot, and it uses some battery. You can switch it off.
+- Waking up to the name works while the screen is on. It's off at first on Android 8 and 9, where it would keep other apps from recording sound. It keeps the microphone in use, so Android shows its green dot, and it uses some battery. You can switch it off.
 - After a restart of the phone, open Veyro once: Android only gives the microphone to an app that you have opened.
 - Apps change their layout. If WhatsApp or YouTube moves a button, Veyro may need an update.
 - Apps that draw everything as one picture, such as most games, can only be looked at, not used item by item.

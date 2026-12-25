@@ -215,7 +215,7 @@ public final class SelfTest extends Instrumentation {
         check("closes an app", tell("close Chat stand-in").toLowerCase().contains("chat stand-in"), said);
         log.append("      close: ").append(said).append('\n');
         Hands.home();
-        app.prefs.edit().putBoolean("ready", true).apply();
+        app.prefs.edit().putBoolean("ready", true).putBoolean("wake", true).apply();
         runOnMainSync(new Runnable() { @Override public void run() { Companion.update(getTargetContext()); } });
         rest(1500);
         picture("orb");
