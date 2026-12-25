@@ -52,10 +52,10 @@ final class Brain {
             final Persona.Reply got = r; final String reason = why;
             App.MAIN.post(new Runnable() { @Override public void run() {
                 if (mine != turn || from.isDestroyed()) return;
-                if (got == null) { if (acts.isEmpty()) end(text, reason, false, screen); else run(from, text, acts, "", false, screen); return; }
+                if (got == null) { if (acts.isEmpty()) end(text, reason, false, screen); else Brain.run(from, text, acts, "", false, screen); return; }
                 if (got.acts.isEmpty()) { end(text, got.say.isEmpty() ? "I'm not sure what to say to that. Try again?" : got.say, true, screen); return; }
                 a.mind.replaceLast(got.acts);
-                run(from, text, got.acts, got.say, false, screen);
+                Brain.run(from, text, got.acts, got.say, false, screen);
             } });
         } });
     }

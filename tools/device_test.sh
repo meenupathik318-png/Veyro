@@ -11,7 +11,7 @@ timeout 500 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
 adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -150 > $R/log.txt
 adb uninstall $P
-A=out/release-test.apk; [ -f download/Veyro.apk ] && A=download/Veyro.apk; echo "testing $A" | tee $R/startup.txt
+A=out/release-test.apk; [ -f download/Veyro.apk ] && [ "$(cat download/version.txt 2>/dev/null)" = "$(grep -oE "versionName .*" app/build.gradle | cut -d"'" -f2)" ] && A=download/Veyro.apk; echo "testing $A" | tee $R/startup.txt
 adb install -r -g $A || echo "INSTALL FAILED" >> $R/startup.txt
 for i in 1 2 3 4 5; do adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.MainActivity | grep -E "TotalTime|Status"; done | tee -a $R/startup.txt
 sleep 3; adb shell dumpsys meminfo $P | grep -E "TOTAL|Java Heap|Native Heap|Graphics" | head -8 | tee $R/memory.txt
