@@ -26,7 +26,13 @@ public final class VeyroAccess extends AccessibilityService {
         return false;
     }
 
-    @Override protected void onServiceConnected() { on = this; busy(false); App.get().tell(); Companion.update(this); }
+    @Override protected void onServiceConnected() {
+        on = this;
+        busy(false);
+        if (!App.get().prefs.contains("ready")) App.get().prefs.edit().putBoolean("ready", true).apply();       // with hands it can also stay on the screen; the switch is in Settings
+        App.get().tell();
+        Companion.update(this);
+    }
 
     /** While working, Android also reports small changes on the screen, so Veyro knows when an app has finished loading. */
     static void busy(boolean working) {
