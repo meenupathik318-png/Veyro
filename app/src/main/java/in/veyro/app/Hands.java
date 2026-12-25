@@ -73,7 +73,7 @@ final class Hands {
         List<AccessibilityWindowInfo> w = a.getWindows();
         for (AccessibilityWindowInfo x : w) {
             if (x.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) s.keyboard = true;
-            if (x.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || root != null) continue;         // front first
+            if (x.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || x.isInPictureInPictureMode() || (root != null && !x.isActive())) continue;      // front first, and never a video floating in the corner
             AccessibilityNodeInfo r = x.getRoot();
             if (r != null && !me.contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) root = r;
         }
@@ -85,6 +85,24 @@ final class Hands {
         walk(root, s, new Rect(0, 0, Math.max(m.widthPixels, 1), Math.max(m.heightPixels, m.widthPixels) + 400), new HashSet<String>(), 0);
         return s;
     }
+    /** The app's video still floating in a corner: put away. */
+    static boolean unfloat(String app) {
+        for (AccessibilityWindowInfo x : a().getWindows()) {
+            if (!x.isInPictureInPictureMode()) continue;
+            AccessibilityNodeInfo r = x.getRoot();
+            if (r != null && !app.contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) continue;
+            if (r != null && r.performAction(AccessibilityNodeInfo.ACTION_DISMISS)) { rest(700); return true; }
+            Rect b = new Rect();
+            x.getBoundsInScreen(b);
+            android.graphics.Point m = size();
+            fling(b.centerX(), b.centerY(), m.x / 2f, m.y * .93f, 700);                   // onto the cross at the bottom
+            rest(700);
+            return true;
+        }
+        return false;
+    }
+    /** What an item says now, not when it was last looked at. */
+    static String again(Item i) { return i.node.refresh() ? words(i.node) : ""; }
     private static String words(AccessibilityNodeInfo n) {
         CharSequence t = n.getText(), d = n.getContentDescription();
         String a = t == null ? "" : t.toString().trim(), b = d == null ? "" : d.toString().trim();

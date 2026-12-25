@@ -119,9 +119,9 @@ final class Skills {
         Job.status("Sending");
         Hands.Item send = Hands.await(5000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item i = s.id("send", "send_container", "conversation_send_button"); return i != null ? i : s.find("^(?:send|भेजें)$"); } });
         if (send == null || !Hands.tap(send)) throw new Refused("The message is typed, but I couldn't press send.");
-        Hands.rest(500);
-        Hands.Item box = entry(Hands.look());
-        if (box != null && box.text.trim().equals(text.trim())) throw new Refused("I pressed send, but the message is still in the box. Please check it.");
+        boolean gone = false;
+        for (int i = 0; i < 14 && !gone; i++) { Hands.rest(350); Hands.Item box = entry(Hands.look()); gone = box == null || !Hands.again(box).trim().equals(text.trim()); }      // a slow phone takes a moment to clear it
+        if (!gone) throw new Refused("I pressed send, but the message still seems to be in the box. Check the chat before you send it again.");
         return "Sent \u201c" + text + "\u201d to " + name + ".";
     }
 
@@ -194,26 +194,40 @@ final class Skills {
 
     // ---------------------------------------------------------------- apps
     private static final Pattern SHUT = Pattern.compile("(?i)^(?:close|dismiss|remove|clear)\\b|बंद करें|हटाएं|खारिज");
+    private static Hands.Item card(Hands.Seen s, String label) {
+        Hands.Item best = null;
+        for (Hands.Item i : s.items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && i.box.height() > 200 && (best == null || i.box.height() > best.box.height())) best = i;
+        return best;
+    }
     static String close(String name) {
         final String pkg = name.isEmpty() ? VeyroAccess.front : App.get().apps.find(name);
         if (pkg == null || pkg.isEmpty()) throw new Refused("I couldn't find an app called " + name + ".");
         final String label = App.get().apps.name(pkg);
         Job.status("Closing " + label);
+        if (App.get().getSystemService(android.media.AudioManager.class).isMusicActive()) { Doer.media(App.get(), android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); Hands.rest(500); }      // a playing video would jump into a corner instead
         Hands.recents();
-        Hands.Item card = null;
-        for (Hands.Item i : Hands.look().items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && (card == null || i.box.height() > card.box.height())) card = i;
-        boolean gone = false;
-        if (card != null) {
+        boolean gone = false, kept = false;
+        for (int go = 0; go < 3 && !gone; go++) {
+            halted();
+            Hands.Item card = Hands.await(go == 0 ? 4000 : 1200, new Hands.Wanted() { android.graphics.Rect was; @Override public Hands.Item in(Hands.Seen s) {      // its card, once it has stopped moving
+                Hands.Item c = card(s, label);
+                boolean still = c != null && c.box.equals(was);
+                was = c == null ? null : new android.graphics.Rect(c.box);
+                return still ? c : null;
+            } });
+            if (card == null) { gone = go > 0; break; }
+            kept = true;
             for (AccessibilityNodeInfo n = card.node; n != null && !gone; n = n.getParent()) {
                 if (n.isDismissable()) gone = n.performAction(AccessibilityNodeInfo.ACTION_DISMISS);
                 for (AccessibilityNodeInfo.AccessibilityAction x : n.getActionList()) if (!gone && x.getLabel() != null && SHUT.matcher(x.getLabel()).find()) gone = n.performAction(x.getId());      // what the recent apps screen offers itself
             }
-            if (gone) Hands.rest(600);
-            if (!gone) { android.graphics.Point m = Hands.size(); float x = Math.max(m.x * .2f, Math.min(m.x * .8f, card.box.centerX())), y = Math.max(m.y * .4f, Math.min(m.y * .7f, card.box.centerY())); Hands.fling(x, y, x, m.y * .02f, 160); Hands.rest(300);
-                gone = true; for (Hands.Item i : Hands.look().items) if (i.text.toLowerCase().startsWith(label.toLowerCase()) && i.box.height() > 200) gone = false; }
+            if (gone) { Hands.rest(700); gone = card(Hands.look(), label) == null; }
+            if (!gone) { android.graphics.Point m = Hands.size(); float x = Math.max(m.x * .2f, Math.min(m.x * .8f, card.box.centerX())), y = Math.max(m.y * .4f, Math.min(m.y * .7f, card.box.centerY())); Hands.fling(x, y, x, m.y * .02f, 130 + 40 * go); Hands.rest(900); gone = card(Hands.look(), label) == null; }
         }
         Hands.home();
-        return gone ? label + " is closed." : "I've left " + label + ". Android kept it in the recent apps.";
+        Hands.rest(600);
+        if (Hands.unfloat(pkg)) gone = true;
+        return gone ? label + " is closed." : "I've left " + label + (kept ? ". Android kept it in the recent apps." : ".");
     }
 
     /** One plain step you asked for: "tap Settings", "scroll down", "type hello". */
