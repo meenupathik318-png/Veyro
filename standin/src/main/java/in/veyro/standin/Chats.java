@@ -24,7 +24,7 @@ public final class Chats extends Activity {
         String shared = i.getStringExtra(android.content.Intent.EXTRA_TEXT), who = i.getStringExtra("chat");
         typed = shared == null ? "" : shared;
         if (shared != null) Log.i("StandIn", "SHARED " + shared);
-        if (i.hasExtra("password")) { fresh(); page.addView(text("Sign in", 24, 0)); EditText e = new EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setText("hunter22"); page.addView(e); }
+        if (i.hasExtra("password")) { fresh(); page.addView(text("Sign in", 24, 0)); EditText e = new EditText(this); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); e.setText("hunter22"); if ("yes".equals(i.getStringExtra("password"))) e.setHint("Password"); page.addView(e); }
         else if (who != null) chat(who); else list("");
     }
     @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); if (i.getExtras() != null) begin(i); else if (!inChat) list(""); }

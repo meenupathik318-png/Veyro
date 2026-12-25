@@ -102,7 +102,7 @@ public final class SelfTest extends Instrumentation {
             if (++scrolls > 3) { onSite = true; scrolls = 0; return step("Opening the site", "{\"do\":\"web\",\"address\":\"treatflix.in\"}"); }
             return step("Looking for the site", "{\"do\":\"wait\",\"seconds\":2}");
         }
-        m = java.util.regex.Pattern.compile("(?m)^\\[\\d+\\] [^\\n]*\u20b9\\s?(\\d[\\d,]*)[^\\n]*").matcher(screen);
+        m = java.util.regex.Pattern.compile("(?m)^\\[\\d+\\] [^\\n]*?(?<!was |up to )\u20b9\\s?(\\d[\\d,]*)[^\\n]*").matcher(screen);
         while (m.find()) prices.put(m.group().replaceFirst("^\\[\\d+\\] ", ""), Integer.parseInt(m.group(1).replace(",", "")));
         if (++scrolls < 7) return step("Comparing prices", "{\"do\":\"scroll\",\"way\":\"down\"}");
         String best = "";
@@ -196,7 +196,7 @@ public final class SelfTest extends Instrumentation {
         rest(2500);
         int before = asked.size();
         boolean saw = tell("what's on my screen").contains("home screen");
-        String sent = asked.size() > before ? asked.get(before) : "";
+        String sent = asked.size() > before ? asked.get(asked.size() - 1) : "";
         check("sees the app underneath, without a popup", saw && fine && sent.contains("movie chale kya") && sent.contains("Text on the screen") && sent.length() > 12000, said + " " + sent.length());
         picture("std-look");
         rest(600);
@@ -209,6 +209,12 @@ public final class SelfTest extends Instrumentation {
         rest(2500);
         before = asked.size();
         check("looks away from passwords", tell("what's on my screen").contains("password") && !fine && asked.size() == before, said);
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
+        command("am start -n in.veyro.standin/.Chats --es password unnamed");
+        rest(2500);
+        tell("what's on my screen");
+        sent = asked.get(asked.size() - 1);
+        check("a box that may hold one is never photographed", sent.contains("Sign in") && !sent.contains("image_url") && !sent.contains("hunter22"), said + " " + sent.length());
 
         final boolean web = android.webkit.WebView.getCurrentWebViewPackage() != null;
         if (web) browser(); else { log.append("      no web view on this virtual phone, so no browser part\n"); check("without a web view it says so", tell("yaar do reels scroll karke dikhao").length() > 0, said); }
@@ -258,14 +264,16 @@ public final class SelfTest extends Instrumentation {
         rest(2000);
         android.app.Instrumentation.ActivityMonitor m = addMonitor(TalkActivity.class.getName(), null, false);
         command("input keyevent 219");
-        final TalkActivity talk = (TalkActivity) waitForMonitorWithTimeout(m, 8000);
+        Activity came = waitForMonitorWithTimeout(m, 8000);
+        if (came == null) { log.append("      the key did nothing on this virtual phone, asking Android directly\n"); command("cmd voiceinteraction show"); came = waitForMonitorWithTimeout(m, 8000); }
+        final TalkActivity talk = (TalkActivity) came;
         rest(1500);
         check("the assistant gesture opens it", talk != null && talk.sheet != null, talk);
         picture("std-gesture");
         if (talk != null && talk.sheet != null) {
             before = asked.size();
             in(talk.sheet, "what's on my screen", 30);
-            sent = asked.size() > before ? asked.get(before) : "";
+            sent = asked.size() > before ? asked.get(asked.size() - 1) : "";
             check("and sees what was there", sent.contains("movie chale kya") && said.contains("home screen"), said + " " + sent.length());
             if (online) {
                 onSite = false; scrolls = 0; popups = 0; prices.clear();

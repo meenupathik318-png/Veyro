@@ -221,7 +221,7 @@ final class Brain {
             App.MAIN.post(new Runnable() { @Override public void run() { Screen now = Job.screen;
                 Job.screen = null;
                 if (now instanceof Sheet || busy) now.working(false);
-                if (good && acts.size() == 1 && now instanceof Sheet && acts.get(0).is("send_text") && !Hands.ready() && Overlay.allowed(from)) { String r = String.join(" ", said); App.get().store.log(text, r, true); App.get().persona.note(text, r); ((Sheet) now).quiet(r); return; }
+                if (good && acts.size() == 1 && now instanceof Sheet && ((acts.get(0).is("send_text") && !Hands.ready() && Overlay.allowed(from)) || (acts.get(0).is("play_youtube") && !said.isEmpty() && said.get(0).startsWith("Playing")))) { String r = String.join(" ", said); App.get().store.log(text, r, true); App.get().persona.note(text, r); ((Sheet) now).quiet(r); return; }
                 finish(text, acts, busy ? "" : say, said, good, now);
             } });
         } });

@@ -102,6 +102,10 @@ public final class Assistant extends VoiceInteractionService {
                 || (kind == InputType.TYPE_CLASS_NUMBER && how == InputType.TYPE_NUMBER_VARIATION_PASSWORD)) { s.secret = true; return; }
         String cls = String.valueOf(n.getClassName()), words = clean(n.getText());
         boolean type = cls.contains("EditText");
+        if (type && n.getText() == null && how == 0) {                                     // Android leaves the words of a password box out, and doesn't say why
+            if ((n.getHint() + " " + n.getIdEntry() + " " + n.getContentDescription()).matches("(?is).*(?:pass|\\bpin|otp|cvv|पासवर्ड|पिन).*")) { s.secret = true; return; }
+            s.unsure = true;
+        }
         if (words.isEmpty()) words = clean(n.getContentDescription());
         if (words.isEmpty() && type) words = n.getHint() == null ? "" : clean(n.getHint());
         if (!words.isEmpty() || type) {

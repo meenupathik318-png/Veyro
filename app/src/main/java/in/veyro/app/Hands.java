@@ -30,7 +30,7 @@ final class Hands {
         boolean named(String... ids) { for (String i : ids) if (id.equals(i)) return true; return false; }
     }
     static final class Seen {
-        String app = "", name = "", /** The address, for a page in our own browser: a shop may write "pay" on its pages, a bank is one by its address. */ site = ""; boolean secret, keyboard; final List<Item> items = new ArrayList<>();
+        String app = "", name = "", /** The address, for a page in our own browser: a shop may write "pay" on its pages, a bank is one by its address. */ site = ""; boolean secret, keyboard, /** Perhaps a password box: its words are left out, and no picture is passed on. */ unsure; final List<Item> items = new ArrayList<>();
         Item find(String regex) { Pattern p = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); for (Item i : items) if (i.says(p)) return i; return null; }
         Item id(String... ids) { for (Item i : items) if (i.named(ids)) return i; return null; }
         Item box() { Item best = null; for (Item i : items) if (i.type && (best == null || i.box.top > best.box.top)) best = i; return best; }

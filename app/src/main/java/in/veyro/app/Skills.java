@@ -294,6 +294,7 @@ final class Skills {
             for (int t = 0; t < 14; t++) {
                 halted();
                 Hands.rest(500);
+                if (!plays && t == 5) { android.graphics.Point m = Web.size(); if (!Web.text("(function(){var v=document.querySelector('video');return !v||v.currentTime>0?'fine':'still'})()").equals("fine")) Web.touch(m.x / 2f, m.y / 2f); }      // the first one waits for a tap
                 if (!plays && Web.text("(function(){var v=document.querySelectorAll('video'),i,r;for(i=0;i<v.length;i++){r=v[i].getBoundingClientRect();if(r.height>innerHeight*.4&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){if(v[i].paused)v[i].play();return v[i].readyState>1&&v[i].currentTime>0?'yes':'no'}}return 'none'})()").equals("yes")) { plays = true; played++; }
             }
             if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Short " + k + " " + Web.address() + " plays " + plays + " " + Web.text("(function(){var v=document.querySelector('video');return v?[v.readyState,v.networkState,v.paused,v.currentTime,v.error&&v.error.code,v.videoWidth].join():'none'})()"));
@@ -450,7 +451,7 @@ final class Skills {
             s = see.seen == null ? new Hands.Seen() : see.seen;
             if (s.secret) throw new Refused("There's a password box on this screen, so I'm not looking.");
             Hands.guard(s);
-            picture = see.picture == null ? null : Hands.jpeg(see.picture);
+            picture = see.picture == null || s.unsure ? null : Hands.jpeg(see.picture);
             if (picture == null && s.items.isEmpty()) throw new Refused("This app keeps its screen private, so I can't look at it.");
             if (!see.url.isEmpty()) extra = "\nAddress of the page: " + see.url;
         }
