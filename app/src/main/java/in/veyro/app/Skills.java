@@ -204,12 +204,13 @@ final class Skills {
         if (pkg == null || pkg.isEmpty()) throw new Refused("I couldn't find an app called " + name + ".");
         final String label = App.get().apps.name(pkg);
         Job.status("Closing " + label);
-        if (App.get().getSystemService(android.media.AudioManager.class).isMusicActive()) { Doer.media(App.get(), android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); Hands.rest(500); }      // a playing video would jump into a corner instead
+        boolean playing = App.get().getSystemService(android.media.AudioManager.class).isMusicActive();
+        if (playing) { Doer.media(App.get(), android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); Hands.rest(500); }      // a playing video would jump into a corner instead
         Hands.recents();
         boolean gone = false, kept = false;
         for (int go = 0; go < 3 && !gone; go++) {
             halted();
-            Hands.Item card = Hands.await(go == 0 ? 4000 : 1200, new Hands.Wanted() { android.graphics.Rect was; @Override public Hands.Item in(Hands.Seen s) {      // its card, once it has stopped moving
+            Hands.Item card = Hands.await(go == 0 ? 6000 : 1500, new Hands.Wanted() { android.graphics.Rect was; @Override public Hands.Item in(Hands.Seen s) {      // its card, once it has stopped moving
                 Hands.Item c = card(s, label);
                 boolean still = c != null && c.box.equals(was);
                 was = c == null ? null : new android.graphics.Rect(c.box);
@@ -225,8 +226,11 @@ final class Skills {
             if (!gone) { android.graphics.Point m = Hands.size(); float x = Math.max(m.x * .2f, Math.min(m.x * .8f, card.box.centerX())), y = Math.max(m.y * .4f, Math.min(m.y * .7f, card.box.centerY())); Hands.fling(x, y, x, m.y * .02f, 130 + 40 * go); Hands.rest(900); gone = card(Hands.look(), label) == null; }
         }
         Hands.home();
-        Hands.rest(600);
-        if (Hands.unfloat(pkg)) gone = true;
+        for (int i = 0; i < (playing || pkg.equals(YT) ? 8 : 2); i++) {                      // the floating video can take a moment to appear
+            Hands.rest(350);
+            if (Hands.unfloat(pkg)) { gone = true; break; }
+            if (gone && i > 1) break;
+        }
         return gone ? label + " is closed." : "I've left " + label + (kept ? ". Android kept it in the recent apps." : ".");
     }
 
