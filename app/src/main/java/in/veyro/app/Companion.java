@@ -80,6 +80,7 @@ public final class Companion extends Service {
         Alarms.channels(this);
         FocusEngine.Status s = App.get().focus.status();
         Notification.Builder b = new Notification.Builder(this, Alarms.QUIET).setSmallIcon(R.drawable.ic_cloud).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(Alarms.opens(this, s.active ? "focus" : "home"));
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);      // or Android waits ten seconds
         if (!s.active) return b.setContentTitle(s.blocking ? "Productivity mode is on" : "Veyro is ready").setContentText(s.blocking ? "Your blocked apps stay closed." : "Tap the floating orb to talk.").setShowWhen(false).build();
         String title = s.paused ? "Paused" : s.onBreak() ? "Break" : s.strict.equals(FocusEngine.HARD) ? "Hard focus" : "Focus";
         b.setContentTitle(title + (s.cycles > 1 ? " · round " + s.cycle + " of " + s.cycles : "")).setContentText(s.task.isEmpty() ? "Tap to open" : s.task);
@@ -87,7 +88,7 @@ public final class Companion extends Service {
         else b.setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(System.currentTimeMillis() + s.left * 1000L);      // the system draws the countdown
         return b.build();
     }
-    static String clock(int s) { return s >= 3600 ? String.format("%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String.format("%d:%02d", s / 60, s % 60); }
+    static String clock(int s) { return s >= 3600 ? String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60); }
 
     // ---------------------------------------------------------------- once a second, screen on only
     private final Runnable tick = new Runnable() {
@@ -151,6 +152,7 @@ public final class Companion extends Service {
         l.addView(d, Ui.wide(this, 10));
         l.addView(Ui.button(this, "Back to work", true, new View.OnClickListener() { @Override public void onClick(View v) { front = ""; home(); cover(false, null); } }), Ui.wide(this, 32));
         WindowManager.LayoutParams p = params(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        if (Build.VERSION.SDK_INT >= 30) { p.setFitInsetsTypes(0); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; }
         windows.addView(l, p);
         cover = l;
         Doer.media(this, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE);                      // no sound from behind the cover

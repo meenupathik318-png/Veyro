@@ -139,7 +139,7 @@ public final class Json {
             char c = t.charAt(k);
             if (c == '"' || c == '\\') b.append('\\').append(c);
             else if ("\b\f\n\r\t".indexOf(c) >= 0) b.append('\\').append("bfnrt".charAt("\b\f\n\r\t".indexOf(c)));
-            else if (c < ' ' || c > '\u007f') b.append(String.format("\\u%04x", (int) c));
+            else if (c < ' ' || c > '\u007f') b.append(String.format(java.util.Locale.US, "\\u%04x", (int) c));
             else b.append(c);
         }
         b.append('"');

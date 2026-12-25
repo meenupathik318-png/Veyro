@@ -110,7 +110,7 @@ public final class Text {
         return h * 60 + min;
     }
 
-    static String hhmm(int minutes) { return String.format("%02d:%02d", minutes / 60, minutes % 60); }
+    static String hhmm(int minutes) { return String.format(java.util.Locale.US, "%02d:%02d", minutes / 60, minutes % 60); }
 
     // ---- near matches (the same measure as Python's difflib, so both versions agree)
     public static double ratio(String a, String b) {

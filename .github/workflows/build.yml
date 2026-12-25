@@ -32,6 +32,7 @@ jobs:
           keytool -genkeypair -keystore /tmp/test.jks -storepass testtest -alias t -keyalg RSA -dname CN=test -validity 30
           $SDK/apksigner sign --ks /tmp/test.jks --ks-pass pass:testtest --out out/release-test.apk out/release-unsigned.apk
           $SDK/zipalign -c -P 16 4 out/release-unsigned.apk && ls -l out/*.apk | tee out/size.txt
+          if [ -f download/Veyro.apk ]; then $SDK/apksigner verify --verbose --print-certs download/Veyro.apk 2>&1 | tee out/signature.txt; $SDK/zipalign -c -P 16 4 download/Veyro.apk && echo aligned | tee -a out/signature.txt; fi
       - name: Lint
         if: always()
         run: gradle --console=plain :app:lintDebug > out/lint.txt 2>&1 || true; cp app/build/reports/lint-results-debug.txt out/ 2>/dev/null || true

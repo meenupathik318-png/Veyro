@@ -146,7 +146,7 @@ public final class FocusEngine {
         byte[] b = new byte[6];
         random.nextBytes(b);
         StringBuilder id = new StringBuilder();
-        for (byte x : b) id.append(String.format("%02x", x & 255));
+        for (byte x : b) id.append(String.format(java.util.Locale.US, "%02x", x & 255));
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("id", id.toString()); s.put("kind", kind); s.put("strict", strict); s.put("label", label); s.put("source", "phone");
         s.put("work", work * 60L); s.put("short", rest * 60L); s.put("long", longRest * 60L); s.put("cycles", (long) cycles); s.put("long_every", prefs().get("long_every"));
@@ -365,7 +365,7 @@ public final class FocusEngine {
         for (String x : days.split(",")) d.add(Long.valueOf(x));
         for (Object o : list("schedules")) { Map<String, Object> s = Json.map(o); if (at.equals(s.get("at")) && !java.util.Collections.disjoint(Json.list(s.get("days")), d)) throw new Refused("You already have a schedule at that time on one of those days."); }
         Map<String, Object> s = new LinkedHashMap<>();
-        s.put("id", String.format("%08x", random.nextInt())); s.put("days", d); s.put("at", at); s.put("minutes", (long) minutes);
+        s.put("id", String.format(java.util.Locale.US, "%08x", random.nextInt())); s.put("days", d); s.put("at", at); s.put("minutes", (long) minutes);
         s.put("kind", POMODORO.equals(kind) ? POMODORO : SINGLE); s.put("strict", HARD.equals(strict) ? HARD : EASY); s.put("label", ""); s.put("enabled", true);
         list("schedules").add(s);
         commit("schedules");

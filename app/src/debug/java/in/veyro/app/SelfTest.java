@@ -46,6 +46,12 @@ public final class SelfTest extends Instrumentation {
     private void page(final String name) throws Exception { runOnMainSync(new Runnable() { @Override public void run() { ((MainActivity) screen).open(name); } }); picture(name); }
     private void front() { screen = startActivitySync(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(600); }
 
+    private boolean shown(String text) {
+        for (android.service.notification.StatusBarNotification n : getTargetContext().getSystemService(android.app.NotificationManager.class).getActiveNotifications())
+            if (String.valueOf(n.getNotification().extras.getCharSequence("android.text")).contains(text)) return true;
+        return false;
+    }
+
     @Override public void onStart() {
         try { all(); } catch (Throwable t) { failed++; log.append("CRASH ").append(android.util.Log.getStackTraceString(t)); }
         Bundle b = new Bundle();
@@ -101,7 +107,14 @@ public final class SelfTest extends Instrumentation {
         check("routine", tell("make a routine called night: volume 20 then what time is it").contains("night") && tell("run my night routine").contains("20 percent"), said);
         check("schedule", tell("schedule focus every weekday at 6 pm for 45 minutes").contains("weekdays"), said);
         tell("remind me in 20 minutes to call mom");
-        rest(400);
+        tell("remind me in 3 seconds to stretch");
+        boolean rang = false;
+        for (int i = 0; i < 30 && !rang; i++) { rest(500); rang = shown("stretch"); }
+        check("a reminder rings by itself", rang && app.store.reminders().size() == 1, app.store.reminders().size());
+        final Activity was = screen;
+        runOnMainSync(new Runnable() { @Override public void run() { was.finish(); } });
+        rest(800);
+        front();                                                                          // opens again with the last conversation
         picture("home");
         page("focus");
         tell("add task maths chapter 3");
@@ -109,7 +122,7 @@ public final class SelfTest extends Instrumentation {
         check("only one session", tell("start a 25 minute focus timer").contains("already") && !fine, said);
         page("focus");
         picture("focus-running");
-        check("notification", getTargetContext().getSystemService(android.app.NotificationManager.class).getActiveNotifications().length > 0, "none");
+        check("timer notification", shown("maths chapter 3"), "none");
         check("paused", tell("pause the timer").contains("Paused") && app.focus.status().paused, said);
         tell("resume the timer");
         check("ended", tell("stop the focus session").contains("ended") && !app.focus.status().active, said);

@@ -51,7 +51,8 @@ public final class MainActivity extends Activity implements App.OnChange {
             t.addView(v, new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)));
             TextView name = Ui.text(this, NAMES[i], 12, Ui.MUTED, true);
             name.setSingleLine(true);
-            t.addView(name);
+            t.addView(name, new LinearLayout.LayoutParams(-2, -2));
+            t.setDefaultFocusHighlightEnabled(false);
             t.setContentDescription(NAMES[i]);
             t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View x) { show(n); } });
             tabs[i] = t;
@@ -105,7 +106,7 @@ public final class MainActivity extends Activity implements App.OnChange {
 
     /** Asked the first time there's something to show, not at the start. */
     void askNotifications() {
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != 0) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
     }
 
     // ---------------------------------------------------------------- screen edges, on every Android version

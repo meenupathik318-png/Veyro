@@ -87,6 +87,7 @@ final class Ui {
         return v;
     }
     private static void asButton(View v) {
+        v.setDefaultFocusHighlightEnabled(false);                                         // the ripple already shows it, in the right shape
         v.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View h, android.view.accessibility.AccessibilityNodeInfo i) { super.onInitializeAccessibilityNodeInfo(h, i); i.setClassName("android.widget.Button"); }
         });
