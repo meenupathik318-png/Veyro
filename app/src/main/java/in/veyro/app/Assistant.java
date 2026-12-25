@@ -41,12 +41,20 @@ public final class Assistant extends VoiceInteractionService {
 
     /** Worker thread: what's on the screen now. Null when Android gives nothing. It stays in memory only until the answer is there. */
     static Sight look() {
+        Sight s = take();
+        if (s != null && s.picture != null && !told(s) && Overlay.allowed(App.get())) { Hands.rest(600); s = take(); }      // a busy app sometimes answers with an empty page
+        return s != null && s.picture != null && !told(s) ? null : s;
+    }
+    /** The words are how Veyro knows that there's a password box. Without them no picture goes to the AI. */
+    private static boolean told(Sight s) { return s.seen != null && (s.seen.secret || !s.seen.items.isEmpty()); }
+    /** The same, also without the words: for a screenshot that stays on the phone. */
+    static Sight take() {
         final Assistant a = me;
         if (a == null) return null;
         Sight s = sight;
         if (s != null && !Overlay.allowed(a)) {                                            // our own panel is in front by now; this is from just before it opened
             for (int i = 0; i < 50 && (s.seen == null || s.picture == null) && SystemClock.elapsedRealtime() - s.at < 9000; i++) Hands.rest(150);
-            return SystemClock.elapsedRealtime() - s.at < 180_000 ? sure(s) : null;
+            return SystemClock.elapsedRealtime() - s.at < 180_000 ? s : null;
         }
         sight = null;
         Companion.hide(true);
@@ -59,10 +67,8 @@ public final class Assistant extends VoiceInteractionService {
         waiting = null;
         Companion.hide(false);
         if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Looked: " + (s == null ? "nothing" : (s.seen == null ? "no words" : s.seen.app + " " + s.seen.items.size() + " items, secret " + s.seen.secret + ", unsure " + s.seen.unsure) + (s.picture == null ? ", no picture" : ", picture") + ", " + (SystemClock.elapsedRealtime() - s.at) + " ms"));
-        return sure(s);
+        return s != null && s.seen == null && s.picture == null ? null : s;
     }
-    /** The words are how Veyro knows that there's a password box. Without them the picture isn't used either. */
-    private static Sight sure(Sight s) { return s == null || s.seen == null ? null : s; }
     static void forget() { sight = null; }
 
     public static final class Sessions extends VoiceInteractionSessionService { @Override public VoiceInteractionSession onNewSession(Bundle b) { return new Session(this); } }
@@ -84,6 +90,7 @@ public final class Assistant extends VoiceInteractionService {
         private void got() { CountDownLatch l = waiting; if (l != null) { l.countDown(); if (l.getCount() == 0) { App.MAIN.removeCallbacks(done); App.MAIN.post(done); } } }
         @SuppressWarnings("deprecation") @Override public void onHandleAssist(Bundle data, AssistStructure structure, AssistContent content) {
             Sight s = sight;
+            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Screen described: " + (structure == null ? "no" : String.valueOf(structure.getActivityComponent())) + (s == null ? ", too late" : ", after " + (SystemClock.elapsedRealtime() - s.at) + " ms"));
             if (s != null) try {
                 if (structure != null && structure.getWindowNodeCount() > 0) s.seen = read(structure);
                 if (content != null && content.getWebUri() != null) s.url = content.getWebUri().toString();

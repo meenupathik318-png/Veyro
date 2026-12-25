@@ -165,10 +165,16 @@ public final class Web extends Activity implements Sheet.Host {
     /** Touches it, and makes sure the page noticed. */
     static boolean tap(Hands.Item i) {
         run("(function(){var s=window[Symbol.for('veyro')];if(s){s.hit=0;addEventListener('click',function(){s.hit=1},{capture:true,once:true})}})()");
-        touch(i.x, i.y);
+        float x = i.x, y = i.y;                                                           // the page may have moved since it was looked at
+        String now = text("(function(){" + el(i) + "if(!e||!e.isConnected)return '';var r=e.getBoundingClientRect(),v=window.visualViewport||{offsetLeft:0,offsetTop:0,scale:1,width:innerWidth,height:innerHeight},k=v.scale*(window.devicePixelRatio||1),l=Math.max(0,r.left-v.offsetLeft),t=Math.max(0,r.top-v.offsetTop),R=Math.min(v.width,r.right-v.offsetLeft),b=Math.min(v.height,r.bottom-v.offsetTop);return R-l<3||b-t<3?'':Math.round(l*k)+' '+Math.round(t*k)+' '+Math.round((l+R)/2*k)+' '+Math.round((t+b)/2*k)})()");
+        if (now.matches("\\d+ \\d+ \\d+ \\d+")) { String[] p = now.split(" "); if (Math.abs(Integer.parseInt(p[0]) - i.box.left) > 6 || Math.abs(Integer.parseInt(p[1]) - i.box.top) > 6) { x = Integer.parseInt(p[2]); y = Integer.parseInt(p[3]); } }
+        String from = address();
+        long began = now().began;
+        touch(x, y);
         String js = "(function(){var s=window[Symbol.for('veyro')];return !s||s.hit===undefined||s.hit?1:0})()";
         for (int t = 0; t < 6 && run(js).equals("0"); t++) Hands.rest(200);
         if (run(js).equals("0")) { run("(function(){" + el(i) + "if(e&&e.click)e.click()})()"); settle(4000); }
+        if (i.kind.equals("link")) { for (int t = 0; t < 20 && address().equals(from) && now().began == began && !Job.stopped(); t++) Hands.rest(130); if (now().began != began) settle(12_000); }      // a slow site answers later
         return true;
     }
     /** A real touch, at a spot on the page. */

@@ -25,7 +25,7 @@ final class Skills {
     /** The screen as a picture in the gallery, from the phone's own assistant view. */
     static String screenshot() {
         if (android.os.Build.VERSION.SDK_INT < 29 || !Assistant.on()) throw new Refused("I can't take screenshots here. Press power and volume down together.");
-        Assistant.Sight see = Assistant.look();
+        Assistant.Sight see = Assistant.take();
         if (see == null || see.picture == null) throw new Refused("This screen can't be photographed.");
         android.content.ContentValues v = new android.content.ContentValues();
         v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "Screenshot_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(new java.util.Date()) + "_Veyro.png");

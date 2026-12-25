@@ -261,7 +261,7 @@ public final class SelfTest extends Instrumentation {
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); Web.leave(); Companion.update(getTargetContext()); } });
         rest(1500);
         command("am start -S -n in.veyro.standin/.Chats --es chat Papa");
-        rest(2000);
+        rest(4500);
         android.app.Instrumentation.ActivityMonitor m = addMonitor(TalkActivity.class.getName(), null, false);
         command("input keyevent 219");
         Activity came = waitForMonitorWithTimeout(m, 8000);
