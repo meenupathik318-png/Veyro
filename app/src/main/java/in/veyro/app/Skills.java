@@ -182,7 +182,7 @@ final class Skills {
         }
         Hands.Seen s = Hands.look();
         if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Shorts: " + s.lines().replace('\n', '~'));
-        boolean shown = s.app.equals(YT) && s.find("^(?:subscribe|like|dislike|comments?|remix)\\b|like this (?:video|short)|along with .* other people") != null;
+        boolean shown = s.find("^(?:subscribe|like|dislike|comments?|remix)\\b|like this (?:video|short)|along with .* other people") != null;
         return "Scrolled through " + n + (n == 1 ? " short" : " shorts") + (shown ? "." : ", though I couldn't check that they loaded.");
     }
 

@@ -19,7 +19,7 @@ final class Brain {
             QUESTION = Pattern.compile("(?i)^(?:what|who|whose|when|where|why|how|which|is|are|was|were|can|could|does|do|did|should|would|will|tell me|explain|define|calculate|convert)\\b.*"),
             VIDEO = Pattern.compile("(?:youtu\\.be/|youtube\\.com/(?:watch\\?(?:\\S*&)?v=|shorts/|live/|embed/))([A-Za-z0-9_-]{11})");
     /** Commands whose own words may be long, so length says nothing about them. */
-    private static final String WORDY = "start_focus|start_pomodoro|add_schedule|remind_me|remember|teach_phrase|save_routine|add_task|send_text|recall|forget|on_pc|set_alarm|reply";
+    private static final List<String> WORDY = java.util.Arrays.asList("start_focus|start_pomodoro|add_schedule|remind_me|remember|teach_phrase|save_routine|add_task|send_text|recall|forget|on_pc|set_alarm|reply".split("\\|"));
     private static List<Act> pending;
     private static long until;
     private static int turn;
@@ -102,6 +102,7 @@ final class Brain {
             if (x.is("open_application", "switch_window", "close_application") && App.get().apps.find(x.str(x.is("switch_window") ? "app" : "name")) == null && in.veyro.core.Grammar.siteUrl(x.str("name")) == null) return true;
             if (x.is("web_search", "play_youtube") && x.str("query").split("\\s+").length > 9) return true;
             if (x.is("reply")) return true;
+            for (String k : new String[]{"who", "name", "target"}) if (x.str(k).split("\\s+").length > 4) return true;      // nobody's name is that long
         }
         return !wordy && text.split("\\s+").length > 9;
     }

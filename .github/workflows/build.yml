@@ -53,7 +53,7 @@ jobs:
         include:
           - { name: low-end, api: 26, target: default, profile: pixel, ram: 1536M, cores: 2 }
           - { name: mid-range, api: 31, target: google_apis, profile: pixel_4a, ram: 3072M, cores: 2 }
-          - { name: high-end, api: 35, target: google_apis, profile: pixel_7, ram: 6144M, cores: 4 }
+          - { name: high-end, api: 36, target: google_apis, profile: pixel_7, ram: 4096M, cores: 4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -77,7 +77,7 @@ jobs:
         if: steps.first.outputs.done != 'yes'
         continue-on-error: true
         with:
-          api-level: ${{ matrix.api }}
+          api-level: ${{ matrix.api == 36 && 34 || matrix.api }}
           target: ${{ matrix.target }}
           arch: x86_64
           profile: ${{ matrix.profile }}

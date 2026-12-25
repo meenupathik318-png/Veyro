@@ -37,6 +37,8 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
         card = Ui.column(c);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setClickable(true);
+        card.setDefaultFocusHighlightEnabled(false);                                      // or Android tints a square over the round corners
+        setDefaultFocusHighlightEnabled(false);
         card.setBackground(Ui.round(Ui.SHEET, Ui.dp(c, 32), Ui.EDGE));
 
         big = Ui.column(c);
@@ -88,6 +90,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
 
         orb = new OrbView(c);
         orb.setClickable(true);
+        orb.setDefaultFocusHighlightEnabled(false);
         orb.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { if (working) return; if (taking) host.enough(); else if (voice.listening()) voice.finish(); else hear(); } });
         LayoutParams cp = new LayoutParams(-1, -2);
         cp.topMargin = Ui.dp(c, 62);
