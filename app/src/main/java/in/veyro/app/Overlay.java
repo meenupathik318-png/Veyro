@@ -10,7 +10,9 @@ import android.view.WindowManager;
 /** Windows over other apps. With Veyro's hands on they need no other permission; otherwise "display over other apps". */
 final class Overlay {
     private Overlay() {}
-    static boolean allowed(Context c) { return VeyroAccess.on != null || Settings.canDrawOverlays(c); }
+    /** Android refused a window although it says they're allowed: Android 8 does that for a while after the switch was changed. */
+    static boolean refused;
+    static boolean allowed(Context c) { return VeyroAccess.on != null || (!refused && Settings.canDrawOverlays(c)); }
     static Context context() { return VeyroAccess.on != null ? VeyroAccess.on : App.get(); }
     static WindowManager windows() { return (WindowManager) context().getSystemService(Context.WINDOW_SERVICE); }
 
@@ -22,7 +24,7 @@ final class Overlay {
     static void edges(WindowManager.LayoutParams p) { if (Build.VERSION.SDK_INT >= 30) { p.setFitInsetsTypes(0); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; } }
 
     static boolean add(View v, WindowManager.LayoutParams p) {
-        try { WindowManager w = windows(); v.setTag(R.id.window, w); w.addView(v, p); return true; } catch (RuntimeException e) { android.util.Log.w("Veyro", "Overlay refused", e); return false; }
+        try { WindowManager w = windows(); v.setTag(R.id.window, w); w.addView(v, p); return true; } catch (RuntimeException e) { refused = VeyroAccess.on == null; android.util.Log.w("Veyro", "Overlay refused", e); return false; }
     }
     static void update(View v, WindowManager.LayoutParams p) { try { ((WindowManager) v.getTag(R.id.window)).updateViewLayout(v, p); } catch (RuntimeException ignored) { } }
     static void remove(View v) { try { ((WindowManager) v.getTag(R.id.window)).removeViewImmediate(v); } catch (RuntimeException ignored) { } }

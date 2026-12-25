@@ -89,7 +89,7 @@ public final class Companion extends Service implements Sheet.Host {
         if (looked == 0) looked = System.currentTimeMillis() - 3_600_000;                 // which app was already open when we started
         Runnable w = waiting;
         waiting = null;
-        if (w != null) { showSheet(); w.run(); }
+        if (w != null) { showSheet(); if (sheet != null) w.run(); else startActivity(new Intent(this, TalkActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         ear();
         if (!ticking) { ticking = true; tick.run(); } else refresh();
         return START_STICKY;

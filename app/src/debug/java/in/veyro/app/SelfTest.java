@@ -212,9 +212,9 @@ public final class SelfTest extends Instrumentation {
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
         command("am start -S -n in.veyro.standin/.Chats --es password unnamed");
         rest(2500);
+        before = asked.size();
         tell("what's on my screen");
-        sent = asked.get(asked.size() - 1);
-        check("a box that may hold one is never photographed", sent.contains("Sign in") && !sent.contains("image_url") && !sent.contains("hunter22"), said + " " + sent.length());
+        check("nor at one without a name", !fine && asked.size() == before && said.contains("password"), said + " " + (asked.size() - before));
 
         final boolean web = android.webkit.WebView.getCurrentWebViewPackage() != null;
         if (web) browser(); else { log.append("      no web view on this virtual phone, so no browser part\n"); check("without a web view it says so", tell("yaar do reels scroll karke dikhao").length() > 0, said); }

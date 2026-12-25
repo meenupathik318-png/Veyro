@@ -299,13 +299,21 @@ final class Skills {
             for (int t = 0; t < 14; t++) {
                 halted();
                 Hands.rest(500);
-                if (!plays && t == 5) { android.graphics.Point m = Web.size(); if (!Web.text("(function(){var v=document.querySelector('video');return !v||v.currentTime>0?'fine':'still'})()").equals("fine")) Web.touch(m.x / 2f, m.y / 2f); }      // the first one waits for a tap
+                if (!plays && t > 1 && t < 12) shoo();
+                if (!plays && t == 6) { android.graphics.Point m = Web.size(); if (Web.text("(function(){var v=document.querySelector('video');return !v||v.currentTime>0||!v.paused?'fine':'still'})()").equals("still")) Web.touch(m.x / 2f, m.y / 2f); }      // the first one waits for a tap
                 if (!plays && Web.text("(function(){var v=document.querySelectorAll('video'),i,r;for(i=0;i<v.length;i++){r=v[i].getBoundingClientRect();if(r.height>innerHeight*.4&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5){if(v[i].paused)v[i].play();return v[i].readyState>1&&v[i].currentTime>0?'yes':'no'}}return 'none'})()").equals("yes")) { plays = true; played++; }
             }
-            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Short " + k + " " + Web.address() + " plays " + plays + " " + Web.text("(function(){var v=document.querySelector('video');return v?[v.readyState,v.networkState,v.paused,v.currentTime,v.error&&v.error.code,v.videoWidth].join():'none'})()"));
+            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Short " + k + " " + Web.address() + " plays " + plays + " " + Web.text("(function(){var v=document.querySelector('video'),p=document.querySelector('#movie_player'),r={};try{r=p.getPlayerResponse().playabilityStatus}catch(e){}return (v?[v.readyState,v.networkState,v.paused,v.currentTime,v.error&&v.error.code,v.videoWidth].join():'none')+' '+(r.status||'?')+' '+(r.reason||'')+' avc '+(window.MediaSource&&MediaSource.isTypeSupported('video/mp4; codecs=\"avc1.4d401e\"'))+' vp9 '+(window.MediaSource&&MediaSource.isTypeSupported('video/webm; codecs=\"vp9\"'))+' ua '+navigator.userAgent})()"));
+            if (BuildConfig.DEBUG && !plays) android.util.Log.i("Veyro", "On it: " + Web.look().lines().replace('\n', '~'));
             if (k < n) { android.graphics.Point m = Web.size(); Web.drag(m.x / 2f, m.y * .76f, m.x / 2f, m.y * .2f, 170); }
         }
         return "Scrolled through " + n + (n == 1 ? " short" : " shorts") + (played > 0 ? "." : ", though I couldn't check that they played.");
+    }
+
+    /** "Watch in the app?" cards in front of the video: closed with their own cross. */
+    private static void shoo() {
+        String at = Web.text("(function(){var b=document.querySelectorAll('button,[role=button],a,yt-icon-button,ytm-button-renderer'),i,x,r,t;for(i=0;i<b.length;i++){x=b[i];t=((x.getAttribute('aria-label')||'')+' '+(x.innerText||'')).trim().toLowerCase();if(!/^(close|dismiss|not now|no thanks|maybe later|stay in browser|continue in browser|बंद करें|अभी नहीं)( |$)/.test(t))continue;r=x.getBoundingClientRect();if(r.width<8||r.height<8||r.bottom<0||r.top>innerHeight)continue;var e=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);if(!e||!(x===e||x.contains(e)||e.contains(x)))continue;return Math.round((r.left+r.right)/2*devicePixelRatio)+' '+Math.round((r.top+r.bottom)/2*devicePixelRatio)}return ''})()");
+        if (at.matches("\\d+ \\d+")) Web.touch(Integer.parseInt(at.split(" ")[0]), Integer.parseInt(at.split(" ")[1]));
     }
 
     // ---------------------------------------------------------------- apps
@@ -393,6 +401,8 @@ final class Skills {
     }
 
     // ---------------------------------------------------------------- anything else: look, act, check
+    /** The shop's name as speech recognition mangles it, put right before anyone thinks about it. */
+    static String shop(String t) { return SHOP.matcher(t).replaceAll("Treatflix"); }
     /** The user's own shop, also the way speech recognition tends to write it. A search finds a stranger's treatflix.com first. */
     private static final Pattern SHOP = Pattern.compile("(?i)t(?:r|w)(?:ea|ee|i|e)t[ -]?fli(?:x|cks|ks)|ट्(?:र|व)ीट ?फ्लिक्स");
     static String task(String goal, String context) {

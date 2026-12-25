@@ -52,7 +52,7 @@ final class Brain {
     }
 
     private static void handle(final Context from, String said, final Persona.Reply known, final Screen screen) {
-        final String text = said.trim();
+        final String text = Skills.shop(said.trim());
         if (text.isEmpty()) return;
         final int mine = ++turn;                                                          // an answer to an older question never lands on a newer one
         screen.you(text);
@@ -117,6 +117,7 @@ final class Brain {
         if (!VeyroAccess.front.isEmpty()) b.append("\nApp on the screen: ").append(a.apps.name(VeyroAccess.front));
         b.append(Hands.ready() ? "\nYour hands and eyes are on: you can work inside other apps." : "\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen." + (VeyroAccess.declared(a) ? " The user can switch your hands on in Settings." : "") + (Assistant.on() ? "" : " To see the screen without a popup, you have to be the phone's assistant app, chosen in Settings."));
         if (Web.on()) b.append("\nYour own browser is open. click_on, type_text, scroll and describe_screen work on its page.");
+        b.append("\nTheir own online shop is Treatflix, at treatflix.in. Speech recognition may write it as Tweetflix.");
         if (a.video().length() > 0) b.append("\nThe user shared a YouTube video with you.");
         if (a.pc.pc() != null) b.append("\nTheir PC is paired.");
         if (!a.name().isEmpty()) b.append("\nTheir name: ").append(a.name());

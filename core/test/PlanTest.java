@@ -21,7 +21,7 @@ public class PlanTest {
             }
             return;
         }
-        final String OFF = "Friday 25 December 2026, 4:02 PM\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen.";
+        final String OFF = "Friday 25 December 2026, 4:02 PM\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen.\nTheir own online shop is Treatflix, at treatflix.in. Speech recognition may write it as Tweetflix.";
         try { new Persona(c).think("hi", OFF); } catch (RuntimeException e) { System.out.println("not awake yet: " + e.getMessage()); }                                                 // the first answer is slow while the model wakes up
         for (String s : SAID) {
             long t = System.currentTimeMillis();
