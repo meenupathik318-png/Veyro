@@ -6,7 +6,7 @@ Talk in English, Hindi or Hinglish. With your own free Google Gemini key it answ
 
 ## Install
 
-[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk) (Android 8 or newer, 0.2 MB). Open the file, and allow your browser to install apps if Android asks.
+[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk) (Android 8 or newer, about 0.2 MB). Open the file, and allow your browser to install apps if Android asks.
 
 ## What Android doesn't allow, or this version doesn't do
 
