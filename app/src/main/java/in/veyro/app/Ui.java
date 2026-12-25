@@ -20,8 +20,10 @@ import android.widget.TextView;
 /** Veyro's look, in one place. The colours are the PC version's. */
 final class Ui {
     private Ui() {}
-    static final int BG = 0xff0d0d10, CARD = 0xff16161a, RAISED = 0xff212127, LINE = 0xff26262d, TEXT = 0xfff3f1ec, MUTED = 0xffa5a2ab, SKY = 0xff8cc8ff, AMBER = 0xffffc073, GREEN = 0xff8fe3b0, ROSE = 0xffff8f8f;
-    static final Typeface BOLD = Typeface.create("sans-serif-medium", Typeface.NORMAL), PLAIN = Typeface.create("sans-serif", Typeface.NORMAL);
+    static final int BG = 0xff0d0d10, CARD = 0xff16161a, RAISED = 0xff212127, LINE = 0xff26262d, TEXT = 0xfff3f1ec, MUTED = 0xffa5a2ab, SKY = 0xff8cc8ff, AMBER = 0xffffc073, GREEN = 0xff8fe3b0, ROSE = 0xffff8f8f, INK = 0xff0b1020, SHEET = 0xfa14161e, EDGE = 0x24ffffff;
+    /** Anek, by Ek Type: Latin and Devanagari drawn as one family, so English and Hindi sit together. */
+    static Typeface BOLD = Typeface.create("sans-serif-medium", Typeface.NORMAL), PLAIN = Typeface.create("sans-serif", Typeface.NORMAL);
+    static void fonts(Context c) { try { PLAIN = c.getResources().getFont(R.font.anek); BOLD = c.getResources().getFont(R.font.anek_bold); } catch (RuntimeException ignored) { } }
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
     static GradientDrawable round(int color, float radius, int line) {
@@ -41,7 +43,7 @@ final class Ui {
 
     static LinearLayout column(Context c) { LinearLayout l = new LinearLayout(c); l.setOrientation(LinearLayout.VERTICAL); return l; }
     static LinearLayout row(Context c) { LinearLayout l = new LinearLayout(c); l.setGravity(Gravity.CENTER_VERTICAL); l.setBaselineAligned(false); return l; }
-    static LinearLayout card(Context c) { LinearLayout l = column(c); l.setBackground(round(CARD, dp(c, 20), LINE)); int p = dp(c, 18); l.setPadding(p, p, p, p); return l; }
+    static LinearLayout card(Context c) { LinearLayout l = column(c); l.setBackground(round(CARD, dp(c, 24), 0)); int p = dp(c, 18); l.setPadding(p, p, p, p); return l; }
 
     static TextView text(Context c, String s, float sp, int color, boolean bold) {
         TextView t = new TextView(c);
@@ -49,15 +51,17 @@ final class Ui {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTypeface(bold ? BOLD : PLAIN);
-        t.setLineSpacing(0, 1.12f);
+        t.setLineSpacing(0, 1.02f);
+        t.setIncludeFontPadding(false);
         return t;
     }
-    static TextView title(Context c, String s) { TextView t = text(c, s, 18, TEXT, true); if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true); return t; }
+    static TextView title(Context c, String s) { TextView t = text(c, s, 20, TEXT, true); if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true); return t; }
 
     static TextView button(Context c, String s, boolean main, View.OnClickListener click) {
-        TextView t = text(c, s, 16, main ? BG : TEXT, true);
+        TextView t = text(c, s, 16, main ? INK : TEXT, true);
+        t.setTextSize(17);
         t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(c, 50));
+        t.setMinHeight(dp(c, 52));
         t.setPadding(dp(c, 18), dp(c, 8), dp(c, 18), dp(c, 8));
         t.setBackground(press(main ? TEXT : RAISED, dp(c, 25), 0));
         t.setOnClickListener(click);
@@ -65,7 +69,7 @@ final class Ui {
         return t;
     }
     static TextView chip(Context c, String s, boolean on, View.OnClickListener click) {
-        TextView t = text(c, s, 15, on ? BG : TEXT, true);
+        TextView t = text(c, s, 16, on ? INK : TEXT, true);
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(c, 48));
         t.setPadding(dp(c, 16), dp(c, 6), dp(c, 16), dp(c, 6));
@@ -99,7 +103,9 @@ final class Ui {
         e.setHint(hint);
         e.setHintTextColor(MUTED);
         e.setTextColor(TEXT);
-        e.setTextSize(16);
+        e.setTextSize(17);
+        e.setTypeface(PLAIN);
+        e.setIncludeFontPadding(false);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         e.setImeOptions(EditorInfo.IME_ACTION_SEND);

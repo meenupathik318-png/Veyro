@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hands">Lets Veyro read your screen and tap, type and scroll in your apps, so it can do what you ask: write a message, play a video, look something up. It works only while carrying out your request, asks before sending, and never touches passwords, banking or payment apps.</string>
+    <string name="hands_short">Lets Veyro do things in your apps when you ask</string>
+</resources>

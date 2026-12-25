@@ -26,12 +26,17 @@ final class Voice implements RecognitionListener {
     private final Ear ear;
     private SpeechRecognizer recognizer;
     private boolean listening;
+    private static int ears;                                                              // how many of these are listening now
     private String soFar = "";
 
     Voice(Context c, Ear e) { context = c; ear = e; }
 
     static boolean allowed(Context c) { return c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
     boolean listening() { return listening; }
+    static boolean busy() { return ears > 0; }
+    static boolean speaking() { return mouth != null && ready && mouth.isSpeaking(); }
+    /** The wake word lets go of the microphone while someone talks to Veyro, and takes it back after. */
+    private void set(boolean on) { if (on != listening) { listening = on; ears += on ? 1 : -1; Companion.ears(); } }
 
     void listen() {
         hush();
@@ -40,23 +45,23 @@ final class Voice implements RecognitionListener {
         if (recognizer == null) { recognizer = SpeechRecognizer.createSpeechRecognizer(context); recognizer.setRecognitionListener(this); }
         String lang = App.get().language();
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
-                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName())
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, App.get().prefs.getBoolean("offline_speech", false));
         soFar = "";
-        listening = true;
+        set(true);
         recognizer.startListening(i);
     }
     void finish() { if (listening && recognizer != null) recognizer.stopListening(); }
-    void cancel() { listening = false; if (recognizer != null) recognizer.cancel(); }
-    void close() { listening = false; if (recognizer != null) { recognizer.destroy(); recognizer = null; } }
+    void cancel() { set(false); if (recognizer != null) recognizer.cancel(); }
+    void close() { set(false); if (recognizer != null) { recognizer.destroy(); recognizer = null; } }
 
     private static String first(Bundle b) { ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); return l == null || l.isEmpty() ? "" : l.get(0); }
     @Override public void onPartialResults(Bundle b) { String t = first(b); if (listening && !t.isEmpty()) { soFar = t; ear.partial(t); } }
-    @Override public void onResults(Bundle b) { if (!listening) return; listening = false; String t = first(b); if (t.isEmpty()) t = soFar; if (t.isEmpty()) ear.failed(""); else ear.heard(t); }
-    @Override public void onRmsChanged(float db) { ear.level((db + 2) / 12); }
+    @Override public void onResults(Bundle b) { if (!listening) return; set(false); String t = first(b); if (t.isEmpty()) t = soFar; if (t.isEmpty()) ear.failed(""); else ear.heard(t); }
+    @Override public void onRmsChanged(float db) { if (listening) ear.level((db + 2) / 12); }
     @Override public void onError(int code) {
         if (!listening) return;
-        listening = false;
+        set(false);
         if (!soFar.isEmpty() && (code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) { ear.heard(soFar); return; }
         switch (code) {
             case SpeechRecognizer.ERROR_NO_MATCH: case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: ear.failed(""); break;

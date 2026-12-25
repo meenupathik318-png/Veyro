@@ -1,0 +1,240 @@
+package in.veyro.app;
+
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
+import android.graphics.Bitmap;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Base64;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
+import in.veyro.core.Refused;
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+/** Looking at and touching other apps. Always called from a worker thread. Password fields are never read, touched or photographed. */
+final class Hands {
+    static final class Item {
+        AccessibilityNodeInfo node; String text = "", id = "", kind = "text"; final Rect box = new Rect(); boolean tap, type, on;
+        boolean says(Pattern p) { return p.matcher(text).find(); }
+        boolean named(String... ids) { for (String i : ids) if (id.equals(i)) return true; return false; }
+    }
+    static final class Seen {
+        String app = "", name = ""; boolean secret, keyboard; final List<Item> items = new ArrayList<>();
+        Item find(String regex) { Pattern p = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); for (Item i : items) if (i.says(p)) return i; return null; }
+        Item id(String... ids) { for (Item i : items) if (i.named(ids)) return i; return null; }
+        Item box() { Item best = null; for (Item i : items) if (i.type && (best == null || i.box.top > best.box.top)) best = i; return best; }
+        String lines() {
+            StringBuilder b = new StringBuilder("App: ").append(name.isEmpty() ? app : name).append(keyboard ? " (keyboard open)" : "").append('\n');
+            int n = 0;
+            for (Item i : items) {
+                n++;
+                if (b.length() > 7500) { b.append("(more below, scroll)\n"); break; }
+                b.append('[').append(n).append("] ").append(i.kind);
+                if (!i.text.isEmpty()) b.append(" \"").append(i.text.length() > 150 ? i.text.substring(0, 150) + "…" : i.text).append('"');
+                if (i.on) b.append(" (on)");
+                b.append('\n');
+            }
+            return n == 0 ? b.append("(nothing readable here, use look)").toString() : b.toString();
+        }
+    }
+    /** Apps where Veyro keeps its hands off, whatever the request. */
+    private static final Pattern MONEY = Pattern.compile("(?i)paisa|phonepe|paytm|bhim|upiapp|\\bupi\\b|\\bbank|banking|wallet|\\bpay\\b|cred\\.club|trading|zerodha|groww|upstox|crypto|coinbase|binance|razorpay|paypal|mobikwik|freecharge|authenticator|password|bitwarden|1password|lastpass|keepass");
+
+    private static VeyroAccess a() {
+        VeyroAccess a = VeyroAccess.on;
+        if (a == null) throw new Refused("I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again.");
+        return a;
+    }
+    static boolean ready() { return VeyroAccess.on != null; }
+    static void rest(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+
+    /** Waits until the screen has been quiet for a moment, at most `most` ms. */
+    static void settle(long most) {
+        long end = System.currentTimeMillis() + most;
+        rest(250);
+        while (System.currentTimeMillis() < end && System.currentTimeMillis() - VeyroAccess.changed < 420) rest(80);
+    }
+
+    // ---------------------------------------------------------------- looking
+    static Seen look() {
+        VeyroAccess a = a();
+        Seen s = new Seen();
+        AccessibilityNodeInfo root = null;
+        String me = a.getPackageName();
+        List<AccessibilityWindowInfo> w = a.getWindows();
+        for (AccessibilityWindowInfo x : w) {
+            if (x.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) s.keyboard = true;
+            if (x.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || root != null) continue;         // front first
+            AccessibilityNodeInfo r = x.getRoot();
+            if (r != null && !me.contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) root = r;
+        }
+        if (root == null) { root = a.getRootInActiveWindow(); if (root != null && me.contentEquals(root.getPackageName() == null ? "" : root.getPackageName()) && !BuildConfig.DEBUG) root = null; }
+        if (root == null) return s;
+        s.app = String.valueOf(root.getPackageName());
+        s.name = App.get().apps.name(s.app);
+        android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
+        walk(root, s, new Rect(0, 0, Math.max(m.widthPixels, 1), Math.max(m.heightPixels, m.widthPixels) + 400), new HashSet<String>(), 0);
+        return s;
+    }
+    private static String words(AccessibilityNodeInfo n) {
+        CharSequence t = n.getText(), d = n.getContentDescription();
+        String a = t == null ? "" : t.toString().trim(), b = d == null ? "" : d.toString().trim();
+        String hint = Build.VERSION.SDK_INT >= 26 && n.isEditable() && a.isEmpty() && n.getHintText() != null ? n.getHintText().toString() : "";
+        return (!a.isEmpty() ? a : !b.isEmpty() ? b : hint).replaceAll("\\s+", " ");
+    }
+    private static String inside(AccessibilityNodeInfo n, int depth) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < n.getChildCount() && b.length() < 170; i++) {
+            AccessibilityNodeInfo c = n.getChild(i);
+            if (c == null || c.isPassword() || !c.isVisibleToUser() || c.isClickable() || c.isEditable()) continue;
+            String t = words(c);
+            if (t.isEmpty() && depth < 6) t = inside(c, depth + 1);
+            if (!t.isEmpty() && b.indexOf(t) < 0) b.append(b.length() > 0 ? " · " : "").append(t);
+        }
+        return b.toString();
+    }
+    private static void walk(AccessibilityNodeInfo n, Seen s, Rect screen, Set<String> told, int depth) {
+        if (n == null || s.items.size() > 220 || depth > 60 || !n.isVisibleToUser()) return;
+        if (n.isPassword()) { s.secret = true; return; }
+        Item i = new Item();
+        n.getBoundsInScreen(i.box);
+        boolean seen = Rect.intersects(i.box, screen) && i.box.width() > 2 && i.box.height() > 2;
+        boolean click = n.isClickable() || n.isCheckable(), type = n.isEditable();
+        String t = words(n);
+        boolean took = false;
+        if (seen && (click || type || !t.isEmpty())) {
+            if (t.isEmpty() && click && !type) t = inside(n, 0);
+            String cls = String.valueOf(n.getClassName());
+            i.node = n; i.text = t; i.tap = click; i.type = type; i.on = n.isChecked() || (n.isSelected() && click);
+            i.kind = type ? "field" : n.isCheckable() ? "switch" : click ? (cls.contains("Image") ? "icon" : cls.contains("Button") ? "button" : "tap") : "text";
+            String id = n.getViewIdResourceName();
+            i.id = id == null ? "" : id.substring(id.indexOf('/') + 1);
+            String mark = t + i.box.centerX() / 8 + ":" + i.box.centerY() / 8;
+            if ((!t.isEmpty() || type || click) && told.add(mark)) { s.items.add(i); took = click && !type; }
+        }
+        for (int k = 0; k < n.getChildCount(); k++) {
+            AccessibilityNodeInfo c = n.getChild(k);
+            if (c == null) continue;
+            if (took && !c.isClickable() && !c.isEditable() && c.getChildCount() == 0 && i.text.contains(words(c))) { if (c.isPassword()) s.secret = true; continue; }      // its words are already on the button
+            walk(c, s, screen, told, depth + 1);
+        }
+    }
+    interface Wanted { Item in(Seen s); }
+    /** Keeps looking until something shows up. Null if it never does. */
+    static Item await(long ms, Wanted w) {
+        long end = System.currentTimeMillis() + ms;
+        do { Item i = w.in(look()); if (i != null) return i; rest(280); } while (System.currentTimeMillis() < end && !Job.stopped());
+        return null;
+    }
+
+    static void guard(Seen s) {
+        if (!s.app.isEmpty() && MONEY.matcher(s.app + " " + s.name).find()) throw new Refused("I keep my hands off payment, banking and password apps. That part is yours.");
+    }
+
+    // ---------------------------------------------------------------- touching
+    static boolean tap(Item i) {
+        guard(look());
+        Pointer.to(i.box.centerX(), i.box.centerY());
+        AccessibilityNodeInfo n = i.node;
+        for (int k = 0; n != null && k < 6; k++) { if (n.isPassword()) return false; if (n.isClickable() && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { settle(2600); return true; } n = n.getParent(); }
+        return touch(i.box.centerX(), i.box.centerY());
+    }
+    static boolean touch(float x, float y) {
+        Pointer.to(x, y);
+        Path p = new Path();
+        p.moveTo(x, y);
+        boolean ok = stroke(p, 60);
+        settle(2600);
+        return ok;
+    }
+    static boolean swipe(String way) {
+        a();
+        android.graphics.Point m = size();
+        float w = m.x, h = m.y, x = w / 2, y = h / 2;
+        Path p = new Path();
+        switch (way) {
+            case "up": p.moveTo(x, h * .32f); p.lineTo(x, h * .74f); break;
+            case "left": p.moveTo(w * .18f, y); p.lineTo(w * .84f, y); break;
+            case "right": p.moveTo(w * .82f, y); p.lineTo(w * .16f, y); break;
+            default: p.moveTo(x, h * .74f); p.lineTo(x, h * .30f);
+        }
+        boolean ok = stroke(p, 320);
+        settle(1600);
+        return ok;
+    }
+    static boolean fling(float x1, float y1, float x2, float y2, long ms) { Path p = new Path(); p.moveTo(x1, y1); p.lineTo(x2, y2); boolean ok = stroke(p, ms); settle(1200); return ok; }
+    static android.graphics.Point size() { android.graphics.Point p = new android.graphics.Point(); a().getSystemService(android.view.WindowManager.class).getDefaultDisplay().getRealSize(p); return p; }
+
+    private static boolean stroke(final Path p, final long ms) {
+        final VeyroAccess a = a();
+        final CountDownLatch done = new CountDownLatch(1);
+        final boolean[] ok = {false};
+        Companion.through(true);                                                          // Veyro's own panel must not catch the touch
+        rest(40);
+        boolean sent = a.dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, ms)).build(), new AccessibilityService.GestureResultCallback() {
+            @Override public void onCompleted(GestureDescription g) { ok[0] = true; done.countDown(); }
+            @Override public void onCancelled(GestureDescription g) { done.countDown(); }
+        }, App.MAIN);
+        try { if (sent) done.await(ms + 2500, TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        Companion.through(false);
+        return ok[0];
+    }
+
+    static boolean write(Item i, String text) {
+        guard(look());
+        if (i.node.isPassword()) throw new Refused("That's a password box. I never type into those.");
+        Pointer.to(i.box.centerX(), i.box.centerY());
+        i.node.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+        if (!i.node.isFocused()) i.node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        Bundle b = new Bundle();
+        b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+        boolean ok = i.node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+        settle(1200);
+        return ok;
+    }
+    static boolean enter(Item i) {
+        boolean ok = Build.VERSION.SDK_INT >= 30 && i.node.refresh() && i.node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId());
+        settle(3000);
+        return ok;
+    }
+    static void back() { a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); settle(1500); }
+    static void home() { a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME); settle(1500); }
+    static void recents() { a().performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS); rest(500); settle(1800); }
+    static boolean global(int action) { return a().performGlobalAction(action); }
+
+    // ---------------------------------------------------------------- a picture, Android 11 and newer
+    static String picture() {
+        if (Build.VERSION.SDK_INT < 30) return null;
+        final VeyroAccess a = a();
+        if (look().secret) return null;
+        Companion.hide(true);
+        rest(120);
+        final CountDownLatch done = new CountDownLatch(1);
+        final Bitmap[] got = {null};
+        a.takeScreenshot(android.view.Display.DEFAULT_DISPLAY, App.WORK, new AccessibilityService.TakeScreenshotCallback() {
+            @Override public void onSuccess(AccessibilityService.ScreenshotResult r) {
+                try { Bitmap h = Bitmap.wrapHardwareBuffer(r.getHardwareBuffer(), r.getColorSpace()); if (h != null) got[0] = h.copy(Bitmap.Config.ARGB_8888, false); } finally { r.getHardwareBuffer().close(); done.countDown(); }
+            }
+            @Override public void onFailure(int code) { done.countDown(); }
+        });
+        try { done.await(4, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        Companion.hide(false);
+        return got[0] == null ? null : jpeg(got[0]);
+    }
+    static String jpeg(Bitmap b) {
+        float s = Math.min(1f, 1300f / Math.max(b.getWidth(), b.getHeight()));
+        Bitmap small = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * s), Math.round(b.getHeight() * s), true);
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        small.compress(Bitmap.CompressFormat.JPEG, 74, o);
+        return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+    }
+}

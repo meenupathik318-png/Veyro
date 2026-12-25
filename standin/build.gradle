@@ -1,0 +1,8 @@
+// A pretend chat app, only for testing Veyro's hands on virtual phones. It is never published.
+plugins { id 'com.android.application' }
+android {
+    namespace 'in.veyro.standin'
+    compileSdk 36
+    defaultConfig { applicationId 'in.veyro.standin'; minSdk 26; targetSdk 36; versionCode 1; versionName '1' }
+    lint { checkReleaseBuilds false; abortOnError false }
+}

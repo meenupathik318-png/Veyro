@@ -35,6 +35,7 @@ public final class App extends Application {
     @Override public void onCreate() {
         super.onCreate();
         me = this;
+        Ui.fonts(this);
         Understander.Clock clock = new Understander.Clock() { @Override public long now() { return System.currentTimeMillis(); } };
         File dir = getFilesDir();
         store = new LocalStore(new File(dir, "memory.json"), clock);
@@ -59,8 +60,16 @@ public final class App extends Application {
 
     String language() { return prefs.getString("language", "en-IN"); }
     boolean speaks() { return prefs.getBoolean("speak", true); }
-    boolean handsFree() { return prefs.getBoolean("hands_free", false); }
-    boolean bubble() { return prefs.getBoolean("bubble", false); }
+    boolean handsFree() { return prefs.getBoolean("hands_free", true); }
+    /** Stays on the screen as an orb, like an assistant. */
+    boolean ready() { return prefs.getBoolean("ready", prefs.getBoolean("bubble", false)); }
+    boolean wakes() { return prefs.getBoolean("wake", true); }
+    /** What to call you: from "my name is ...", or typed in Settings. */
+    String name() {
+        String n = prefs.getString("name", "");
+        if (n.isEmpty()) for (String f : store.facts()) if (f.toLowerCase().matches("my name is \\S+.{0,30}")) { n = f.substring(11).trim(); break; }
+        return n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1);
+    }
     /** The YouTube video you shared last. */
     String video() { return prefs.getString("video", ""); }
     boolean calm() { return prefs.getBoolean("calm", false); }

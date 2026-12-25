@@ -41,6 +41,10 @@ public final class Cloud {
     /** For tests: talk to another address. */
     public Cloud at(String name, String url) { bases.put(name, url); return this; }
 
+    private String pinned;
+    /** For tests: use exactly this model. */
+    public Cloud pin(String model) { pinned = model; return this; }
+
     public boolean configured() { for (String p : PROVIDERS) if (has(p)) return true; return false; }
     public boolean has(String provider) { String k = keys.key(provider); return k != null && !k.isEmpty(); }
     public synchronized void forgetTrouble() { resting.clear(); have.clear(); why = ""; }
@@ -48,11 +52,25 @@ public final class Cloud {
     private boolean awake(String name) { Long until = resting.get(name); return until == null || System.currentTimeMillis() >= until; }
     private void rest(String name, long seconds) { resting.put(name, System.currentTimeMillis() + seconds * 1000); }
 
+    /** Milliseconds until a resting model for this job is usable again; 0 if one is ready or none exists. */
+    public synchronized long nextIn(String job) {
+        long best = Long.MAX_VALUE, now = System.currentTimeMillis();
+        if (pinned != null) return Math.max(0, (resting.containsKey(pinned) ? resting.get(pinned) : 0) - now);
+        for (String p : PROVIDERS) if (has(p) && MODELS.get(p + " " + job) != null) for (String m : MODELS.get(p + " " + job)) {
+            if (have.get(p) != null && !have.get(p).contains(m)) continue;
+            long t = Math.max(resting.containsKey(p) ? resting.get(p) : 0, resting.containsKey(m) ? resting.get(m) : 0) - now;
+            if (t <= 0) return 0;
+            best = Math.min(best, t);
+        }
+        return best == Long.MAX_VALUE ? 0 : best;
+    }
+
     private synchronized List<String[]> choices(String job) {
         List<String[]> out = new ArrayList<>();
         for (String p : PROVIDERS) {
             String[] want = MODELS.get(p + " " + job);
             if (want == null || !has(p) || !awake(p)) continue;
+            if (pinned != null) { if (awake(pinned)) out.add(new String[]{p, pinned}); continue; }
             List<String> can = have.get(p), use = new ArrayList<>();
             for (String m : want) if (can == null || can.contains(m)) use.add(m);
             if (use.isEmpty()) {                                                          // every name we know was retired: take a lookalike
@@ -78,7 +96,7 @@ public final class Cloud {
         } catch (IOException | IllegalArgumentException e) { throw new Refused("I couldn't reach the internet to check that key."); }
     }
     private void discover() {
-        for (String p : PROVIDERS) if (has(p) && !have.containsKey(p)) { try { check(p, keys.key(p)); } catch (Refused ignored) { } }
+        if (pinned == null) for (String p : PROVIDERS) if (has(p) && !have.containsKey(p)) { try { check(p, keys.key(p)); } catch (Refused ignored) { } }
     }
 
     static final class Answer { int code; String body; }

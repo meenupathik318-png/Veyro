@@ -23,9 +23,9 @@ public final class MainActivity extends Activity implements App.OnChange {
     private static final String[] KEYS = {"home", "focus", "block", "memory", "settings"}, NAMES = {"Home", "Focus", "Block", "Memory", "Settings"};
     private static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_timer, R.drawable.ic_block, R.drawable.ic_memory, R.drawable.ic_settings};
     private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage()};
-    private final LinearLayout[] tabs = new LinearLayout[5];
+    private final LinearLayout[] tabs = new LinearLayout[5];                                // no tab for Block: it opens from Focus
     private FrameLayout body;
-    private int at = -1;
+    private int at = -1, top;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -43,10 +43,11 @@ public final class MainActivity extends Activity implements App.OnChange {
         LinearLayout bar = Ui.row(this);
         bar.setBackgroundColor(Ui.CARD);
         for (int i = 0; i < 5; i++) {
+            if (i == 2) continue;
             final int n = i;
             LinearLayout t = Ui.column(this);
             t.setGravity(Gravity.CENTER);
-            t.setMinimumHeight(Ui.dp(this, 60));
+            t.setMinimumHeight(Ui.dp(this, 62));
             t.setBackground(Ui.press(0, Ui.dp(this, 16), 0));
             ImageView v = new ImageView(this);
             v.setImageResource(ICONS[i]);
@@ -67,7 +68,9 @@ public final class MainActivity extends Activity implements App.OnChange {
         all.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets i) {
                 boolean typing = typing(i);
-                body.setPadding(left(i), top(i), right(i), typing ? bottom(i) : 0);
+                top = top(i);
+                body.setPadding(left(i), at == 0 ? 0 : top, right(i), typing ? bottom(i) : 0);       // the sky on Home goes right up to the edge
+                if (pages[0].view != null) ((HomePage) pages[0]).room(top);
                 foot.setPadding(left(i), 0, right(i), typing ? 0 : bottom(i));
                 foot.setVisibility(typing ? View.GONE : View.VISIBLE);                        // more room while you type
                 return i;
@@ -94,26 +97,30 @@ public final class MainActivity extends Activity implements App.OnChange {
         if (at >= 0) pages[at].hidden();
         at = n;
         if (pages[n].view == null) pages[n].view = pages[n].build(this);
+        body.setPadding(body.getPaddingLeft(), n == 0 ? 0 : top, body.getPaddingRight(), body.getPaddingBottom());
+        if (n == 0) ((HomePage) pages[0]).room(top);
         body.removeAllViews();
         body.addView(pages[n].view, new FrameLayout.LayoutParams(-1, -1));
         for (int i = 0; i < 5; i++) {
-            int c = i == n ? Ui.SKY : Ui.MUTED;
+            if (tabs[i] == null) continue;
+            int c = i == (n == 2 ? 1 : n) ? Ui.SKY : Ui.MUTED;
             ((ImageView) tabs[i].getChildAt(0)).setImageTintList(ColorStateList.valueOf(c));
             ((TextView) tabs[i].getChildAt(1)).setTextColor(c);
-            tabs[i].setSelected(i == n);
+            tabs[i].setSelected(i == (n == 2 ? 1 : n));
         }
         pages[n].shown();
     }
 
     @Override public void changed() { if (at >= 0 && visible) pages[at].refresh(); }
-    @Override public void onBackPressed() { if (at != 0) show(0); else super.onBackPressed(); }
+    @Override public void onBackPressed() { if (at == 2) show(1); else if (at != 0) show(0); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("at", at); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); for (Page p : pages) p.view = null; int n = at; pages[n].hidden(); at = -1; show(n); }
     @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Companion.screens(this); App.get().pc.soon(true); }
     @Override protected void onResume() { super.onResume(); if (at >= 0) pages[at].shown(); }
     @Override protected void onStop() { super.onStop(); showing--; visible = showing > 0; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
     @Override protected void onDestroy() { ((HomePage) pages[0]).close(); super.onDestroy(); }
-    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (code == 1) ((HomePage) pages[0]).micAnswer(r.length > 0 && r[0] == 0); else if (at >= 0) pages[at].refresh(); }
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { Companion.update(this);
+        if (code == 1) ((HomePage) pages[0]).micAnswer(r.length > 0 && r[0] == 0); else if (at >= 0) pages[at].refresh(); }
     @Override protected void onActivityResult(int code, int result, Intent d) { if (code == 5 && result == RESULT_OK) { App.get().prefs.edit().putBoolean("block_sites", true).apply(); Companion.update(this); } if (at >= 0) pages[at].refresh(); }
 
     /** Asked the first time there's something to show, not at the start. */
@@ -145,9 +152,9 @@ public final class MainActivity extends Activity implements App.OnChange {
     }
     static LinearLayout page(Activity a, String title) {
         LinearLayout l = Ui.column(a);
-        TextView t = Ui.text(a, title, 28, Ui.TEXT, true);
+        TextView t = Ui.text(a, title, 34, Ui.TEXT, true);
         if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
-        t.setPadding(Ui.dp(a, 4), 0, 0, 0);
+        t.setPadding(Ui.dp(a, 4), Ui.dp(a, 10), 0, Ui.dp(a, 2));
         l.addView(t);
         return l;
     }

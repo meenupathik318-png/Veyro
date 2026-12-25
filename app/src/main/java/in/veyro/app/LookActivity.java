@@ -9,9 +9,9 @@ import android.os.Bundle;
 
 /** Android's own "allow screen capture?" question. You're asked every time, and one picture is taken. */
 public final class LookActivity extends Activity {
-    static void start(Activity from, String question) {
+    static void start(android.content.Context from, String question) {
         from.startActivity(new Intent(from, LookActivity.class).putExtra("question", question).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        if (from instanceof MainActivity) from.moveTaskToBack(true); else from.finish();
+        if (from instanceof MainActivity) ((Activity) from).moveTaskToBack(true); else if (from instanceof TalkActivity) ((Activity) from).finish(); else if (Companion.sheet() != null) Companion.shut();
     }
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);

@@ -16,7 +16,7 @@ final class FocusPage extends MainActivity.Page {
     private MainActivity a;
     private RingView ring;
     private LinearLayout controls, tasks, week, plans;
-    private TextView goal;
+    private TextView goal, blocked;
     private String drawn = "";
     private int minutes = 25;
     private String strict = FocusEngine.EASY;
@@ -30,12 +30,26 @@ final class FocusPage extends MainActivity.Page {
         LinearLayout l = MainActivity.page(a, "Focus");
         ring = new RingView(a);
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        int size = Math.min(Ui.dp(a, 260), (int) (Math.min(m.widthPixels, m.heightPixels) * .66f));
+        int size = Math.min(Ui.dp(a, 330), (int) (Math.min(m.widthPixels, m.heightPixels) * .8f));
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(size, size);
         rp.gravity = Gravity.CENTER_HORIZONTAL;
         l.addView(ring, rp);
         controls = Ui.column(a);
         l.addView(controls, Ui.wide(a, 16));
+        LinearLayout k = Ui.row(a);
+        k.setBackground(Ui.press(Ui.CARD, Ui.dp(a, 24), 0));
+        k.setPadding(Ui.dp(a, 18), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
+        LinearLayout kw = Ui.column(a);
+        kw.addView(Ui.text(a, "Apps and websites to block", 17, Ui.TEXT, true));
+        blocked = Ui.text(a, "", 15, Ui.MUTED, false);
+        kw.addView(blocked);
+        k.addView(kw, Ui.share());
+        android.widget.ImageView n = new android.widget.ImageView(a);
+        n.setImageResource(R.drawable.ic_next);
+        n.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.MUTED));
+        k.addView(n, new LinearLayout.LayoutParams(Ui.dp(a, 24), Ui.dp(a, 24)));
+        k.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { a.open("block"); } });
+        l.addView(k, Ui.wide(a, 22));
         LinearLayout t = Ui.card(a);
         t.addView(Ui.title(a, "Tasks"));
         tasks = Ui.column(a);
@@ -97,6 +111,8 @@ final class FocusPage extends MainActivity.Page {
         }
         if (!s.active && !s.tasks.isEmpty()) tasks.addView(Ui.text(a, "Start a session to tick these off.", 14, Ui.MUTED, false));
         week(f);
+        int na = f.blockedApps().size(), ns = App.get().prefs.getBoolean("block_sites", false) ? f.blockedSites().size() : 0;
+        blocked.setText(na + ns == 0 ? "Nothing chosen yet" : (na == 1 ? "1 app" : na + " apps") + (ns == 0 ? "" : " and " + ns + (ns == 1 ? " website" : " websites")) + " during focus");
         plans.removeAllViews();
         List<Map<String, Object>> all = f.schedules();
         if (all.isEmpty()) plans.addView(Ui.text(a, "Say or type: \u201cschedule focus every weekday at 6 pm for 45 minutes\u201d.", 15, Ui.MUTED, false));
@@ -158,7 +174,7 @@ final class FocusPage extends MainActivity.Page {
         long g = (Long) f.pref("goal_min");
         int streak = f.streak(), most = (int) g;
         for (int v : m) most = Math.max(most, v);
-        goal.setText((m[6] == 0 ? "Nothing yet today" : FocusEngine.mins(m[6] * 60) + " today") + " · goal " + FocusEngine.mins(g * 60) + (streak > 0 ? " · " + streak + "-day streak" : ""));
+        goal.setText((m[6] == 0 ? "Nothing yet today" : FocusEngine.mins(m[6] * 60) + " today") + ", goal " + FocusEngine.mins(g * 60) + (streak > 0 ? ". " + streak + "-day streak" : ""));
         week.removeAllViews();
         String[] names = {"S", "M", "T", "W", "T", "F", "S"};
         int today = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;

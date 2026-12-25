@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+project(wake C)
+add_library(wake SHARED wake.c)
+target_link_libraries(wake m)
+target_link_options(wake PRIVATE -Wl,--gc-sections -Wl,-s)

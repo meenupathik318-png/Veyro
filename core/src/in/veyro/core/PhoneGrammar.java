@@ -13,6 +13,7 @@ final class PhoneGrammar {
             TORCH = Text.p("^(?:turn|switch|put) (on|off)(?: the| my)? (?:torch|flash ?light)$|^(?:turn |switch )?(?:the |my )?(?:torch|flash ?light)(?: (on|off))?$|^(?:torch|flash ?light) (jalao|chalu karo|band karo|bujhao|off karo|on karo)$|^(open|start|close|stop) (?:the |my )?(?:torch|flash ?light)$"),
             CALL = Text.p("^(?:call|phone|ring|dial)(?: up)? (?!it\\b|the\\b|this\\b|that\\b|of duty)(.+?)(?: on (whatsapp))?$|^(.+?) ko (?:call|phone) (?:karo|lagao|kar do|laga do)$"),
             TEXT = Text.p("^(?:send (?:a )?(?:message|text|whatsapp)(?: message)? to|text|message|whatsapp) (.+?)(?: (?:saying|that says|that|:)|:) (.+)$"),
+            TEXT_HI = Text.p("^(?:whatsapp (?:pe|par|me|mein) )?(.{2,40}?) ko (?:whatsapp (?:pe|par|me|mein) )?(?:message|msg|whatsapp|text) (?:karo|kar do|kardo|bhejo|bhej do|likho|likh do)(?: ki| ke| that|:|,)? (.+)$|^whatsapp (?:pe|par|me|mein) (.{2,40}?) ko (.+?) (?:bhejo|bhej do|bhejdo|likho|likh do|bol do|bolo)$"),
             ALARM = Text.p("^(?:set|put|make)(?: an| the| me an)? alarm (?:for|at) (.+)$|^wake me(?: up)? (at .+)$"),
             BRIGHT = Text.p("^(?:set |turn |make )?(?:the )?(?:screen )?brightness (?:to |at )?(\\d{1,3}|up|down|max|full)(?: ?%| percent)?$|^(increase|decrease|raise|lower|reduce) (?:the )?(?:screen )?brightness$"),
             DND = Text.p("^(?:turn|switch) (on|off) (?:do not disturb|dnd|silent mode)$|^(?:do not disturb|dnd)(?: (on|off))?$"),
@@ -39,7 +40,8 @@ final class PhoneGrammar {
             String w = Rx.or(Rx.first(m), "on").toLowerCase();
             return new Act("torch", "on", !w.matches("(?:off|b|close|stop).*"));
         }
-        if ((m = TEXT.matcher(t)).matches()) return new Act("send_text", "who", m.group(1), "text", m.group(2), "app", t.toLowerCase().contains("whatsapp") ? "whatsapp" : "sms");
+        if ((m = TEXT.matcher(t)).matches()) return new Act("send_text", "who", m.group(1), "text", m.group(2), "app", t.toLowerCase().contains("sms") ? "sms" : "whatsapp");
+        if ((m = TEXT_HI.matcher(t)).matches()) return new Act("send_text", "who", Rx.or(m.group(1), m.group(3)), "text", Rx.or(m.group(2), m.group(4)), "app", "whatsapp");
         if ((m = CALL.matcher(t)).matches()) return new Act("call", "who", Rx.or(m.group(1), m.group(3)), "app", m.group(2));
         if ((m = ALARM.matcher(t)).matches()) {
             String when = Rx.first(m);

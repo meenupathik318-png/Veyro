@@ -25,20 +25,25 @@ public final class SelfTest extends Instrumentation {
     private String said;
     private boolean fine;
 
-    @Override public void onCreate(Bundle b) { super.onCreate(b); start(); }
+    @Override public void onCreate(Bundle b) { super.onCreate(b); if (b != null) args = b; start(); }
 
     private void check(String name, boolean ok, Object got) { if (!ok) failed++; android.util.Log.i("Veyro", (ok ? "ok " : "FAIL ") + name + (ok ? "" : " -> " + got)); log.append(ok ? "ok    " : "FAIL  ").append(name).append(ok ? "" : "  -> " + got).append('\n'); }
     private void rest(int ms) { SystemClock.sleep(ms); }
 
+    private int limit = 15;
     private String tell(final String text) {
         said = ""; waiting = false;
         runOnMainSync(new Runnable() { @Override public void run() {
-            Brain.handle(screen, text, new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { waiting = true; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } });
+            Brain.handle(getTargetContext(), text, new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { waiting = true; } @Override public void working(boolean on) { waiting |= on; } @Override public Job.Watcher watcher() { return yes; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } });
         } });
-        for (int i = 0; i < 60 && waiting && said.isEmpty(); i++) rest(250);
+        for (int i = 0; i < limit * 4 && waiting && said.isEmpty(); i++) rest(250);
         return said;
     }
     private volatile boolean waiting;
+    private final List<String> questions = java.util.Collections.synchronizedList(new ArrayList<String>());
+    private volatile boolean say = true;
+    /** Answers Veyro's own questions the way a person would. */
+    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void question(String t, String y) { questions.add(t); Job.reply(say); } };
 
     /** A pretend AI on this phone, so the whole path is tested without anyone's key. */
     private final List<String> asked = java.util.Collections.synchronizedList(new ArrayList<String>());
@@ -93,7 +98,7 @@ public final class SelfTest extends Instrumentation {
         front();
         check("asks about the video", tell("what does he say at 2:30").contains("engines"), said);
         final int before = asked.size();
-        runOnMainSync(new Runnable() { @Override public void run() { Brain.handle(screen, "what's on my screen", new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { } @Override public void veyro(String t, boolean ok) { said = t; } }); } });
+        runOnMainSync(new Runnable() { @Override public void run() { Brain.handle(screen, "what's on my screen", new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { } @Override public void working(boolean on) { } @Override public Job.Watcher watcher() { return yes; } @Override public void veyro(String t, boolean ok) { said = t; } }); } });
         boolean saw = false;
         for (int i = 0; i < 40 && !saw; i++) { rest(500); saw = String.valueOf(app.store.talk(1)).contains("home screen"); }
         check("looks at the screen", saw && asked.get(asked.size() - 1).length() > 15000, app.store.talk(1) + " " + (asked.size() - before));
@@ -104,6 +109,93 @@ public final class SelfTest extends Instrumentation {
         check("no connection is said plainly", tell("motivate me again").contains("internet") && !fine, said);
         page("settings");
     }
+
+    private void command(String c) throws Exception {
+        android.os.ParcelFileDescriptor p = getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).executeShellCommand(c);
+        try (InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(p)) { while (in.read() >= 0) { } }
+    }
+    private void hands(App app) throws Exception {
+        command("settings put secure enabled_accessibility_services in.veyro.app/in.veyro.app.VeyroAccess");
+        command("settings put secure accessibility_enabled 1");
+        for (int i = 0; i < 40 && !Hands.ready(); i++) rest(250);
+        check("hands switch on", Hands.ready(), "off");
+        if (!Hands.ready()) return;
+        limit = 60;
+        Skills.chatApp = "in.veyro.standin";
+        say = true;
+        check("message by voice words", tell("whatsapp pe amritansh ko hi kya kar raha hai bhejo").contains("Sent") && said.contains("Amritansh Test") && said.contains("hi kya kar raha hai"), said);
+        check("it asked before sending", questions.size() == 1 && questions.get(0).contains("Amritansh Test"), questions);
+        picture("chat");
+        say = false;
+        check("no means not sent", tell("message Papa saying aaj late aaunga").contains("didn't send"), said);
+        say = true;
+        check("a name nobody has", tell("message Zubeida saying hello there").contains("couldn't find") && !fine, said);
+        command("am start -n in.veyro.standin/.Chats");
+        rest(1500);
+        check("taps by name", tell("tap Study group").contains("Tapped") && fine, said);
+        check("types", tell("type padh lo sab").contains("Typed") && fine, said);
+        Hands.Seen s = Hands.look();
+        check("sees the screen", s.lines().contains("padh lo sab") && s.lines().contains("Send"), s.lines());
+        String pic = Hands.picture();
+        check("takes a picture without asking (Android 11+)", (pic != null && pic.length() > 8000) == (android.os.Build.VERSION.SDK_INT >= 30), pic == null ? "none" : pic.length());
+        check("closes an app", tell("close Chat stand-in").toLowerCase().contains("chat stand-in"), said);
+        log.append("      close: ").append(said).append('\n');
+        Hands.home();
+        app.prefs.edit().putBoolean("ready", true).apply();
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.update(getTargetContext()); } });
+        rest(1500);
+        picture("orb");
+        getTargetContext().startActivity(new Intent(getTargetContext(), TalkActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        rest(2500);
+        check("the panel stays over other apps", Companion.open(), "closed");
+        picture("panel");
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
+        rest(800);
+        check("back to the orb", !Companion.open(), "open");
+        log.append("      listening for its name: ").append(Companion.listeningForName()).append('\n');
+        wake();
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.sheet(); } });
+        limit = 15;
+    }
+
+    private void wake() throws Exception {
+        check("wake word engine loads", Wake.available(), "no");
+        for (String f : getTargetContext().getAssets().list("wake")) {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            try (InputStream in = getTargetContext().getAssets().open("wake/" + f)) { for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+            byte[] d = o.toByteArray();
+            short[] x = new short[d.length / 2];
+            java.nio.ByteBuffer.wrap(d).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(x);
+            long t = SystemClock.elapsedRealtimeNanos();
+            int n = Wake.count(x), want = Integer.parseInt(f.replaceAll("\\D", ""));
+            check("wake clip " + f, n == want, n);
+            log.append(String.format(java.util.Locale.US, "      %.1f%% of a core\n", (SystemClock.elapsedRealtimeNanos() - t) / 1e7 / (x.length / 16000.0)));
+        }
+    }
+
+    /** With a real language model, when the build has one: the whole spoken request, planned and carried out. */
+    private void real(App app) throws Exception {
+        String token = args.getString("token", ""), model = args.getString("model", "");
+        if (token.isEmpty() || !Hands.ready()) { log.append("      no real AI in this run\n"); return; }
+        app.keys.put("gemini", token);
+        app.cloud.at("gemini", "https://models.github.ai/inference").pin(model);
+        limit = 330;
+        say = true;
+        Skills.chatApp = "in.veyro.standin";
+        log.append("      AI: ").append(tell("yaar aaj padhai ka mood nahi hai")).append('\n');
+        check("real AI answers", fine && said.length() > 8, said);
+        long t = SystemClock.elapsedRealtime();
+        questions.clear();
+        tell(args.getString("big", "hey bot, Vero. So what you do is you open WhatsApp and search for AMRITANSH, and there you type hi क्या कर रहा है मैसेज, एंड फिर उसके बाद यूट्यूब खोल के एक दो रीलें स्क्रॉल करके उससे हटा दो. उसके बाद ओपन करो गूगल, उसमें सर्च करो ट्रीटफ्लिक्स. उसके बाद वहाँ पे देखो कि सबसे बेस्ट और अफोर्डेबल प्रोडक्ट कौन सा है."));
+        log.append("      THE BIG ONE (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append('\n');
+        check("the message part worked", said.contains("Amritansh Test"), said);
+        picture("big");
+        app.keys.put("gemini", "");
+        app.cloud.pin(null);
+        limit = 15;
+    }
+    private Bundle args = new Bundle();
 
     private void sites(App app) throws Exception {
         boolean online = resolves("example.com") && resolves("m.youtube.com");
@@ -128,7 +220,7 @@ public final class SelfTest extends Instrumentation {
     }
     private void picture(String name) throws Exception {
         rest(900);
-        Bitmap b = getUiAutomation().takeScreenshot();
+        Bitmap b = getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).takeScreenshot();
         if (b == null) return;
         try (FileOutputStream o = new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null), name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 90, o); }
     }
@@ -180,6 +272,7 @@ public final class SelfTest extends Instrumentation {
 
         final App app = App.get();
         front();
+        check("hands are off to start with", !Hands.ready(), "on");
         picture("home-empty");
         check("time", tell("what time is it").startsWith("It's "), said);
         check("volume", tell("set volume to 40").contains("40") && fine, said);
@@ -191,7 +284,7 @@ public final class SelfTest extends Instrumentation {
         check("Hindi", tell("कितने बजे हैं").startsWith("It's "), said);
         check("status", tell("battery status").startsWith("Battery"), said);
         check("unknown app", !tell("open zzyzx planner").isEmpty() && !fine, said);
-        check("not possible is said plainly", tell("take a screenshot").contains("can't") && !fine, said);
+        check("not possible is said plainly", tell("take a screenshot").contains("need my hands") && !fine, said);
         check("asks before clearing", tell("clear all reminders").contains("Say yes"), said);
         check("cancelled", tell("no").contains("cancelled") && app.store.reminders().size() == 1, said);
         check("confirmed", !tell("clear all reminders").isEmpty() && tell("yes").contains("deleted") && app.store.reminders().isEmpty(), said);
@@ -222,6 +315,10 @@ public final class SelfTest extends Instrumentation {
         page("block");
         page("memory");
 
+        hands(app);
+        real(app);
+        front();
+
         // blocking a real app: any one that has an icon and isn't essential
         String victim = null;
         for (String p : app.apps.all().keySet()) if (!app.apps.untouchable().contains(p) && !p.contains("google.android.gms") && getTargetContext().getPackageManager().getLaunchIntentForPackage(p) != null && (victim == null || p.contains("deskclock") || p.contains("calendar"))) victim = p;
@@ -234,7 +331,7 @@ public final class SelfTest extends Instrumentation {
         getTargetContext().startActivity(getTargetContext().getPackageManager().getLaunchIntentForPackage(victim).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         boolean covered = false;
         for (int i = 0; i < 24 && !covered; i++) { rest(500); covered = Companion.covering.equals(victim); }
-        check("covered " + victim, covered, Companion.covering);
+        check("covered " + victim, covered, Companion.covering + " front " + VeyroAccess.front);
         picture("blocked");
         getTargetContext().startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         for (int i = 0; i < 16 && !Companion.covering.isEmpty(); i++) rest(500);

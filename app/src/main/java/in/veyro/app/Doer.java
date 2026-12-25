@@ -43,6 +43,7 @@ import java.util.Map;
 final class Doer {
     private Doer() {}
     private static int depth;
+    static final String NEEDS = "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again.";
 
     /** A yes is needed first for things that delete more than one item. */
     static String question(Act a) {
@@ -68,7 +69,7 @@ final class Doer {
         m.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
     }
 
-    static String run(Activity c, Act a) {
+    static String run(Context c, Act a) {
         App app = App.get();
         FocusEngine f = app.focus;
         LocalStore store = app.store;
@@ -77,7 +78,7 @@ final class Doer {
         switch (a.tool) {
             case "reply": return a.str("text");
             case "stop": Voice.hush(); return "";
-            case "help": return "Ask me anything, or try: open WhatsApp. Search weather in Delhi. Start a 25 minute focus. Block Instagram. Remind me at 6 pm to call mom. Remember my locker is 12. Torch on. Set an alarm for 7. Call papa.";
+            case "help": return "Ask me anything, or try: message mummy on WhatsApp, saying I'm on my way. Play a song on YouTube. What's on my screen? Reply to this chat. Search weather in Delhi. Start a 25 minute focus. Block Instagram. Remind me at 6 pm to call mom. Remember my locker is 12. Torch on. Set an alarm for 7. Call papa.";
 
             // ---- apps and web
             case "open_application": case "switch_window": {
@@ -109,11 +110,11 @@ final class Doer {
                 return "Here are your downloads.";
             case "show_desktop": case "minimize_window": go(c, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)); return "";
             case "phone_key":
-                if (a.str("key").equals("recents")) throw new Refused("I can't open recent apps in this version.");
+                if (a.str("key").equals("recents")) throw new Refused(NEEDS);
                 go(c, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
                 return "";
             case "close_application": case "close_window":
-                throw new Refused("Android doesn't let one app close another. Swipe it away from recent apps.");
+                throw new Refused(NEEDS);
 
             // ---- sound, light and the phone itself
             case "set_volume": sound.setStreamVolume(music, Math.round(a.num("level", 50) * most / 100f), 0); return "Volume " + a.num("level", 50) + " percent.";
@@ -160,9 +161,8 @@ final class Doer {
             case "call": { String[] p = person(c, a.str("who")); go(c, new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", p[1], null))); return "Here's " + p[0] + ". Press call."; }
             case "send_text": {
                 String[] p = person(c, a.str("who"));
-                if (a.str("app").equals("whatsapp")) {
-                    String n = p[1].replaceAll("[^0-9+]", "").replaceAll("^0+", "");
-                    n = n.startsWith("+") ? n.substring(1) : n.length() == 10 ? "91" + n : n;
+                if (!a.str("app").equals("sms") && (app.apps.all().containsKey("com.whatsapp") || app.apps.all().containsKey("com.whatsapp.w4b"))) {
+                    String n = international(p[1]);
                     web(c, "https://wa.me/" + n + "?text=" + Uri.encode(a.str("text")));
                 } else go(c, new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", p[1], null)).putExtra("sms_body", a.str("text")));
                 return "Your message to " + p[0] + " is ready. Check it and press send.";
@@ -254,19 +254,20 @@ final class Doer {
             case "show_block_list": { List<String> l = new ArrayList<>(); for (String p : f.blockedApps()) l.add(app.apps.name(p)); return l.isEmpty() ? "Your block list is empty." : "Blocked during focus: " + join(l) + "."; }
 
             // ---- not on the phone yet: say so plainly
+            case "do_on_phone": case "watch_shorts": case "reply_chat": throw new Refused(NEEDS);
             case "on_pc": case "summarise_video": case "ask_video": case "find_in_video": throw new Refused("That can't be a step in a routine yet. Say it by itself.");
-            case "take_screenshot": throw new Refused("I can't take screenshots in this version. Press power and volume down together.");
-            case "lock_pc": case "sleep_pc": throw new Refused("I can't lock the phone in this version. Press the power button.");
+            case "take_screenshot": throw new Refused(NEEDS);
+            case "lock_pc": case "sleep_pc": throw new Refused(NEEDS);
             case "shutdown_pc": case "restart_pc": throw new Refused("Android doesn't let apps turn the phone off. Hold the power button.");
             case "describe_screen": case "read_screen": case "read_aloud": case "explain_error": case "summarise_page": throw new Refused("Looking at the screen can't be a step in a routine. Say it by itself.");
-            case "click_on": case "browser_click": case "type_into": case "type_text": case "scroll": throw new Refused("I can look at the screen, but I can't tap or type in other apps.");
+            case "click_on": case "browser_click": case "type_into": case "type_text": case "scroll": throw new Refused(NEEDS);
             case "read_notifications": throw new Refused("I can't read notifications in this version.");
             default: throw new Refused("That works on the PC, but not on the phone yet.");
         }
     }
 
     // ---------------------------------------------------------------- helpers
-    private static String search(Activity c, Act a) {
+    private static String search(Context c, Act a) {
         String q = Uri.encode(a.str("query")), url;
         switch (a.str("engine")) {
             case "youtube": return run(c, new Act("play_youtube", "query", a.str("query")));
@@ -353,7 +354,7 @@ final class Doer {
         return "Deleted: " + t + ".";
     }
 
-    private static String routine(Activity c, String name) {
+    private static String routine(Context c, String name) {
         String steps = App.get().store.routine(name);
         if (steps == null) throw new Refused("I don't have a routine called " + name + ".");
         if (depth > 0) throw new Refused("A routine can't start another routine.");
@@ -368,19 +369,36 @@ final class Doer {
     }
 
     /** {name, number} from your contacts, or a number you said. */
-    private static String[] person(Activity c, String who) {
+    private static String[] person(Context c, String who) {
         String digits = who.replaceAll("[^0-9+]", "");
         if (digits.length() >= 3 && who.matches("[0-9+ \\-]+")) return new String[]{who, digits};
-        if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) { c.requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 7); throw new Refused("I need your contacts to find " + who + ". Allow it, then ask again."); }
-        Uri u = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(who));
-        List<String[]> found = new ArrayList<>();
-        try (Cursor r = c.getContentResolver().query(u, new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY + " DESC")) {
-            while (r != null && r.moveToNext()) found.add(new String[]{r.getString(0), r.getString(1)});
+        if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            if (c instanceof Activity) ((Activity) c).requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 7);
+            throw new Refused("I need your contacts to find " + who + ". Allow it" + (c instanceof Activity ? "" : " in Veyro's settings") + ", then ask again.");
         }
-        List<String> names = new ArrayList<>();
-        for (String[] p : found) { if (p[0].equalsIgnoreCase(who)) return p; if (!names.contains(p[0])) names.add(p[0]); }
-        if (names.isEmpty()) throw new Refused("I couldn't find " + who + " in your contacts.");
-        if (names.size() > 1) throw new Refused("I found " + join(names.subList(0, Math.min(4, names.size()))) + ". Say the full name.");
-        return found.get(0);
+        String[] p = contact(who);
+        if (p == null) throw new Refused("I couldn't find " + who + " in your contacts.");
+        return p;
+    }
+    /** {name, number} of the contact that sounds like this, null if there's none or contacts aren't allowed. */
+    static String[] contact(String who) {
+        String digits = who.replaceAll("[^0-9+]", "");
+        if (digits.length() >= 7 && who.matches("[0-9+ \\-]+")) return new String[]{who, digits};
+        App a = App.get();
+        if (a.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null;
+        java.util.Map<String, String> all = new java.util.LinkedHashMap<>();
+        try (Cursor r = a.getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null,
+                ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY + " DESC, " + ContactsContract.CommonDataKinds.Phone.TYPE + "=2 DESC")) {
+            while (r != null && r.moveToNext()) if (r.getString(0) != null && r.getString(1) != null && !all.containsKey(r.getString(0))) all.put(r.getString(0), r.getString(1));
+        }
+        List<String> names = in.veyro.core.Names.find(who, new ArrayList<>(all.keySet()));
+        if (names.isEmpty()) return null;
+        if (names.size() > 1) for (String n : names) if (n.equalsIgnoreCase(who)) return new String[]{n, all.get(n)};
+        if (names.size() > 1) throw new Refused("I found " + join(names.subList(0, Math.min(4, names.size()))) + ". Tell me the full name.");
+        return new String[]{names.get(0), all.get(names.get(0))};
+    }
+    static String international(String number) {
+        String n = number.replaceAll("[^0-9+]", "").replaceAll("^00", "+").replaceAll("^0+", "");
+        return n.startsWith("+") ? n.substring(1) : n.length() == 10 ? "91" + n : n;
     }
 }
