@@ -63,7 +63,7 @@ jobs:
         if: matrix.ai && contains(github.event.head_commit.message, '[ai]')
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mkdir -p /tmp/ai results && cd /tmp/ai && gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64*'; ls; for f in *.tar.gz; do [ -f $f ] && tar xf $f; done; for f in *.zip; do [ -f $f ] && unzip -q $f; done
+          mkdir -p /tmp/ai results && cd /tmp/ai && gh api 'repos/ggml-org/llama.cpp/releases?per_page=20' --jq '.[].assets[].browser_download_url' > all.txt; grep -i ubuntu all.txt | head -12; U=$(grep -E 'ubuntu[^/]*x64[^/]*(zip|gz)$' all.txt | grep -vE 'vulkan|rocm|sycl|cuda|openvino|hip' | head -1); echo "using $U"; curl -sSLO "$U"; ls; for f in *.tar.gz; do [ -f $f ] && tar xf $f; done; for f in *.zip; do [ -f $f ] && unzip -q $f; done
           M=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main; curl -sSLO $M/gemma-3-4b-it-Q4_K_M.gguf; curl -sSLO $M/mmproj-model-f16.gguf; ls -la
           B=$(find . -name llama-server -type f | head -1); chmod +x $B; LD_LIBRARY_PATH=$(dirname $B) nohup $B -m gemma-3-4b-it-Q4_K_M.gguf --mmproj mmproj-model-f16.gguf -c 16384 -np 1 -t 4 --host 0.0.0.0 --port 8080 > server.txt 2>&1 &
           for i in $(seq 60); do sleep 2; curl -s localhost:8080/health && break; done

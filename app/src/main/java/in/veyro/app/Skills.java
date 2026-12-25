@@ -59,7 +59,9 @@ final class Skills {
         Hands.Item field = Hands.await(5000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item f = s.id("search_src_text", "search_input", "search_view_edit_text"); if (f != null && f.type) return f; for (Hands.Item x : s.items) if (x.type) return x; return null; } });
         if (field == null) throw new Refused("I couldn't find the search in WhatsApp.");
         Hands.write(field, name);
-        Hands.Item row = Hands.await(6000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) {
+        Hands.rest(400);
+        Hands.settle(2500);                                                               // the list is redrawn as it filters
+        Hands.Wanted person_ = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) {
             Hands.Item best = null; double top = .8;
             for (Hands.Item x : s.items) {
                 if (x.type || x.text.isEmpty()) continue;
@@ -68,11 +70,18 @@ final class Skills {
                 if (fit > top) { top = fit; best = x; }
             }
             return best;
-        } });
+        } };
+        Hands.Item row = Hands.await(6000, person_);
         if (row == null) { Hands.back(); throw new Refused("I couldn't find " + name + " in WhatsApp."); }
         String found = row.text.split(" · ")[0];
-        Hands.tap(row);
-        Hands.Item box = Hands.await(7000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return s.app.equals(app) ? entry(s) : null; } });
+        Hands.Wanted chat = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return s.app.equals(app) ? entry(s) : null; } };
+        Hands.Item box = null;
+        for (int go = 0; go < 3 && box == null; go++) {
+            halted();
+            if (go > 0) row = Hands.await(1500, person_);
+            if (row != null) Hands.tap(row);
+            box = Hands.await(3500, chat);
+        }
         if (box == null) throw new Refused("I found " + found + " but the chat didn't open.");
         if (text != null) Hands.write(box, text);
         return found;
