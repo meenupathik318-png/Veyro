@@ -180,8 +180,8 @@ public final class SelfTest extends Instrumentation {
         String token = args.getString("token", ""), model = args.getString("model", "");
         if (token.isEmpty() || !Hands.ready()) { log.append("      no real AI in this run\n"); return; }
         app.keys.put("gemini", token);
-        app.cloud.at("gemini", "https://models.github.ai/inference").pin(model);
-        limit = 330;
+        app.cloud.at("gemini", args.getString("base", "")).pin(model);
+        limit = 400;
         say = true;
         Skills.chatApp = "in.veyro.standin";
         log.append("      AI: ").append(tell("yaar aaj padhai ka mood nahi hai")).append('\n');
@@ -190,6 +190,7 @@ public final class SelfTest extends Instrumentation {
         if (!fine) { limit = 15; return; }
         long t = SystemClock.elapsedRealtime();
         questions.clear();
+        limit = 1500;
         tell(args.getString("big", "hey bot, Vero. So what you do is you open WhatsApp and search for AMRITANSH, and there you type hi क्या कर रहा है मैसेज, एंड फिर उसके बाद यूट्यूब खोल के एक दो रीलें स्क्रॉल करके उससे हटा दो. उसके बाद ओपन करो गूगल, उसमें सर्च करो ट्रीटफ्लिक्स. उसके बाद वहाँ पे देखो कि सबसे बेस्ट और अफोर्डेबल प्रोडक्ट कौन सा है."));
         log.append("      THE BIG ONE (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append('\n');
         check("the message part worked", said.contains("Amritansh Test"), said);

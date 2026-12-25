@@ -151,7 +151,7 @@ public final class Cloud {
             if (json) body.put("response_format", Collections.singletonMap("type", "json_object"));
             for (int attempt = 0; attempt < 2; attempt++) {
                 try {
-                    Answer a = send(bases.get(pm[0]) + "/chat/completions", Json.write(body), pm[0], keys.key(pm[0]), job.equals("vision") ? 45000 : 25000);
+                    Answer a = send(bases.get(pm[0]) + "/chat/completions", Json.write(body), pm[0], keys.key(pm[0]), pinned != null ? 300000 : job.equals("vision") ? 45000 : 25000);
                     if (a.code == 400 && attempt == 0) { body.remove("reasoning_effort"); body.remove("response_format"); continue; }
                     if (a.code != 200) { odd = a.code + " " + (a.body.length() > 300 ? a.body.substring(0, 300) : a.body); trouble(pm[0], pm[1], a); break; }
                     odd = a.body.length() > 300 ? a.body.substring(0, 300) : a.body;
