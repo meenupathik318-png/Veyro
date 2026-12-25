@@ -70,7 +70,7 @@ final class SettingsPage extends MainActivity.Page {
     static int stepsLeft(android.content.Context c) {
         App app = App.get();
         return (app.cloud.configured() ? 0 : 1) + (Voice.allowed(c) ? 0 : 1) + (!VeyroAccess.declared(c) || VeyroAccess.enabled(c) ? 0 : 1) + (app.ready() && Overlay.allowed(c) ? 0 : 1)
-                + (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0 ? 0 : 1);
+                + (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0 ? 0 : 1) + (Maker.mayOpen(c) ? 0 : 1) + (!app.ready() || Maker.steady(c) ? 0 : 1);
     }
     private void steps() {
         steps.removeAllViews();
@@ -84,6 +84,8 @@ final class SettingsPage extends MainActivity.Page {
         if (VeyroAccess.declared(a) && !VeyroAccess.enabled(a)) step(R.drawable.ic_hand, "Hands and eyes", "To send messages, tap, scroll and see your screen", new View.OnClickListener() { @Override public void onClick(View v) { hands(a); } });
         if (!app.ready() || !Overlay.allowed(a)) step(R.drawable.ic_cloud, "Stay on my screen", "The orb over other apps, and waking up to \u201cVeyro\u201d", new View.OnClickListener() { @Override public void onClick(View v) { ready(true); } });
         if (a.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != 0) step(R.drawable.ic_chat, "Contacts", "To find people by name. They stay on this phone", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7); } });
+        if (!Maker.mayOpen(a)) step(R.drawable.ic_pc, "Open other apps", "In the list, allow \u201cOpen new windows while running in the background\u201d", new View.OnClickListener() { @Override public void onClick(View v) { Maker.openSwitch(a); } });
+        if (app.ready() && !Maker.steady(a)) step(R.drawable.ic_timer, "Keep running", Maker.xiaomi() ? "Or the battery saver closes the orb. Also allow Autostart in App info" : "Or the battery saver closes the orb after a while", new View.OnClickListener() { @Override public void onClick(View v) { Maker.askSteady(a); } });
         if (lite) step(R.drawable.ic_hand, "Hands and eyes", "Only in the full version. It comes on top of this one, and keeps everything", "How", new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/meenupathik318-png/Veyro#install"))); } });
         if (!app.cloud.configured()) step(R.drawable.ic_spark, "AI brain", "Your free Google key, just below", null);
     }

@@ -210,7 +210,7 @@ final class Brain {
         if (looks(x)) { String r = Skills.describe(question(x, text)); if (r == null) throw new Refused("I couldn't look at the screen."); return r; }
         switch (x.tool) {
             case "on_pc": return a.pc.command(x.str("command"));
-            case "send_text": return Hands.ready() && Skills.hasChat() ? Skills.message(x.str("who"), x.str("text")) : Doer.run(a, x);
+            case "send_text": return Hands.ready() && Skills.hasChat() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Doer.run(a, x);
             case "reply_chat": return Skills.reply(x.str("who"), x.str("hint"));
             case "play_youtube": return Skills.youtube(x.str("query"));
             case "watch_shorts": return Skills.shorts(x.num("count", 3));

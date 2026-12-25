@@ -21,13 +21,15 @@ final class Skills {
     static String chatApp;                                                                // tests point this at a stand-in
     private static final Pattern RISKY = Pattern.compile("(?i)\\b(?:send|post|publish|share now|pay|buy|purchase|place order|order now|book now|delete|remove|uninstall|erase|transfer|confirm|submit|subscribe|unfollow|unfriend|block|report|log ?out|sign ?out|sign ?in|log ?in|accept|agree|allow|call|video call|voice call|donate|bid|checkout|proceed)\\b|भेजें|हटाएं|मिटाएं|भुगतान");
 
-    private static void go(Intent i) { App.get().startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); }
+    private static void go(Intent i) { if (!Maker.mayOpen(App.get())) throw new Refused("Your phone doesn't let me open other apps yet. Open Veyro, then Settings, and allow \u201cOpen other apps\u201d."); App.get().startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); }
     private static void halted() { if (Job.stopped()) throw new Refused("Stopped."); }
     static void blockedCheck(String pkg) { if (App.get().focus.isAppBlocked(pkg)) throw new Refused(App.get().apps.name(pkg) + " is blocked until this focus block ends."); }
 
     static boolean hasChat() { if (chatApp != null) return true; for (String p : WHATSAPP) if (App.get().apps.all().containsKey(p)) return true; return false; }
+    private static volatile boolean business;
     static String chatApp() {
         if (chatApp != null) return chatApp;
+        if (business && App.get().apps.all().containsKey(WHATSAPP[1])) return WHATSAPP[1];
         for (String p : WHATSAPP) if (App.get().apps.all().containsKey(p)) return p;
         throw new Refused("WhatsApp isn't installed on this phone.");
     }
@@ -105,10 +107,9 @@ final class Skills {
         return null;
     }
 
-    static String message(String who, String text) {
-        String name = openChat(who, text);
-        halted();
-        return deliver(name, text);
+    static String message(String who, String text, String app) {
+        business = app.contains("business");
+        try { String name = openChat(who, text); halted(); return deliver(name, text); } finally { business = false; }
     }
     private static String deliver(String name, String text) {
         if (App.get().prefs.getBoolean("ask_send", true) && !Job.ask("Send this to " + name + "?\n\u201c" + text + "\u201d", "Send")) {
