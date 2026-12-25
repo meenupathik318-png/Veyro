@@ -49,6 +49,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         up.addView(head, new LinearLayout.LayoutParams(-1, -2));
         room(top);
         orb = new OrbView(a);
+        orb.bright = true;
         orb.setContentDescription("Talk to Veyro");
         orb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         orb.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { press(v); } });

@@ -65,6 +65,7 @@ public final class TalkActivity extends Activity implements Sheet.Host {
         if (share != null) sheet.share(share); else if (told != null) { sheet.you(""); sheet.veyro(told, i.getBooleanExtra("ok", true)); } else sheet.hear();
     }
 
+    @Override public void enough() { }
     @Override public void close() { finish(); }
     @Override public void typing(boolean on) { }
     @Override public void small(boolean on) { }

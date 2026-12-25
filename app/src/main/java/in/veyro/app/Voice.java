@@ -27,7 +27,12 @@ final class Voice implements RecognitionListener {
     private SpeechRecognizer recognizer;
     private boolean listening;
     private static int ears;                                                              // how many of these are listening now
-    private String soFar = "";
+    private String soFar = "", whole = "";                                                 // what's being said now, and the parts before the last pauses
+    private boolean ending;
+    private int parts;
+    /** A pause isn't the end of a long request: "open WhatsApp and ... then ...". */
+    private static final java.util.regex.Pattern OPEN_END = java.util.regex.Pattern.compile("(?i)(?:^|\\s)(?:and|then|after that|also|or|but|because|that|to|the|a|with|for|aur|phir|fir|toh|to|ki|ke|uske baad|और|फिर|के बाद|बाद|तो|कि|एंड|देन|लेकिन)[ ,.]*$");
+    private final Runnable enough = new Runnable() { @Override public void run() { if (listening && soFar.isEmpty() && !whole.isEmpty()) deliver(whole); } };
 
     Voice(Context c, Ear e) { context = c; ear = e; }
 
@@ -43,26 +48,59 @@ final class Voice implements RecognitionListener {
         if (listening) return;
         if (!SpeechRecognizer.isRecognitionAvailable(context)) { ear.failed("This phone has no speech service. Install \"Speech Recognition & Synthesis\" from Google, or type instead."); return; }
         if (recognizer == null) { recognizer = SpeechRecognizer.createSpeechRecognizer(context); recognizer.setRecognitionListener(this); }
+        whole = "";
+        parts = 0;
+        ending = false;
+        set(true);
+        start();
+    }
+    private void start() {
         String lang = App.get().language();
+        boolean mix = lang.equals("mix");
+        if (mix) lang = "en-IN";
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName())
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, App.get().prefs.getBoolean("offline_speech", false));
+        if (mix) {                                                                        // both languages in one sentence, where the phone's speech service can do it
+            ArrayList<String> both = new ArrayList<>(java.util.Arrays.asList("en-IN", "hi-IN"));
+            i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[]{"hi-IN"});
+            if (android.os.Build.VERSION.SDK_INT >= 34) i.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true).putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED_LANGUAGES, both)
+                    .putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED).putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, both);
+        }
         soFar = "";
-        set(true);
         recognizer.startListening(i);
     }
-    void finish() { if (listening && recognizer != null) recognizer.stopListening(); }
-    void cancel() { set(false); if (recognizer != null) recognizer.cancel(); }
-    void close() { set(false); if (recognizer != null) { recognizer.destroy(); recognizer = null; } }
+    /** One part is done. True when it's worth waiting whether more comes. */
+    private boolean more(String t) {
+        if (ending || t.isEmpty() || ++parts > 14) return false;
+        boolean open = OPEN_END.matcher(t).find();
+        if (!open && t.trim().split("\\s+").length < 9) return false;                    // short commands are answered at once
+        whole = join(whole, t);
+        ear.partial(whole);
+        App.MAIN.removeCallbacks(enough);
+        App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (listening && recognizer != null) start(); } }, 40);
+        App.MAIN.postDelayed(enough, open ? 3200 : 1700);
+        return true;
+    }
+    private static String join(String a, String b) { return a.isEmpty() ? b.trim() : (a + " " + b.trim()).trim(); }
+    private void deliver(String t) { App.MAIN.removeCallbacks(enough); set(false); if (recognizer != null) recognizer.cancel(); if (t.isEmpty()) ear.failed(""); else ear.heard(t); }
+    void finish() { ending = true; if (listening && recognizer != null) { if (!whole.isEmpty() && soFar.isEmpty()) deliver(whole); else recognizer.stopListening(); } }
+    void cancel() { App.MAIN.removeCallbacks(enough); set(false); if (recognizer != null) recognizer.cancel(); }
+    void close() { App.MAIN.removeCallbacks(enough); set(false); if (recognizer != null) { recognizer.destroy(); recognizer = null; } }
 
     private static String first(Bundle b) { ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); return l == null || l.isEmpty() ? "" : l.get(0); }
-    @Override public void onPartialResults(Bundle b) { String t = first(b); if (listening && !t.isEmpty()) { soFar = t; ear.partial(t); } }
-    @Override public void onResults(Bundle b) { if (!listening) return; set(false); String t = first(b); if (t.isEmpty()) t = soFar; if (t.isEmpty()) ear.failed(""); else ear.heard(t); }
+    @Override public void onPartialResults(Bundle b) { String t = first(b); if (listening && !t.isEmpty()) { soFar = t; App.MAIN.removeCallbacks(enough); ear.partial(join(whole, t)); } }
+    @Override public void onResults(Bundle b) {
+        if (!listening) return;
+        String t = first(b);
+        if (t.isEmpty()) t = soFar;
+        if (!more(t)) deliver(join(whole, t));
+    }
     @Override public void onRmsChanged(float db) { if (listening) ear.level((db + 2) / 12); }
     @Override public void onError(int code) {
         if (!listening) return;
+        if (!whole.isEmpty() || (!soFar.isEmpty() && (code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT))) { deliver(join(whole, soFar)); return; }
         set(false);
-        if (!soFar.isEmpty() && (code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) { ear.heard(soFar); return; }
         switch (code) {
             case SpeechRecognizer.ERROR_NO_MATCH: case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: ear.failed(""); break;
             case SpeechRecognizer.ERROR_NETWORK: case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: case SpeechRecognizer.ERROR_SERVER:
@@ -103,7 +141,11 @@ final class Voice implements RecognitionListener {
             });
         } else if (ready) speak(text); else waiting = text;
     }
+    private static volatile String shown = "", spoken = "";
+    /** How to pronounce a reply: Hinglish in Latin letters reads badly aloud, the same in Devanagari reads well. */
+    static void as(String text, String speak) { if (!speak.isEmpty() && !text.isEmpty()) { shown = text; spoken = speak; } }
     private static void speak(String text) {
+        if (!shown.isEmpty()) text = text.replace(shown, spoken);
         boolean hindi = text.codePoints().anyMatch(new java.util.function.IntPredicate() { @Override public boolean test(int x) { return x >= 0x900 && x < 0x980; } });
         Locale want = Locale.forLanguageTag(hindi ? "hi-IN" : "en-IN");
         if (mouth.isLanguageAvailable(want) >= TextToSpeech.LANG_AVAILABLE) mouth.setLanguage(want);

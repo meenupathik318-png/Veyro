@@ -18,7 +18,7 @@ typedef struct { int kt, kf, in, out, pt, pf, f; float *w, *b, *mem; } Layer; /*
 static Layer L[LAYERS];
 static float window_[FFT], mel_[(FFT / 2 + 1) * MEL], tw[FFT];
 static int lo[MEL], hi[MEL];
-static float *mean_, *scale_, *h1, *h1b, *h2, h2b;
+static float *mean_, *scale_, *h1, *h1b, *h2, h2b, *talk, talkb;
 static int hidden, ready;
 static float tail[480], past[KEEP][EMB];
 static int filled;
@@ -43,7 +43,7 @@ static float *take(const uint8_t **p, const uint8_t *end, int n) {
 int wake_init(const uint8_t *d, int len) {
     if (ready) return 1;
     const uint8_t *p = d, *end = d + len; float *t;
-    if (len < 8 || memcmp(d, "VEY1", 4)) return 0;
+    if (len < 8 || memcmp(d, "VEY2", 4)) return 0;
     memcpy(&hidden, d + 4, 4); p += 8;
     if (hidden < 1 || hidden > 512) return 0;
     if (!(t = take(&p, end, FFT))) return 0; memcpy(window_, t, sizeof window_); free(t);
@@ -61,7 +61,9 @@ int wake_init(const uint8_t *d, int len) {
     }
     mean_ = take(&p, end, KEEP * EMB); scale_ = take(&p, end, KEEP * EMB); h1 = take(&p, end, KEEP * EMB * hidden); h1b = take(&p, end, hidden); h2 = take(&p, end, hidden); t = take(&p, end, 1);
     if (!mean_ || !scale_ || !h1 || !h1b || !h2 || !t) return 0;
-    h2b = t[0]; free(t); wake_reset(); return ready = 1;
+    h2b = t[0]; free(t);
+    talk = take(&p, end, 2 * EMB); t = take(&p, end, 1); if (!talk || !t) return 0;
+    talkb = t[0]; free(t); wake_reset(); return ready = 1;
 }
 
 static void fft(float *a) { /* in place, FFT complex values */
@@ -123,9 +125,18 @@ float wake_feed(const float *pcm) {
     return 1 / (1 + expf(-s));
 }
 
+/* Is somebody speaking at this moment, whatever they say? From the same network, after the last wake_feed. */
+float wake_speech(void) {
+    if (!ready || filled < 2) return 0;
+    float s = talkb;
+    for (int i = 0; i < EMB; i++) s += talk[i] * past[KEEP - 1][i] + talk[EMB + i] * past[KEEP - 2][i];
+    return 1 / (1 + expf(-s));
+}
+
 #ifdef __ANDROID__
 #include <jni.h>
 JNIEXPORT jboolean JNICALL Java_in_veyro_app_Wake_init(JNIEnv *e, jclass c, jbyteArray a) { (void)c; jsize n = (*e)->GetArrayLength(e, a); jbyte *b = (*e)->GetByteArrayElements(e, a, NULL); int ok = b && wake_init((const uint8_t *)b, n); if (b) (*e)->ReleaseByteArrayElements(e, a, b, JNI_ABORT); return ok ? JNI_TRUE : JNI_FALSE; }
 JNIEXPORT void JNICALL Java_in_veyro_app_Wake_reset(JNIEnv *e, jclass c) { (void)e; (void)c; wake_reset(); }
 JNIEXPORT jfloat JNICALL Java_in_veyro_app_Wake_feed(JNIEnv *e, jclass c, jshortArray a) { (void)c; jshort b[HOP]; float x[HOP]; if ((*e)->GetArrayLength(e, a) < HOP) return 0; (*e)->GetShortArrayRegion(e, a, 0, HOP, b); for (int i = 0; i < HOP; i++) x[i] = b[i]; return wake_feed(x); }
+JNIEXPORT jfloat JNICALL Java_in_veyro_app_Wake_speech(JNIEnv *e, jclass c) { (void)e; (void)c; return wake_speech(); }
 #endif

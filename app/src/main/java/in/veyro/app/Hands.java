@@ -39,7 +39,7 @@ final class Hands {
                 n++;
                 if (b.length() > 7500) { b.append("(more below, scroll)\n"); break; }
                 b.append('[').append(n).append("] ").append(i.kind);
-                if (!i.text.isEmpty()) b.append(" \"").append(i.text.length() > 150 ? i.text.substring(0, 150) + "…" : i.text).append('"');
+                if (!i.text.isEmpty()) b.append(" \"").append(i.text.length() > 190 ? i.text.substring(0, 190) + "…" : i.text).append('"');
                 if (i.on) b.append(" (on)");
                 b.append('\n');
             }
@@ -91,10 +91,18 @@ final class Hands {
         String hint = Build.VERSION.SDK_INT >= 26 && n.isEditable() && a.isEmpty() && n.getHintText() != null ? n.getHintText().toString() : "";
         return (!a.isEmpty() ? a : !b.isEmpty() ? b : hint).replaceAll("\\s+", " ");
     }
+    /** Is `in` the same words as t, only properly separated? */
+    private static boolean same(String t, String in) {
+        String all = letters(t);
+        int n = 0;
+        String[] parts = in.split(" · ");
+        for (int i = 0; i < parts.length; i++) { String p = letters(parts[i]); if (all.contains(p)) n += p.length(); else if (i < parts.length - 1) return false; }
+        return n * 2 >= Math.min(all.length(), 150);
+    }
     private static String letters(String t) { return t.replaceAll("[\\s·…]", ""); }
     private static String inside(AccessibilityNodeInfo n, int depth) {
         StringBuilder b = new StringBuilder();
-        for (int i = 0; i < n.getChildCount() && b.length() < 170; i++) {
+        for (int i = 0; i < n.getChildCount() && b.length() < 210; i++) {
             AccessibilityNodeInfo c = n.getChild(i);
             if (c == null || c.isPassword() || !c.isVisibleToUser() || c.isClickable() || c.isEditable()) continue;
             String t = words(c);
@@ -115,7 +123,7 @@ final class Hands {
         if (seen && (click || type || !t.isEmpty())) {
             if (click && !type) {
                 String in = t.isEmpty() || n.getChildCount() > 0 ? inside(n, 0) : "";
-                if (t.isEmpty() || (in.contains(" · ") && letters(t).startsWith(letters(in.length() > 90 ? in.substring(0, 90) : in)))) t = in;      // browsers glue the words of a link together: "₹39₹991 Month"
+                if (t.isEmpty() || (in.contains(" · ") && same(t, in))) t = in;      // browsers glue the words of a link together: "₹39₹991 Month"
             }
             String cls = String.valueOf(n.getClassName());
             i.node = n; i.text = t; i.tap = click; i.type = type; i.on = n.isChecked() || (n.isSelected() && click);

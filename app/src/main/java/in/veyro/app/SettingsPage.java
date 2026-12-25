@@ -35,7 +35,8 @@ final class SettingsPage extends MainActivity.Page {
         LinearLayout q = Ui.card(a);
         q.addView(Ui.title(a, "Always with you"));
         q.addView(Ui.toggle(a, "Keep the orb on my screen", "Over every app. Tap it to talk, drag it to move.", App.get().ready(), new CompoundButton.OnCheckedChangeListener() { @Override public void onCheckedChanged(CompoundButton b, boolean on) { ready(on); } }), Ui.wide(a, 6));
-        q.addView(Ui.toggle(a, "Wake up when I say \u201cVeyro\u201d", "Checked on this phone, never recorded. Listens while the screen is on; uses some battery.", App.get().wakes(), new CompoundButton.OnCheckedChangeListener() { @Override public void onCheckedChanged(CompoundButton b, boolean on) { App.get().prefs.edit().putBoolean("wake", on).apply(); Companion.update(a); Companion.ears(); } }), Ui.wide(a, 6));
+        q.addView(Ui.toggle(a, "Wake up when I say \u201cVeyro\u201d", "The name is recognised on this phone. Listens while the screen is on, and uses some battery.", App.get().wakes(), new CompoundButton.OnCheckedChangeListener() { @Override public void onCheckedChanged(CompoundButton b, boolean on) { App.get().prefs.edit().putBoolean("wake", on).apply(); Companion.update(a); Companion.ears(); } }), Ui.wide(a, 6));
+        toggle(q, "ai_ears", "Let the AI hear the request", "What you say right after the name goes to your AI as sound, so nothing gets lost. Off: the phone's own speech service writes it down.", true);
         toggle(q, "ask_send", "Ask before sending a message", "Off: messages go out as soon as they're written.", true);
         q.addView(Ui.button(a, "Open Veyro with the assistant gesture", false, new View.OnClickListener() { @Override public void onClick(View x) { a.startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); } }), Ui.wide(a, 12));
         l.addView(q, Ui.wide(a, 14));
@@ -54,7 +55,7 @@ final class SettingsPage extends MainActivity.Page {
 
         LinearLayout p = Ui.card(a);
         p.addView(Ui.title(a, "Your data"));
-        p.addView(Ui.text(a, "With hands and eyes on, Veyro reads a screen only while doing something you asked, and sends that screen to the AI when the job needs it. Password boxes, banking and payment apps are off limits. Reminders, memories and focus stay on this phone, and on your PC if you pair it. Commands Veyro knows never leave the phone. What you say to the AI goes to Google Gemini (or Groq) with your own key, and Google may use what free accounts send to improve its products. Your voice goes to the phone's own speech service, as with the keyboard mic.", 15, Ui.MUTED, false), Ui.wide(a, 6));
+        p.addView(Ui.text(a, "Veyro recognises its name on this phone and forgets the sound; only what you say right after it goes to your AI. With hands and eyes on, Veyro reads a screen only while doing something you asked, and sends that screen to the AI when the job needs it. Password boxes, banking and payment apps are off limits. Reminders, memories and focus stay on this phone, and on your PC if you pair it. Commands Veyro knows never leave the phone. What you say to the AI goes to Google Gemini (or Groq) with your own key, and Google may use what free accounts send to improve its products. Your voice goes to the phone's own speech service, as with the keyboard mic.", 15, Ui.MUTED, false), Ui.wide(a, 6));
         l.addView(p, Ui.wide(a, 14));
         l.addView(Ui.text(a, "Veyro " + version(), 14, Ui.MUTED, false), Ui.wide(a, 16));
         return MainActivity.scroll(a, l);
@@ -89,7 +90,7 @@ final class SettingsPage extends MainActivity.Page {
     private void step(int icon, String name, String note, View.OnClickListener click) { step(icon, name, note, "Allow", click); }
     private void step(int icon, String name, String note, String button, View.OnClickListener click) {
         LinearLayout r = Ui.row(a), w = Ui.column(a);
-        r.setMinimumHeight(Ui.dp(a, 64));
+        r.setMinimumHeight(Ui.dp(a, 72));
         android.widget.ImageView i = new android.widget.ImageView(a);
         i.setImageResource(icon);
         i.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.AMBER));
@@ -99,7 +100,7 @@ final class SettingsPage extends MainActivity.Page {
         w.addView(Ui.text(a, note, 15, Ui.MUTED, false));
         r.addView(w, Ui.share());
         if (click != null) { android.widget.TextView b = Ui.button(a, button, true, click); b.setMinHeight(Ui.dp(a, 44)); b.setContentDescription(button + " " + name); r.addView(b, new LinearLayout.LayoutParams(-2, -2)); }
-        steps.addView(r, Ui.wide(a, 4));
+        steps.addView(r, Ui.wide(a, 10));
     }
     /** Says plainly what this permission means before Android's own screen. */
     static void hands(final MainActivity a) {
@@ -159,7 +160,7 @@ final class SettingsPage extends MainActivity.Page {
                 App.MAIN.post(new Runnable() { @Override public void run() { busy = ""; app.tell(); if (!a.isDestroyed()) { refresh(); android.widget.Toast.makeText(a, w.isEmpty() ? "Veyro's AI brain is on." : w, android.widget.Toast.LENGTH_LONG).show(); } } });
             } });
         } };
-        final android.widget.EditText f = Ui.field(a, "Paste your " + name, save);
+        final android.widget.EditText f = Ui.field(a, name, save);
         f.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         f.setTypeface(Ui.PLAIN);
         f.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
@@ -215,9 +216,9 @@ final class SettingsPage extends MainActivity.Page {
         String key = App.get().cloud.has("gemini") + "|" + App.get().cloud.has("groq") + "|" + busy + "|" + App.get().pc.state + "|" + (App.get().pc.pc() != null);
         if (!key.equals(drawn)) { drawn = key; brain(); pc(); }                            // not while you're typing in one of the fields
         languages.removeAllViews();
-        for (final String[] x : new String[][]{{"en-IN", "English"}, {"hi-IN", "Hindi"}}) {
+        for (final String[] x : new String[][]{{"mix", "Both"}, {"en-IN", "English"}, {"hi-IN", "Hindi"}}) {
             LinearLayout.LayoutParams lp = Ui.share();
-            lp.leftMargin = x[0].equals("en-IN") ? 0 : Ui.dp(a, 8);
+            lp.leftMargin = x[0].equals("mix") ? 0 : Ui.dp(a, 8);
             languages.addView(Ui.chip(a, x[1], App.get().language().equals(x[0]), new View.OnClickListener() { @Override public void onClick(View v) { App.get().prefs.edit().putString("language", x[0]).apply(); refresh(); } }), lp);
         }
     }

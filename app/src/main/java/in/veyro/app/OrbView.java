@@ -24,6 +24,8 @@ final class OrbView extends View {
     private static final String[] NAMES = {"idle", "listening", "thinking", "speaking", "executing", "error"};
     private static Bitmap near, far;
     boolean still;
+    /** On the open sky the glow is light, not blue on blue. */
+    boolean bright;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG), cloud = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Matrix matrix = new Matrix();
     private final boolean weak;
@@ -71,12 +73,13 @@ final class OrbView extends View {
         if (R <= 0) return;
         int top = now[0], mid = now[1], low = now[2];
         Shader.TileMode c = Shader.TileMode.CLAMP;
-        halo = new RadialGradient(cx, cy, R, new int[]{alpha(mid, 100), alpha(mid, 100), alpha(mid, 34), alpha(mid, 0)}, new float[]{0, .68f, .84f, 1}, c);
+        int around = bright ? mix(mid, 0xffffffff, .62f) : mid;
+        halo = new RadialGradient(cx, cy, R, new int[]{alpha(around, bright ? 120 : 100), alpha(around, bright ? 120 : 100), alpha(around, bright ? 40 : 34), alpha(around, 0)}, new float[]{0, .68f, .84f, 1}, c);
         sky = new LinearGradient(0, cy - r, 0, cy + r, now, new float[]{0, .55f, 1}, c);
         edge = new RadialGradient(cx, cy, r * 1.06f, new int[]{0, 0, alpha(top, 110), alpha(top, 215)}, new float[]{0, .7f, .93f, 1}, c);
         pool = new RadialGradient(cx, cy + r * .95f, r * .95f, alpha(low, 150), alpha(low, 0), c);
         shine = new RadialGradient(cx - r * .3f, cy - r * .52f, r * .52f, 0x69ffffff, 0x00ffffff, c);
-        rim = new LinearGradient(0, cy - r, 0, cy + r, new int[]{0x96ffffff, 0x1affffff, 0x5affffff}, new float[]{0, .45f, 1}, c);
+        rim = new LinearGradient(0, cy - r, 0, cy + r, new int[]{0x82ffffff, 0x14ffffff, 0x50ffffff}, new float[]{0, .45f, 1}, c);
     }
 
     @Override protected void onDraw(Canvas g) {
@@ -98,7 +101,7 @@ final class OrbView extends View {
         circle(g, pool, cx, cy, r);
         circle(g, shine, cx, cy, r);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1.5f, R * .02f));
+        paint.setStrokeWidth(Math.max(1.5f, R * .013f));
         circle(g, rim, cx, cy, r - paint.getStrokeWidth() / 2);
         if (blending) postInvalidateOnAnimation();
         else if (moving()) postInvalidateDelayed(state == 0 ? 80 : 33);                       // idle clouds are slow: 12 frames a second is plenty

@@ -180,6 +180,7 @@ final class Skills {
             if (k < n) { android.graphics.Point m = Hands.size(); Hands.fling(m.x / 2f, m.y * .72f, m.x / 2f, m.y * .24f, 180); }
         }
         Hands.Seen s = Hands.look();
+        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Shorts: " + s.lines().replace('\n', '~'));
         boolean shown = s.app.equals(YT) && s.find("^(?:subscribe|like|dislike|comments?|remix)\\b|like this (?:video|short)|along with .* other people") != null;
         return "Scrolled through " + n + (n == 1 ? " short" : " shorts") + (shown ? "." : ", though I couldn't check that they loaded.");
     }
@@ -280,6 +281,7 @@ final class Skills {
             }
         });
         if (!r.done) throw new Refused(r.answer);
+        Voice.as(r.answer, r.speak);
         return r.answer;
     }
 

@@ -24,6 +24,7 @@ public final class Cloud {
     static {
         MODELS.put("gemini text", new String[]{"gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"});
         MODELS.put("gemini vision", new String[]{"gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"});
+        MODELS.put("gemini sound", new String[]{"gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash"});
         MODELS.put("groq text", new String[]{"openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"});
     }
     private final Keys keys;
@@ -102,7 +103,8 @@ public final class Cloud {
     }
 
     static final class Answer { int code; String body; }
-    private static Answer send(String url, String json, String provider, String key, int timeout) throws IOException {
+    private static Answer send(String url, String json, String provider, String key, int timeout) throws IOException { return send(url, json == null ? null : json.getBytes(Link.UTF8), "application/json", provider, key, timeout); }
+    private static Answer send(String url, byte[] b, String type, String provider, String key, int timeout) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setConnectTimeout(10000);
@@ -110,10 +112,9 @@ public final class Cloud {
             c.setInstanceFollowRedirects(false);                                          // a key never follows a redirect somewhere else
             if (url.endsWith("/interactions")) c.setRequestProperty("x-goog-api-key", key); else c.setRequestProperty("Authorization", "Bearer " + key);
             c.setRequestProperty("User-Agent", "Veyro-Android");
-            if (json != null) {
+            if (b != null) {
                 c.setDoOutput(true);
-                c.setRequestProperty("Content-Type", "application/json");
-                byte[] b = json.getBytes(Link.UTF8);
+                c.setRequestProperty("Content-Type", type);
                 c.setFixedLengthStreamingMode(b.length);
                 c.getOutputStream().write(b);
             }
@@ -151,7 +152,7 @@ public final class Cloud {
             if (json) body.put("response_format", Collections.singletonMap("type", "json_object"));
             for (int attempt = 0; attempt < 2; attempt++) {
                 try {
-                    Answer a = send(bases.get(pm[0]) + "/chat/completions", Json.write(body), pm[0], keys.key(pm[0]), pinned != null ? 300000 : job.equals("vision") ? 45000 : 25000);
+                    Answer a = send(bases.get(pm[0]) + "/chat/completions", Json.write(body), pm[0], keys.key(pm[0]), pinned != null ? 300000 : job.equals("vision") || job.equals("sound") ? 45000 : 25000);
                     if (a.code == 400 && attempt == 0) { body.remove("reasoning_effort"); body.remove("response_format"); continue; }
                     if (a.code != 200) { odd = a.code + " " + (a.body.length() > 300 ? a.body.substring(0, 300) : a.body); trouble(pm[0], pm[1], a); break; }
                     odd = a.body.length() > 300 ? a.body.substring(0, 300) : a.body;
@@ -164,6 +165,23 @@ public final class Cloud {
             }
         }
         throw new Refused(why.isEmpty() ? "No free AI model is available right now." : why);
+    }
+
+    /** Words from a recording, by Groq's free Whisper: good with mixed Hindi and English. */
+    public String transcribe(byte[] wav) {
+        if (!has("groq")) throw new Refused("I need a free Groq key for that.");
+        String edge = "veyro" + Long.toHexString(System.nanoTime());
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        try {
+            for (String[] f : new String[][]{{"model", "whisper-large-v3-turbo"}, {"response_format", "json"}, {"temperature", "0"}, {"prompt", "Veyro, WhatsApp kholo aur message bhejo. YouTube, Google, reels."}})
+                o.write(("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + f[0] + "\"\r\n\r\n" + f[1] + "\r\n").getBytes(Link.UTF8));
+            o.write(("--" + edge + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"request.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes(Link.UTF8));
+            o.write(wav);
+            o.write(("\r\n--" + edge + "--\r\n").getBytes(Link.UTF8));
+            Answer a = send(bases.get("groq") + "/audio/transcriptions", o.toByteArray(), "multipart/form-data; boundary=" + edge, "groq", keys.key("groq"), 30000);
+            if (a.code != 200) { odd = a.code + " " + a.body; trouble("groq", "whisper", a); throw new Refused(why); }
+            return Json.str(Json.object(a.body), "text", "").trim();
+        } catch (IOException e) { throw new Refused("I can't reach the internet right now."); } catch (IllegalArgumentException e) { throw new Refused("The answer came back broken. Try again."); }
     }
 
     /** Ask about one picture (JPEG, base64). */

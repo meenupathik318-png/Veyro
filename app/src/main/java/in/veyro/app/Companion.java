@@ -167,17 +167,28 @@ public final class Companion extends Service implements Sheet.Host {
     /** Listens for the name only while it can be useful: switched on, screen on, and nothing else using the microphone. */
     private void ear() {
         boolean want = App.get().ready() && App.get().wakes() && mic && screenOn && !Voice.busy() && Wake.available() && canOverlay(this);
-        if (want && wake == null) { wake = new Wake(new Runnable() { @Override public void run() { woken(); } }); wake.start(); }
+        if (want && wake == null) { wake = new Wake(hearing); wake.start(); }
         else if (!want && wake != null) { wake.close(); wake = null; }
     }
     static void ears() { if (me != null) me.ear(); }
-    private void woken() {
-        Voice.hush();
-        if (Job.asking() || (sheet != null && sheet.working())) return;
-        showSheet();
-        sheet.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
-        sheet.hear();
-    }
+    static Wake.Ear hearing() { return me == null ? null : me.hearing; }
+    final Wake.Ear hearing = new Wake.Ear() {
+        @Override public boolean woken() {
+            if (Job.asking()) return false;
+            boolean itself = App.get().hearsItself();
+            if (sheet != null && sheet.working()) return itself;                          // "Veyro, stop"
+            Voice.hush();
+            showSheet();
+            if (sheet == null) return false;
+            sheet.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+            if (itself) sheet.awake(); else sheet.afterName();
+            return itself;
+        }
+        @Override public void level(float v) { if (sheet != null && !sheet.working()) sheet.level(v); }
+        @Override public void nothingMore() { if (sheet != null && !sheet.working()) sheet.afterName(); }
+        @Override public void request(byte[] wav) { if (sheet != null) sheet.request(wav); }
+    };
+    @Override public void enough() { if (wake != null) wake.finish(); }
 
     // ---------------------------------------------------------------- the panel
     private void showSheet() {

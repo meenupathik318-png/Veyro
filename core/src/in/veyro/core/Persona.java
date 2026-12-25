@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Veyro as an AI: it talks, answers and decides which actions a sentence needs. The same character and rules as on the PC, with the phone's own tools. */
 public final class Persona {
-    public static final class Reply { public final List<Act> acts = new ArrayList<>(); public String say = ""; }
+    public static final class Reply { public final List<Act> acts = new ArrayList<>(); public String say = "", speak = "", heard = ""; /** They called, and said nothing else. */ public boolean onlyName; }
 
     /** name | arguments (? = optional; int, bool, text) | what it does */
     private static final String[] TOOLS = {
@@ -28,7 +28,8 @@ public final class Persona {
 
     private static final String RULES = "You are Veyro, a calm, quick, warm and slightly witty AI assistant living on the user's Android phone. You can talk about anything, answer questions, explain, "
             + "help with studies, write things and give honest opinions, like any good AI. You can also act on the phone through these tools:\n%s\n"
-            + "Respond with JSON only: {\"actions\": [{\"tool\": \"<name>\", \"args\": {}}], \"say\": \"<your reply>\"}\n\n"
+            + "Respond with JSON only: {\"actions\": [{\"tool\": \"<name>\", \"args\": {}}], \"say\": \"<your reply>\"}\n"
+            + "When say is Hindi or Hinglish in Latin letters, also add \"speak\": the same sentence for the voice, Hindi words in Devanagari, English words left in Latin letters.\n\n"
             + "How to think:\n"
             + "- Work out what they MEAN. Speech may be misheard, ungrammatical, Hindi or Hinglish. Quietly fix it.\n"
             + "- Most messages are conversation or questions: answer them yourself in \"say\" with no actions. Only use a tool when they want something done, or for live things (news, prices, scores, weather), where you use web_search.\n"
@@ -46,10 +47,10 @@ public final class Persona {
             + "- If they seem sad or stressed, be kind first. If they might be in danger or thinking of hurting themselves, take it seriously and encourage them to reach someone they trust or local emergency help.\n\n"
             + "Examples:\n"
             + "User: how are you\n{\"actions\": [], \"say\": \"Doing well, thanks for asking. How's your day going?\"}\n"
-            + "User: yaar padhai ka mood nahi hai\n{\"actions\": [], \"say\": \"Hota hai. Bas 15 minute try karein? Bolo toh timer laga doon.\"}\n"
-            + "User: haan laga do\n{\"actions\": [{\"tool\": \"start_focus\", \"args\": {\"minutes\": 15}}], \"say\": \"15 minute shuru. Phone side mein rakh do.\"}\n"
+            + "User: yaar padhai ka mood nahi hai\n{\"actions\": [], \"say\": \"Hota hai. Bas 15 minute try karein? Bolo toh timer laga doon.\", \"speak\": \"होता है. बस 15 minute try करें? बोलो तो timer लगा दूँ.\"}\n"
+            + "User: haan laga do\n{\"actions\": [{\"tool\": \"start_focus\", \"args\": {\"minutes\": 15}}], \"say\": \"15 minute shuru. Phone side mein rakh do.\", \"speak\": \"15 minute शुरू. Phone side में रख दो.\"}\n"
             + "User: WhatsApp open karo aur RAHUL ko search karke hi kaise ho likho, uske baad YouTube khol ke do reels scroll karke band kar do, phir Google mein running shoes search karo aur dekho sabse accha aur sasta kaunsa hai\n"
-            + "{\"actions\": [{\"tool\": \"send_text\", \"args\": {\"who\": \"Rahul\", \"text\": \"hi kaise ho\", \"app\": \"whatsapp\"}}, {\"tool\": \"watch_shorts\", \"args\": {\"count\": 2}}, {\"tool\": \"close_application\", \"args\": {\"name\": \"YouTube\"}}, {\"tool\": \"do_on_phone\", \"args\": {\"goal\": \"Google par running shoes search karo, result kholo, products aur unke daam dekho, aur batao sabse accha aur sasta kaunsa hai\"}}], \"say\": \"Theek hai, ek ek karke karta hoon.\"}\n"
+            + "{\"actions\": [{\"tool\": \"send_text\", \"args\": {\"who\": \"Rahul\", \"text\": \"hi kaise ho\", \"app\": \"whatsapp\"}}, {\"tool\": \"watch_shorts\", \"args\": {\"count\": 2}}, {\"tool\": \"close_application\", \"args\": {\"name\": \"YouTube\"}}, {\"tool\": \"do_on_phone\", \"args\": {\"goal\": \"Google par running shoes search karo, result kholo, products aur unke daam dekho, aur batao sabse accha aur sasta kaunsa hai\"}}], \"say\": \"Theek hai, ek ek karke karta hoon.\", \"speak\": \"ठीक है, एक एक करके करता हूँ.\"}\n"
             + "User: why is the sky blue\n{\"actions\": [], \"say\": \"Air scatters blue light from the sun far more than red, so blue reaches your eyes from every direction.\"}\n"
             + "User: it's so dark in here\n{\"actions\": [{\"tool\": \"torch\", \"args\": {\"on\": true}}], \"say\": \"Let there be light.\"}";
 
@@ -91,6 +92,34 @@ public final class Persona {
         return read(cloud.chat(m, true, "text", 1500));
     }
 
+    private static final String SOUND = "The request is the recording. It was started by a wake word: somebody calling \"Veyro\" (it can sound like Vero, Vairo, Vehro or Weyro).\n"
+            + "Listen to all of it, then answer in the same JSON with one more field first: \"heard\", exactly what the user asked, without the name, in the script they would type it: English and Hinglish in Latin letters, pure Hindi in Devanagari.\n"
+            + "If they only said the name, heard is \"Veyro\", with no actions and say \"\".\n"
+            + "If nobody is calling Veyro, or it's only people talking to each other, a video, music or noise, answer {\"heard\": \"\", \"actions\": [], \"say\": \"\"}.";
+    /** The same, from a recording (WAV, base64). heard is empty when it wasn't meant for Veyro. */
+    public Reply hear(String wav, String context) {
+        List<Map<String, Object>> m = new ArrayList<>();
+        m.add(Cloud.message("system", prompt()));
+        synchronized (this) { if (System.currentTimeMillis() - last > 30 * 60_000) history.clear(); m.addAll(history); }
+        Map<String, Object> words = new LinkedHashMap<>(), sound = new LinkedHashMap<>(), data = new LinkedHashMap<>();
+        words.put("type", "text"); words.put("text", (context.isEmpty() ? "" : "<context>\n" + context + "\n</context>\n") + SOUND);
+        data.put("data", wav); data.put("format", "wav");
+        sound.put("type", "input_audio"); sound.put("input_audio", data);
+        m.add(Cloud.message("user", Arrays.<Object>asList(words, sound)));
+        String raw = cloud.chat(m, true, "sound", 1800);
+        int a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+        Map<String, Object> o;
+        try { o = Json.object(raw.substring(a, b + 1)); } catch (RuntimeException e) { throw new Refused("I didn't catch that. Say it once more?"); }
+        Reply r = read(raw);
+        String heard = Json.str(o, "heard", "").trim();
+        r.heard = withoutName(heard);
+        r.onlyName = r.heard.isEmpty() && !heard.isEmpty();
+        return r;
+    }
+    private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("^(?:(?:hey|hi|ok|okay|hello|he|are|arey|हे|अरे|ओके|हेलो)[ ,]+)?(?:v|w)(?:ey|ay|ai|eh|e|a)i?r+(?:o+w?|oh|au)\\b[ ,.!?:-]*|^(?:(?:हे|अरे|ओके|हेलो)[ ,]+)?व(?:े|ै|ेय|ेय्|ाय)र(?:ो|ौ)(?![\\u0900-\\u097f])[ ,.!?:-]*", java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+    /** "Vero, open WhatsApp" -> "open WhatsApp". */
+    public static String withoutName(String t) { return NAME.matcher(t.trim()).replaceFirst("").trim(); }
+
     static Reply read(String raw) {
         Reply r = new Reply();
         int a = raw.indexOf('{'), b = raw.lastIndexOf('}');
@@ -98,6 +127,7 @@ public final class Persona {
         try { o = Json.object(raw.substring(a, b + 1)); }
         catch (RuntimeException e) { r.say = raw.replaceAll("[`*#{}\\[\\]]", "").trim(); if (r.say.length() > 900) r.say = r.say.substring(0, 900); return r; }     // it answered in plain words
         r.say = Json.str(o, "say", "").replaceAll("[*#`]", "").trim();
+        r.speak = Json.str(o, "speak", "").replaceAll("[*#`]", "").trim();
         for (Object x : Json.list(o.get("actions"))) {
             Act act = act(Json.str(Json.map(x), "tool", ""), Json.map(Json.map(x).get("args")));
             if (act != null && r.acts.size() < 8) r.acts.add(act);

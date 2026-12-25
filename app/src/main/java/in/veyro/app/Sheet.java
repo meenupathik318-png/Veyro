@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 /** The panel that stays with you over other apps: the orb in the middle, what was said, and the mic. It listens, thinks, works and answers in one place. */
 final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Watcher {
-    interface Host { void close(); void typing(boolean on); void small(boolean on); void needMic(); }
+    interface Host { void close(); void enough(); void typing(boolean on); void small(boolean on); void needMic(); }
     static Brain.Screen echo;                                                              // tests listen in here
     private final Host host;
     private final Voice voice;
@@ -26,7 +26,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     private final EditText field;
     private final LinearLayout typeRow;
     private final ImageView mic;
-    private boolean asking, working, shut;
+    private boolean asking, working, shut, taking, woken;
     private long lastBusy = System.currentTimeMillis();
 
     Sheet(Context c, Host h) {
@@ -68,7 +68,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
 
         FrameLayout foot = new FrameLayout(c);
         foot.addView(Ui.icon(c, R.drawable.ic_keyboard, Ui.MUTED, "Type instead", new OnClickListener() { @Override public void onClick(View v) { type(typeRow.getVisibility() != VISIBLE); } }), at(c, 48, Gravity.START | Gravity.CENTER_VERTICAL));
-        mic = Ui.icon(c, R.drawable.ic_mic, Ui.INK, "Talk", new OnClickListener() { @Override public void onClick(View v) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (voice.listening()) voice.finish(); else hear(); } });
+        mic = Ui.icon(c, R.drawable.ic_mic, Ui.INK, "Talk", new OnClickListener() { @Override public void onClick(View v) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (taking) host.enough(); else if (voice.listening()) voice.finish(); else hear(); } });
         mic.setBackground(Ui.press(Ui.TEXT, Ui.dp(c, 30), 0));
         foot.addView(mic, at(c, 60, Gravity.CENTER));
         foot.addView(Ui.icon(c, R.drawable.ic_close, Ui.MUTED, "Close", new OnClickListener() { @Override public void onClick(View v) { host.close(); } }), at(c, 48, Gravity.END | Gravity.CENTER_VERTICAL));
@@ -88,7 +88,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
 
         orb = new OrbView(c);
         orb.setClickable(true);
-        orb.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { if (working) return; if (voice.listening()) voice.finish(); else hear(); } });
+        orb.setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { if (working) return; if (taking) host.enough(); else if (voice.listening()) voice.finish(); else hear(); } });
         LayoutParams cp = new LayoutParams(-1, -2);
         cp.topMargin = Ui.dp(c, 62);
         addView(card, cp);
@@ -111,7 +111,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     private void rest(String hint) { lastBusy = System.currentTimeMillis(); orb.setPalette("idle"); if (hint != null) answer.setText(hint); face(false); }
     private void face(boolean listening) { mic.setImageResource(listening ? R.drawable.ic_stop : R.drawable.ic_mic); mic.setContentDescription(listening ? "Stop listening" : "Talk"); }
     /** Ms since anything happened here, so the panel can fold itself back into the orb. */
-    long idleFor() { return voice.listening() || working || asking || typeRow.getVisibility() == VISIBLE || Voice.speaking() ? 0 : System.currentTimeMillis() - lastBusy; }
+    long idleFor() { return taking || voice.listening() || working || asking || typeRow.getVisibility() == VISIBLE || Voice.speaking() ? 0 : System.currentTimeMillis() - lastBusy; }
     boolean working() { return working; }
 
     private void type(boolean on) {
@@ -124,6 +124,7 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
     // ---- hearing
     void hear() {
         if (shut) return;
+        taking = false;
         lastBusy = System.currentTimeMillis();
         if (!Voice.allowed(getContext())) { host.needMic(); return; }
         if (!asking) { you.setText(""); buttons.removeAllViews(); answer.setText("I'm listening"); }
@@ -132,9 +133,16 @@ final class Sheet extends FrameLayout implements Voice.Ear, Brain.Screen, Job.Wa
         voice.listen();
     }
     @Override public void partial(String t) { you.setText(t); }
-    @Override public void heard(String t) { face(false); say(t); }
+    @Override public void heard(String t) { woken = false; face(false); say(t); }
+    /** The name was heard, and what follows it is already being kept. */
+    void awake() { lastBusy = System.currentTimeMillis(); taking = true; asking = false; you.setText(""); buttons.removeAllViews(); answer.setText("I'm listening"); orb.setPalette("listening"); face(true); }
+    /** Only the name so far: listen the usual way, and leave again if nothing comes. */
+    void afterName() { asking = false; woken = true; hear(); }
+    void request(byte[] wav) { taking = false; if (!working) face(false); lastBusy = System.currentTimeMillis(); Brain.hear(getContext(), wav, this); }
+    /** That wasn't meant for Veyro. */
+    void nothing() { taking = false; if (!working) host.close(); }
     @Override public void level(float v) { orb.setLevel(v); }
-    @Override public void failed(String why) { if (asking && Job.asking()) { orb.setPalette("executing"); face(false); return; } rest(why.isEmpty() ? "Tap the orb, or say \u201cVeyro\u201d" : why); }
+    @Override public void failed(String why) { if (woken && why.isEmpty()) { host.close(); return; } woken = false; if (asking && Job.asking()) { orb.setPalette("executing"); face(false); return; } rest(why.isEmpty() ? "Tap the orb, or say \u201cVeyro\u201d" : why); }
 
     /** Something to do or answer, spoken or typed. */
     void say(String t) {

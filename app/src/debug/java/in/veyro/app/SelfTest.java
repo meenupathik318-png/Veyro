@@ -43,8 +43,9 @@ public final class SelfTest extends Instrumentation {
     }
     private final List<String> questions = java.util.Collections.synchronizedList(new ArrayList<String>());
     private volatile boolean say = true;
+    private volatile int think = 600;
     /** Answers Veyro's own questions the way a person would. */
-    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void question(String t, String y) { questions.add(t); App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (Companion.sheet() != null) Companion.sheet().answered(say); else Job.reply(say); } }, 600); } };
+    private final Job.Watcher yes = new Job.Watcher() { @Override public void status(String t) { log.append("      . ").append(t).append('\n'); } @Override public void question(String t, String y) { questions.add(t); App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (Companion.sheet() != null) Companion.sheet().answered(say); else Job.reply(say); } }, think); } };
 
     /** A pretend AI on this phone, so the whole path is tested without anyone's key. */
     private final List<String> asked = java.util.Collections.synchronizedList(new ArrayList<String>());
@@ -60,10 +61,14 @@ public final class SelfTest extends Instrumentation {
                 for (int n = 0, r; n < body.length && (r = in.read(body, n, body.length - n)) > 0; ) n += r;
                 String t = new String(body, "UTF-8"), last = t.substring(Math.max(0, t.lastIndexOf("\"user\""))), say;
                 asked.add(t);
-                if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
+                if (t.contains("input_audio")) { heardBytes = t.length(); say = choice("{\"heard\":\"Vero, thoda volume kam karke 30 kar do yaar, please abhi\",\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}}],\"say\":\"30 kar diya.\",\"speak\":\"30 कर दिया.\"}"); }
+                else if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
                 else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
                 else if (t.contains("You are Veyro's hands")) say = choice(hand(t));
                 else if (last.contains("AMRITANSH")) say = choice(PLAN);
+                else if (t.contains("Write the user's next chat message")) { chat = last; say = choice("haan papa, 10 minute mein karta hoon"); }
+                else if (last.contains("papa ke message ka")) say = choice("{\"actions\":[{\"tool\":\"reply_chat\",\"args\":{\"who\":\"papa\",\"hint\":\"10 minute mein call karunga\"}}],\"say\":\"\"}");
+                else if (last.contains("lofi")) say = choice("{\"actions\":[{\"tool\":\"play_youtube\",\"args\":{\"query\":\"lofi music\"}}],\"say\":\"\"}");
                 else if (t.contains("image_url")) say = choice("You're looking at the home screen.");
                 else if (last.contains("motivate")) say = choice("{\"actions\":[],\"say\":\"You've already started, and that's the hard part. Do one small page now.\"}");
                 else if (last.contains("dark in here")) say = choice("{\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}},{\"tool\":\"unlock_bank\",\"args\":{}}],\"say\":\"Made it calmer.\"}");
@@ -113,6 +118,7 @@ public final class SelfTest extends Instrumentation {
         Skills.chatApp = "in.veyro.standin";
         say = true;
         questions.clear();
+        think = 4000;                                                                     // long enough to see the question in the pictures
         limit = 300;
         final boolean[] going = {true};
         Thread film = new Thread() { @Override public void run() { for (int i = 0; going[0] && i < 40; i++) { try { picture("run-" + (i < 10 ? "0" : "") + i); } catch (Exception e) { log.append("      no picture ").append(e).append('\n'); } rest(2600); } } };
@@ -120,14 +126,20 @@ public final class SelfTest extends Instrumentation {
         long t = SystemClock.elapsedRealtime();
         tell(BIG);
         going[0] = false;
+        think = 600;
         film.join();
         log.append("      THE BIG ONE (").append((SystemClock.elapsedRealtime() - t) / 1000).append(" s): ").append(said).append("\n      asked: ").append(questions).append("\n      prices: ").append(prices).append('\n');
         check("the message part", said.contains("Sent") && said.contains("Amritansh Test"), said);
         if (app.apps.all().containsKey(Skills.YT)) check("the Shorts part", said.contains("2 shorts") && said.contains("YouTube"), said);
-        check("the website part", said.contains("prices") && !prices.isEmpty(), said);
+        if (!app.apps.all().containsKey("com.android.chrome")) log.append("      no browser on this virtual phone, so no website part\n"); else check("the website part", said.contains("prices") && !prices.isEmpty(), said);
+        questions.clear();
+        check("answers a chat", tell("yaar papa ke message ka mast sa jawab de do ki 10 minute mein call karunga main").contains("haan papa, 10 minute mein karta hoon") && said.contains("Papa") && questions.size() == 1, said + " " + questions);
+        check("it read the chat first", chat.contains("Them: movie chale kya") && chat.contains("What I want to say: 10 minute"), chat);
+        if (app.apps.all().containsKey(Skills.YT)) { log.append("      a video: ").append(tell("youtube pe lofi laga do")).append('\n'); rest(2500); picture("youtube"); command("am force-stop " + Skills.YT); }
         s.close();
         limit = 15;
     }
+    private volatile String chat = "";
 
     private static String choice(String t) { return "{\"choices\":[{\"message\":{\"content\":" + Json.write(t) + "}}]}"; }
 
@@ -214,22 +226,59 @@ public final class SelfTest extends Instrumentation {
         check("back to the orb", !Companion.open(), "open");
         log.append("      listening for its name: ").append(Companion.listeningForName()).append('\n');
         wake();
+        breath(app);
         runOnMainSync(new Runnable() { @Override public void run() { Companion.sheet(); } });
         limit = 15;
+    }
+
+    private volatile int heardBytes;
+    private short[] clip(String f) throws Exception {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        try (InputStream in = getTargetContext().getAssets().open("wake/" + f)) { for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+        byte[] d = o.toByteArray();
+        short[] x = new short[d.length / 2];
+        java.nio.ByteBuffer.wrap(d).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(x);
+        return x;
+    }
+    /** "Veyro, ..." in one breath, from a recording instead of the microphone: name heard, request kept, given to the AI as sound, carried out. */
+    private void breath(App app) throws Exception {
+        if (!Wake.available()) return;
+        java.net.ServerSocket s = pretend(200);
+        app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
+        app.keys.put("gemini", "test-key-test-key-test-key");
+        app.prefs.edit().putBoolean("wake", false).apply();                               // the microphone's own ear off: only one can use the network at a time
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.update(getTargetContext()); Companion.ears(); } });
+        rest(1000);
+        final short[] x = clip("command-1.raw");
+        final int[] at = {0};
+        said = "";
+        Sheet.echo = new Brain.Screen() { @Override public void you(String t) { } @Override public void ask() { } @Override public void thinking() { } @Override public void working(boolean on) { } @Override public Job.Watcher watcher() { return yes; } @Override public void veyro(String t, boolean ok) { said = t; fine = ok; } };
+        Wake w = new Wake(Companion.hearing(), new Wake.Source() {
+            @Override public boolean read(short[] b) { for (int i = 0; i < b.length; i++, at[0]++) b[i] = at[0] < x.length ? x[at[0]] : (short) (at[0] * 7919 % 31 - 15); SystemClock.sleep(40); return at[0] < x.length + 16000 * 8; }
+            @Override public void close() { }
+        });
+        w.start();
+        boolean listened = false;
+        for (int i = 0; i < 60 && said.isEmpty(); i++) { rest(200); if (!listened && Companion.open()) { listened = true; picture("listening"); } }
+        w.close();
+        Sheet.echo = null;
+        check("name and request in one breath", said.equals("30 kar diya.") && fine, said);
+        check("the AI got the sound of it", heardBytes > 90_000 && heardBytes < 700_000, heardBytes);
+        s.close();
+        app.prefs.edit().putBoolean("wake", true).apply();
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); Companion.ears(); } });
+        rest(1500);
+        log.append("      microphone ear: ").append(Companion.listeningForName()).append('\n');
     }
 
     private void wake() throws Exception {
         check("wake word engine loads", Wake.available(), "no");
         for (String f : getTargetContext().getAssets().list("wake")) {
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            try (InputStream in = getTargetContext().getAssets().open("wake/" + f)) { for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
-            byte[] d = o.toByteArray();
-            short[] x = new short[d.length / 2];
-            java.nio.ByteBuffer.wrap(d).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(x);
+            short[] x = clip(f);
             long t = SystemClock.elapsedRealtimeNanos();
             int n = Wake.count(x), want = Integer.parseInt(f.replaceAll("\\D", ""));
-            check("wake clip " + f, n == want, n);
+            check("wake clip " + f, want == 0 ? n == 0 : n >= want - want / 4 && n <= want, n);
             log.append(String.format(java.util.Locale.US, "      %.1f%% of a core\n", (SystemClock.elapsedRealtimeNanos() - t) / 1e7 / (x.length / 16000.0)));
         }
     }

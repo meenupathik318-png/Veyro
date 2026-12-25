@@ -27,7 +27,30 @@ final class Brain {
     static Boolean yesNo(String t) { t = t.trim(); return YES.matcher(t).matches() ? Boolean.TRUE : NO.matcher(t).matches() ? Boolean.FALSE : null; }
     static boolean isStop(String t) { return STOP.matcher(t.trim()).matches(); }
 
-    static void handle(final Context from, String said, final Screen screen) {
+    static void handle(Context from, String said, Screen screen) { handle(from, said, null, screen); }
+
+    /** A request as a recording: the AI hears it itself. If that fails, the words come from a transcription. */
+    static void hear(final Context from, final byte[] wav, final Sheet screen) {
+        final App a = App.get();
+        final boolean busy = screen.working();
+        final int mine = busy ? turn : ++turn;
+        if (!busy) screen.thinking();
+        a.apps.all();
+        final String context = context();
+        App.WORK.execute(new Runnable() { @Override public void run() {
+            Persona.Reply r = null; String words = null, why = "";
+            if (a.cloud.has("gemini")) try { r = a.persona.hear(android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP), context); } catch (Refused e) { why = e.getMessage(); }
+            if (r == null && a.cloud.has("groq")) try { words = a.cloud.transcribe(wav); } catch (Refused e) { if (why.isEmpty()) why = e.getMessage(); }
+            final Persona.Reply got = r; final String reason = why, text = r != null ? r.heard : words == null ? null : in.veyro.core.Persona.withoutName(words);
+            App.MAIN.post(new Runnable() { @Override public void run() {
+                if (mine != turn) return;
+                if (busy) { if (text != null && isStop(text)) Job.halt(); return; }        // while working it only listens for "stop"
+                if (text == null) screen.veyro(reason, false); else if (text.isEmpty()) { if (got != null && got.onlyName) screen.afterName(); else screen.nothing(); } else handle(from, text, got, screen);
+            } });
+        } });
+    }
+
+    private static void handle(final Context from, String said, final Persona.Reply known, final Screen screen) {
         final String text = said.trim();
         if (text.isEmpty()) return;
         final int mine = ++turn;                                                          // an answer to an older question never lands on a newer one
@@ -50,6 +73,7 @@ final class Brain {
             else end(text, "I need my AI brain for that. It's free: open Settings and add your key.", false, screen);
             return;
         }
+        if (known != null) { answer(from, text, acts, known, screen); return; }             // it already thought about it while listening
         screen.thinking();
         final String context = context();
         App.WORK.execute(new Runnable() { @Override public void run() {
@@ -59,11 +83,15 @@ final class Brain {
             App.MAIN.post(new Runnable() { @Override public void run() {
                 if (mine != turn) return;
                 if (got == null) { if (acts.isEmpty()) end(text, reason, false, screen); else Brain.run(from, text, acts, "", false, screen); return; }
-                if (got.acts.isEmpty()) { end(text, got.say.isEmpty() ? "I'm not sure what to say to that. Try again?" : got.say, true, screen); if (got.say.trim().endsWith("?")) screen.ask(); return; }
-                a.mind.replaceLast(got.acts);
-                Brain.run(from, text, got.acts, got.say, false, screen);
+                answer(from, text, acts, got, screen);
             } });
         } });
+    }
+    private static void answer(Context from, String text, List<Act> acts, Persona.Reply got, Screen screen) {
+        Voice.as(got.say, got.speak);
+        if (got.acts.isEmpty()) { boolean asks = got.say.trim().endsWith("?"); if (asks) screen.ask(); end(text, got.say.isEmpty() ? "I'm not sure what to say to that. Try again?" : got.say, true, screen); return; }
+        App.get().mind.replaceLast(got.acts);
+        run(from, text, got.acts, got.say, false, screen);
     }
 
     /** The quick reading may have caught only a piece of a longer or stranger request. */

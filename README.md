@@ -22,7 +22,7 @@ Open the file on the phone, and allow your browser to install apps if Android as
 - Hands and eyes use Android's accessibility access. Veyro reads the screen only while it's doing something you asked. For jobs that need thinking, what's on the screen goes to Google's Gemini under your key.
 - It asks before it sends a message, and before buttons such as buy, delete, post or call. You can switch the question off for messages only.
 - It never reads, fills in or photographs password boxes, stays out of banking and payment apps, and won't sign in or pay.
-- The name "Veyro" is recognised on the phone. No sound is recorded or sent for that.
+- The name "Veyro" is recognised on the phone, and the sound is forgotten at once. What you say right after the name goes to your AI as sound, so mixed Hindi and English come through. Switch that off in Settings, and the phone's own speech service is used instead.
 
 ## What Android doesn't allow, or this version doesn't do
 

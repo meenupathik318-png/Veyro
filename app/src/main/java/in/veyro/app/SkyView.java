@@ -12,7 +12,7 @@ import java.util.Random;
 /** The sky outside, for the time it is now: dawn, day, dusk or a night with stars. It sinks into the dark of the page below. */
 final class SkyView extends View {
     private static final int[][] SKIES = {{0xff070b1f, 0xff101c46, 0xff27396f}, {0xff24306e, 0xff94628f, 0xffeeb08a}, {0xff0f4fae, 0xff3f8bdc, 0xff9accf5}, {0xff1b1e54, 0xff824a80, 0xffe39a6b}};
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final float[] stars = new float[3 * 70];
     private int[] sky;
     private boolean night;
@@ -35,7 +35,8 @@ final class SkyView extends View {
         if (getHeight() == 0) return;
         int bg = Ui.BG;
         if (!tall) { air = new LinearGradient(0, 0, 0, Math.min(getHeight(), 300 * getResources().getDisplayMetrics().density), new int[]{mix(sky[0], bg, .1f), mix(sky[1], bg, .4f), mix(sky[1], bg, .8f), bg}, new float[]{0, .4f, .7f, 1}, Shader.TileMode.CLAMP); return; }
-        air = new LinearGradient(0, 0, 0, getHeight(), new int[]{sky[0], sky[1], mix(sky[2], bg, .35f), mix(sky[2], bg, .8f), bg, bg}, new float[]{0, .27f, .47f, .6f, .74f, 1}, Shader.TileMode.CLAMP);
+        int glow = mix(sky[1], sky[2], .55f);                                             // the bright band low in the sky, then back through its own colour into the dark: never through grey
+        air = new LinearGradient(0, 0, 0, getHeight(), new int[]{sky[0], sky[1], glow, mix(sky[1], bg, .25f), mix(sky[0], bg, .45f), mix(sky[0], bg, .82f), bg, bg}, new float[]{0, .2f, .36f, .47f, .57f, .67f, .78f, 1}, Shader.TileMode.CLAMP);
     }
     private static int mix(int a, int b, float t) { int r = 0xff; for (int s = 16; s >= 0; s -= 8) r = r << 8 | (int) ((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * t); return r; }
 

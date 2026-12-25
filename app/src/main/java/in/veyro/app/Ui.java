@@ -20,7 +20,7 @@ import android.widget.TextView;
 /** Veyro's look, in one place. The colours are the PC version's. */
 final class Ui {
     private Ui() {}
-    static final int BG = 0xff0d0d10, CARD = 0xff16161a, RAISED = 0xff212127, LINE = 0xff26262d, TEXT = 0xfff3f1ec, MUTED = 0xffa5a2ab, SKY = 0xff8cc8ff, AMBER = 0xffffc073, GREEN = 0xff8fe3b0, ROSE = 0xffff8f8f, INK = 0xff0b1020, SHEET = 0xfa14161e, EDGE = 0x24ffffff;
+    static final int BG = 0xff0d0d10, CARD = 0xff16161a, RAISED = 0xff212127, LINE = 0xff26262d, TEXT = 0xfff3f1ec, MUTED = 0xffa5a2ab, SKY = 0xff8cc8ff, AMBER = 0xffffc073, GREEN = 0xff8fe3b0, ROSE = 0xffff8f8f, INK = 0xff0b1020, SHEET = 0xff14161e, EDGE = 0x24ffffff;
     /** Anek, by Ek Type: Latin and Devanagari drawn as one family, so English and Hindi sit together. */
     static Typeface BOLD = Typeface.create("sans-serif-medium", Typeface.NORMAL), PLAIN = Typeface.create("sans-serif", Typeface.NORMAL);
     static void fonts(Context c) { try { PLAIN = c.getResources().getFont(R.font.anek); BOLD = c.getResources().getFont(R.font.anek_bold); } catch (RuntimeException ignored) { } }

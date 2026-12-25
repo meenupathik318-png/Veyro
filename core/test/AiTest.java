@@ -17,7 +17,7 @@ public class AiTest {
     public static void main(String[] a) throws Exception {
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         s.createContext("/", x -> {
-            String body = new String(x.getRequestBody().readAllBytes(), "UTF-8"), path = x.getRequestURI().getPath();
+            String body = new String(x.getRequestBody().readAllBytes(), "ISO-8859-1"), path = x.getRequestURI().getPath();
             Object[] r = path.endsWith("/models") ? new Object[]{"good-key-good-key-good".equals(String.valueOf(x.getRequestHeaders().getFirst("Authorization")).replace("Bearer ", "")) ? 200 : 401, "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"},{\"id\":\"models/gemini-3.8-flash\"}]}"} : next.poll();
             if (!path.endsWith("/models")) asked.add(body);
             byte[] b = ((String) r[1]).getBytes("UTF-8"); x.sendResponseHeaders((Integer) r[0], b.length); x.getResponseBody().write(b); x.close();
@@ -49,6 +49,17 @@ public class AiTest {
         check("video", c.watch("https://www.youtube.com/watch?v=abcdefghijk", "sum up").equals("It is about cats."), "");
         next.add(new Object[]{200, say("A login page.")});
         check("picture", c.look("what is this", "AAAA", "sys").equals("A login page.") && asked.get(asked.size() - 1).contains("data:image/jpeg;base64,AAAA"), "");
+        next.add(new Object[]{200, say("{\"heard\":\"Vero, torch on karo\",\"actions\":[{\"tool\":\"torch\",\"args\":{\"on\":true}}],\"say\":\"Lo, roshni.\",\"speak\":\"लो, रोशनी.\"}")});
+        r = p.hear("QUJD", "It is evening");
+        check("hears a recording", r.heard.equals("torch on karo") && r.acts.toString().equals("[torch{on=true}]") && r.speak.startsWith("लो") && asked.get(asked.size() - 1).contains("\"input_audio\":{\"data\":\"QUJD\",\"format\":\"wav\"}"), r.heard + r.acts + r.speak);
+        next.add(new Object[]{200, say("{\"heard\":\"\",\"actions\":[],\"say\":\"\"}")});
+        r = p.hear("QUJD", ""); check("not meant for it", r.heard.isEmpty() && !r.onlyName && r.acts.isEmpty(), r.heard);
+        next.add(new Object[]{200, say("{\"heard\":\"Hey Vayro.\",\"actions\":[],\"say\":\"\"}")});
+        r = p.hear("QUJD", ""); check("only the name", r.heard.isEmpty() && r.onlyName, r.heard);
+        for (String[] w : new String[][]{{"Vero, open WhatsApp", "open WhatsApp"}, {"हे वेयरो, गाना चलाओ", "गाना चलाओ"}, {"very good morning", "very good morning"}, {"Hero ka gaana chalao", "Hero ka gaana chalao"}, {"are vero sun", "sun"}, {"where are you", "where are you"}}) check("name off: " + w[0], Persona.withoutName(w[0]).equals(w[1]), Persona.withoutName(w[0]));
+        next.add(new Object[]{200, "{\"text\":\" Vero WhatsApp kholo \"}"});
+        Cloud g = new Cloud(k -> k.equals("groq") ? "gsk_x" : null).at("groq", at);
+        check("transcribes", g.transcribe(new byte[]{1, 2, 3}).equals("Vero WhatsApp kholo") && asked.get(asked.size() - 1).contains("whisper-large-v3-turbo") && asked.get(asked.size() - 1).contains("filename=\"request.wav\""), asked.get(asked.size() - 1));
         try { c.check("gemini", "wrong"); why = ""; } catch (Refused e) { why = e.getMessage(); } check("bad key", why.contains("wasn't accepted"), why);
         try { new Persona(new Cloud(q -> null)).think("hi", ""); why = ""; } catch (Refused e) { why = e.getMessage(); } check("no key", why.contains("isn't set up"), why);
         s.stop(0);

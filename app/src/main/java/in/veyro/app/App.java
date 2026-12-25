@@ -58,12 +58,14 @@ public final class App extends Application {
         MAIN.post(new Runnable() { @Override public void run() { for (OnChange w : new ArrayList<>(watchers)) w.changed(); } });
     }
 
-    String language() { return prefs.getString("language", "en-IN"); }
+    String language() { return prefs.getString("language", "mix"); }
     boolean speaks() { return prefs.getBoolean("speak", true); }
     boolean handsFree() { return prefs.getBoolean("hands_free", true); }
     /** Stays on the screen as an orb, like an assistant. */
     boolean ready() { return prefs.getBoolean("ready", prefs.getBoolean("bubble", false)); }
     boolean wakes() { return prefs.getBoolean("wake", true); }
+    /** After the wake word the AI hears the request itself: nothing is lost between the name and the first word, and mixed Hindi and English come through. */
+    boolean hearsItself() { return prefs.getBoolean("ai_ears", true) && cloud.configured(); }
     /** What to call you: from "my name is ...", or typed in Settings. */
     String name() {
         String n = prefs.getString("name", "");
