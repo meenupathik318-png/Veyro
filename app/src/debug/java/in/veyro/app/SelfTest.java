@@ -553,7 +553,12 @@ public final class SelfTest extends Instrumentation {
                 else if (name.equals("bye")) l.speak("Bye!", hum(.5));
                 else l.speak(name.equals("set") ? "Thirty percent." : "Okay.", shortly);
             }
-            @Override public void text(FakeLive.Line l, String t) { notes.add(t); log.append("      < ").append(t).append('\n'); l.speak("Done.", shortly); }
+            @Override public void text(FakeLive.Line l, String t) {
+                notes.add(t);
+                log.append("      < ").append(t).append('\n');
+                if (t.contains("Result of unread_messages") && t.contains("Papa")) l.call("c4", "send_replies", "replies", java.util.Arrays.asList(reply("Papa", "10 minute mein call karta hoon"), reply("Rahul Test", "Yes, at 6")));
+                else l.speak("Done.", shortly);
+            }
             @Override public void picture(FakeLive.Line l, byte[] j) { pictures++; lastPicture = j.length; }
         });
         final Mic mic = new Mic();
@@ -627,7 +632,7 @@ public final class SelfTest extends Instrumentation {
             until(6000, () -> !Talk.on().speaking());
             command("am start -S -n in.veyro.standin/.Chats --es notify yes");
             rest(1500);
-            command("cmd notification allow_listener in.veyro.app/in.veyro.app.Inbox");
+            if (android.os.Build.VERSION.SDK_INT >= 27) command("cmd notification allow_listener in.veyro.app/in.veyro.app.Inbox"); else command("settings put secure enabled_notification_listeners in.veyro.app/in.veyro.app.Inbox");
             until(8000, () -> Inbox.on());
             check("may read messages", Inbox.on(), "not connected");
             command("input keyevent KEYCODE_HOME");
@@ -636,12 +641,29 @@ public final class SelfTest extends Instrumentation {
             part = Live_.UNREAD;
             mic.say(speech);
             check("finds the unread chats", until(60000, () -> (results + "" + notes).contains("Papa") && (results + "" + notes).contains("Rahul Test")), results + " " + notes);
-            check("leaves out codes", !(results + "" + notes).contains("482913"), results + " " + notes);
+            check("leaves out codes", !(results + "" + notes).contains("482913") && !(results + "" + notes).contains("SBK-BANK"), results + " " + notes);
+            check("and chats without a number on them", !(results + "" + notes).contains("Amit Test"), results + " " + notes);
             check("asks once for all replies", until(30000, () -> Talk.on() != null && Talk.on().asking()), results + " " + notes);
             picture("live-7-replies");
             check("the button sends them", finger("Send all 2"), "no button");
             check("both went out", until(40000, () -> (results + "" + notes).contains("\"sent\":[\"Papa\",\"Rahul Test\"]") || notes.toString().contains("\\\"sent\\\"") || notes.toString().contains("sent")), results + " " + notes);
             log.append("      replies: ").append(results).append(' ').append(notes).append('\n');
+        }
+
+        if (!hands) {                                                                     // the main download: it looks at the list, and pressing send stays yours
+            until(6000, () -> !Talk.on().speaking());
+            Skills.chatApp = "in.veyro.standin";
+            results.clear(); notes.clear(); pictures = 0;
+            part = Live_.UNREAD;
+            mic.say(speech);
+            check("looks at the list of chats", until(30000, () -> results.toString().contains("chats_on_the_screen") && results.toString().contains("Rahul Test")), results + " " + notes);
+            check("the picture isn't in the words", !results.toString().contains("jpeg") && pictures > 0, pictures);
+            boolean one = finger("Done");
+            picture("live-7-replies");
+            rest(1200);
+            check("puts the replies in, one after the other", one && finger("Done"), "no Done button");
+            check("and tells the voice", until(15000, () -> (results + "" + notes).contains("Rahul Test") && (results + "" + notes).contains("sent")), results + " " + notes);
+            log.append("      replies by hand: ").append(results).append(' ').append(notes).append('\n');
         }
 
         // eyes

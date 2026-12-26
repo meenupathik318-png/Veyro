@@ -20,7 +20,7 @@ types() { adb shell dumpsys activity services $P | tr -d '\r' | grep -oE 'types=
 again() {
   echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="ready" value="true" /><boolean name="wake" value="true" /></map>' > /tmp/settings.xml
   adb shell am force-stop $P; adb push /tmp/settings.xml /data/local/tmp/ >/dev/null; adb shell "run-as $P mkdir -p shared_prefs"; adb shell "run-as $P cp /data/local/tmp/settings.xml shared_prefs/settings.xml"; adb shell "run-as $P cat shared_prefs/settings.xml" | tail -1
-  adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null; adb shell settings delete secure voice_interaction_service >/dev/null; adb shell am start -n $P/.MainActivity; sleep 5; adb shell input keyevent KEYCODE_HOME; sleep 4
+  adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null; adb shell settings delete secure voice_interaction_service >/dev/null; adb shell am start -n $P/.MainActivity; sleep 5; adb shell input keyevent KEYCODE_HOME; sleep 4
   echo "first start: $(types) orb at $(where | head -1)"
   O=$(adb shell pidof $P | tr -d '\r'); adb logcat -c 2>/dev/null; adb shell su 0 kill -9 $O || adb shell am crash $P
   for i in $(seq 1 45); do sleep 2; N=$(adb shell pidof $P | tr -d '\r'); [ -n "$N" ] && [ "$N" != "$O" ] && break; done; sleep 6

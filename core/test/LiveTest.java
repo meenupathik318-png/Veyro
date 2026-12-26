@@ -75,11 +75,11 @@ public class LiveTest {
             {"look", "{}", "[]"}, {"tap", "{\"target\":4}", "[]"}, {"tap", "{}", "null"}, {"format_phone", "{}", "null"}, {"send_message", "{\"who\":\"X\"}", "null"}, {"key", "{\"which\":\"home\"}", "[show_desktop]"}, {"reels", "{}", "[watch_shorts{count=3}]"}};
         for (Object[] c : calls) { String got = String.valueOf(LiveTools.acts((String) c[0], Json.object((String) c[1]))); check(c[0] + " " + c[1], got.equals(c[2]), got); }
         String all = Json.write(LiveTools.functions(true, true, true)), some = Json.write(LiveTools.functions(false, false, false));
-        check("what each version offers", all.contains("\"tap\"") && all.contains("\"pc\"") && !all.contains("full_version") && !some.contains("\"tap\"") && !some.contains("unread_messages") && some.contains("full_version") && some.contains("\"job\""), some);
+        check("what each version offers", all.contains("\"tap\"") && all.contains("\"pc\"") && !all.contains("full_version") && !some.contains("\"tap\"") && some.contains("unread_messages") && some.contains("presses send in each") && !all.contains("presses send in each") && some.contains("full_version") && some.contains("\"job\""), some);
         System.out.println("functions: " + LiveTools.functions(true, true, true).size() + " with hands (" + all.length() / 4 + " tokens or so), " + LiveTools.functions(false, false, false).size() + " without (" + some.length() / 4 + ")");
 
         String full = LiveTools.system(true, "It is Saturday.", "Always say hi first.", "They: hello"), less = LiveTools.system(false, "It is Saturday.", "", "");
-        check("the instructions fit the version", full.contains("send_replies") && full.contains("Always say hi first.") && full.contains("They: hello") && !full.contains("full_version") && less.contains("full_version") && !less.contains("send_replies") && !less.contains("%s"), less);
+        check("the instructions fit the version", full.contains("send_replies") && full.contains("Always say hi first.") && full.contains("They: hello") && !full.contains("full_version") && less.contains("full_version") && less.contains("they press send themselves") && !less.contains("%s"), less);
         System.out.println("instructions: " + full.length() / 4 + " tokens or so");
         // the gate: speech gets out whole, silence doesn't, and its own voice from the speaker never does
         short[] you = wav("heard-english.wav"), other = wav("heard-hindi.wav");

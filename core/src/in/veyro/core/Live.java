@@ -262,8 +262,8 @@ public final class Live {
             s.put("realtimeInputConfig", one("automaticActivityDetection", ears));
         }
         if (plain < 2) {                                                                  // the free allowance counts the whole conversation again each turn, so it's kept short
-            Map<String, Object> z = one("slidingWindow", plain < 1 ? one("targetTokens", 9000L) : new LinkedHashMap<String, Object>());
-            if (plain < 1) z.put("triggerTokens", 22000L);
+            Map<String, Object> z = one("slidingWindow", plain < 1 ? one("targetTokens", 6000L) : new LinkedHashMap<String, Object>());
+            if (plain < 1) z.put("triggerTokens", 14000L);
             s.put("contextWindowCompression", z);
             s.put("sessionResumption", handle.isEmpty() ? new LinkedHashMap<String, Object>() : one("handle", handle));
         }

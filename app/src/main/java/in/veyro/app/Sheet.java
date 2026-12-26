@@ -241,7 +241,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         if (!was && ValueAnimator.areAnimatorsEnabled()) { card.setAlpha(0); card.setTranslationY(Ui.dp(getContext(), low ? 14 : -14)); card.animate().alpha(1).translationY(0).setDuration(190).start(); }
     }
     private void uncard() { if (!carded()) return; card.setVisibility(GONE); typeRow.setVisibility(GONE); host.typing(false); host.place(); }
-    private boolean typing() { return typeRow.getVisibility() == VISIBLE; }
+    boolean typing() { return typeRow.getVisibility() == VISIBLE; }
     private void type(boolean on) {
         android.view.inputmethod.InputMethodManager m = getContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (on) {
@@ -251,7 +251,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
             host.typing(true);
             field.requestFocus();
             postDelayed(() -> m.showSoftInput(field, 0), 180);
-        } else { m.hideSoftInputFromWindow(field.getWindowToken(), 0); host.typing(false); typeRow.setVisibility(GONE); if (!asking) uncard(); }
+        } else { m.hideSoftInputFromWindow(field.getWindowToken(), 0); typeRow.setVisibility(GONE); host.typing(false); if (!asking) uncard(); }
     }
     /** Ms since anything happened here, so it can fold itself back into the orb. */
     long idleFor() { return talk != null || taking || voice.listening() || working || asking || carded() || Voice.speaking() ? 0 : System.currentTimeMillis() - lastBusy; }

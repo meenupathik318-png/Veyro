@@ -83,7 +83,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
 
         fresh = strip(R.drawable.ic_reload, new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Update.GET))); } });
         low.addView(fresh, side(p));
-        setup = strip(R.drawable.ic_spark, new View.OnClickListener() { @Override public void onClick(View v) { a.open("settings"); } });
+        setup = strip(R.drawable.ic_spark, new View.OnClickListener() { @Override public void onClick(View v) { if (SettingsPage.stepsLeft(a) > 0) a.open("settings"); else Lesson.open(a); } });
         low.addView(setup, side(p));
         live = strip(R.drawable.ic_timer, new View.OnClickListener() { @Override public void onClick(View v) { a.open(App.get().focus.status().active ? "focus" : "memory"); } });
         liveText = (TextView) live.getChildAt(1);
@@ -201,8 +201,9 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         fresh.setVisibility(newest.isEmpty() ? View.GONE : View.VISIBLE);
         ((TextView) fresh.getChildAt(1)).setText("Veyro " + newest + " is ready. Tap to get it");
         int left = SettingsPage.stepsLeft(a);
-        setup.setVisibility(left > 0 ? View.VISIBLE : View.GONE);
-        ((TextView) setup.getChildAt(1)).setText(!app.cloud.configured() ? "Give Veyro its AI brain, free" : !Hands.ready() && VeyroAccess.declared(a) ? "Give Veyro hands, so it can use your apps" : !VeyroAccess.declared(a) && !Assistant.chosen(a) ? "Make Veyro your phone's assistant" : left + (left == 1 ? " step" : " steps") + " left to switch Veyro fully on");
+        boolean teach = left == 0 && app.ready() && app.wakes() && Wake.marks() == null;    // the best cure for "it doesn't hear its name"
+        setup.setVisibility(left > 0 || teach ? View.VISIBLE : View.GONE);
+        ((TextView) setup.getChildAt(1)).setText(teach ? "Teach Veyro how you say its name" : !app.cloud.configured() ? "Give Veyro its AI brain, free" : !Hands.ready() && VeyroAccess.declared(a) ? "Give Veyro hands, so it can use your apps" : !VeyroAccess.declared(a) && !Assistant.chosen(a) ? "Make Veyro your phone's assistant" : left + (left == 1 ? " step" : " steps") + " left to switch Veyro fully on");
         FocusEngine.Status s = app.focus.status();
         List<Object[]> due = app.store.reminders();
         live.setVisibility(s.active || !due.isEmpty() ? View.VISIBLE : View.GONE);

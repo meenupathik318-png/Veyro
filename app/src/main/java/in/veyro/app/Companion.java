@@ -75,8 +75,8 @@ public final class Companion extends Service implements Sheet.Host {
     /** Opens the panel over whatever is on the screen, then runs `then` with it. */
     static void open(Context c, Runnable then) { waiting = then; update(c); }
     static void hear(Context c) { open(c, new Runnable() { @Override public void run() { if (me != null) me.listen(); } }); }
-    /** Whether the microphone is really ours, not just asked for. */
-    static boolean deafened() { return me != null && !me.mic && Voice.allowed(me); }
+    /** It turned out that Android only gives us silence: ask for the microphone again next time. */
+    static void lost() { if (me != null) { me.mic = false; me.tried = false; } }
     static void tell(Context c, final String text, final boolean ok) { open(c, new Runnable() { @Override public void run() { if (sheet() != null) { sheet().you(""); sheet().veyro(text, ok); } } }); }
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -204,6 +204,7 @@ public final class Companion extends Service implements Sheet.Host {
         @Override public Wake.How woken(boolean sure) {
             if (Job.asking() || Talk.busy()) return Wake.How.NO;
             if (orb != null) orb.hop();
+            if (!sure && !Talk.can()) return Wake.How.NO;                                  // nobody here to take the second look
             boolean itself = App.get().hearsItself();
             if (sheet != null && sheet.working()) return itself ? Wake.How.KEEP : Wake.How.NO;      // "Veyro, stop"
             if (Talk.can()) {
@@ -249,10 +250,17 @@ public final class Companion extends Service implements Sheet.Host {
     // ---------------------------------------------------------------- the bar
     private int screenW() { return getResources().getDisplayMetrics().widthPixels; }
     private int screenH() { android.graphics.Point p = new android.graphics.Point(); Overlay.windows().getDefaultDisplay().getRealSize(p); return p.y; }
-    private boolean low() { return App.get().prefs.getInt("orb_y", 0) > screenH() * .52f; }
+    /** The orb lives in the lower half, so everything opens upwards from it. Not while you type, because the keyboard is there. */
+    private boolean low() { return App.get().prefs.getInt("orb_y", 0) > screenH() * .52f && (sheet == null || !sheet.typing()); }
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        if (bubble != null) { Overlay.remove(bubble); bubble = null; refresh(); }          // it may have been outside the turned screen
+        if (sheet != null) { sheet.arrange(low()); place(); }
+    }
     private void showSheet() {
         if (sheet != null || !canOverlay(this)) return;
         sheet = new Sheet(Overlay.context(), this);
+        wide = false;
         sheet.arrange(low());
         sheetAt = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         sheetAt.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
@@ -271,11 +279,20 @@ public final class Companion extends Service implements Sheet.Host {
         int left = w / 2 + dx - size / 2;                                                 // the orb's own left edge
         sheetAt.width = card ? Math.min(w - Ui.dp(this, 16), Ui.dp(this, 440)) : -2;
         sheetAt.x = card ? 0 : Math.abs(dx) < Ui.dp(this, 30) ? 0 : Math.max(-room, Math.min(room, dx < 0 ? left + bar / 2 - w / 2 : left + size - bar / 2 - w / 2));
-        int y = Math.max(0, App.get().prefs.getInt("orb_y", Ui.dp(this, 2)));
+        int y = Math.max(0, Math.min(sheet.typing() ? Ui.dp(this, 90) : screenH() - size, App.get().prefs.getInt("orb_y", Ui.dp(this, 2))));
         sheetAt.gravity = (low() ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL;
         sheetAt.y = low() ? Math.max(0, screenH() - y - size - (Build.VERSION.SDK_INT >= 30 ? Ui.dp(this, 24) : 0)) : y;
     }
-    @Override public void place() { if (sheet == null || sheetAt == null || !sheet.isAttachedToWindow()) return; sheet.post(new Runnable() { @Override public void run() { if (sheet == null) return; where(); Overlay.update(sheet, sheetAt); } }); }
+    private boolean wide;
+    @Override public void place() {
+        if (sheet == null || sheetAt == null || !sheet.isAttachedToWindow()) return;
+        if (sheet.carded() != wide) { wide = !wide; where(); Overlay.update(sheet, sheetAt); }      // together with the card itself, so nobody sees it narrow first
+        final Sheet s = sheet;
+        s.removeCallbacks(settle);
+        s.post(settle);
+        s.postDelayed(settle, 140);
+    }
+    private final Runnable settle = new Runnable() { @Override public void run() { if (sheet == null) return; where(); Overlay.update(sheet, sheetAt); sheet.requestLayout(); sheet.invalidate(); } };
     @Override public void drag(int dx, int dy, boolean done) {
         if (sheet == null) return;
         android.content.SharedPreferences p = App.get().prefs;
@@ -329,6 +346,8 @@ public final class Companion extends Service implements Sheet.Host {
     @Override public void typing(boolean on) {
         if (sheet == null) return;
         if (on) sheetAt.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; else sheetAt.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        sheet.arrange(low());
+        where();
         Overlay.update(sheet, sheetAt);
     }
 

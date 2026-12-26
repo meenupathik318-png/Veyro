@@ -110,8 +110,10 @@ final class Talk implements Live.Ear {
         if (now != null && now.active) { now.stage(s); return now; }
         Voice.hush();
         if (now == null || !now.live.alive()) now = new Talk();
-        now.begin(s, before, mic);
-        return now;
+        Talk t = now;
+        try { t.begin(s, before, mic); }
+        catch (RuntimeException e) { android.util.Log.w("Veyro", "The conversation couldn't start", e); trouble = String.valueOf(e); tired = SystemClock.elapsedRealtime() + 30_000; t.active = false; t.stage = null; t.hang(); App.MAIN.post(() -> s.ended("trouble", "This phone's sound didn't start.")); }
+        return t;
     }
     private void begin(Stage s, short[] before, Wake.Source mic) {
         App.MAIN.removeCallbacks(hang);
@@ -223,7 +225,7 @@ final class Talk implements Live.Ear {
             Wake.Source s = from;
             boolean told = false;
             try {
-                if (s == null) { SecurityException no = null; for (int i = 0; s == null; i++) try { s = new Wake.Mic(MediaRecorder.AudioSource.VOICE_COMMUNICATION, Gate.FRAME * 8); } catch (IllegalStateException e) { if (i >= 5 || !go) throw e; sleep(160); } }
+                if (s == null) for (int i = 0; s == null; i++) try { s = new Wake.Mic(MediaRecorder.AudioSource.VOICE_COMMUNICATION, Gate.FRAME * 8); } catch (SecurityException e) { throw e; } catch (RuntimeException e) { if (i >= 5 || !go) throw e; sleep(160); }
                 short[] f = new short[Gate.FRAME];
                 int nothing = 0, talk = 0, still = 0;
                 while (go) {
@@ -241,14 +243,18 @@ final class Talk implements Live.Ear {
                     else if (ducked > 0 && t - ducked > 900 && !gate.talking) { ducked = 0; mouth.duck(false); }
                 }
             } catch (InterruptedException ignored) { }
-            catch (SecurityException | IllegalStateException e) { android.util.Log.w("Veyro", "No microphone for the conversation", e); App.MAIN.post(() -> { if (go) finish("mic", "I couldn't get the microphone. Another app may be using it."); }); }
+            catch (RuntimeException e) { android.util.Log.w("Veyro", "No microphone for the conversation", e); App.MAIN.post(() -> { if (go) finish("mic", "I couldn't get the microphone. Another app may be using it."); }); }
             finally { if (s != null) s.close(); }
         }
     }
     /** Only silence comes from the microphone. */
     private void deaf(boolean kept) {
         if (!active) return;
-        if (kept) finish("mic", Companion.hears() ? "Another app is using the microphone right now." : "Android isn't giving me the microphone while I'm in the background. Open Veyro once, then it works again.");
+        if (kept) {
+            boolean other = App.get().getSystemService(AudioManager.class).getActiveRecordingConfigurations().size() > 1;
+            if (!other) Companion.lost();
+            finish("mic", other ? "Another app is using the microphone right now." : "Android is keeping the microphone from me while I'm in the background. Pull down your notifications and tap Talk on Veyro's line, or open Veyro once.");
+        }
         else if (stage != null) stage.caption("I only hear silence. Is the microphone switched off in quick settings?", false);
     }
     /** You began to say something: with the eye on, it gets a look at what you're looking at. */
@@ -363,7 +369,7 @@ final class Talk implements Live.Ear {
             try {
                 List<Act> acts = LiveTools.acts(name, args);
                 if (acts == null) { finish("That call isn't complete. Check what it needs, or ask the user.", false); return; }
-                if (acts.isEmpty()) { Object o = own(this, name, args); if (o != null) synchronized (this) { finished = true; if (!answer(o)) phone(in.veyro.core.Json.write(o)); } return; }
+                if (acts.isEmpty()) { Object o = own(this, name, args); if (o != null) synchronized (this) { finished = true; if (!answer(o)) phone("Result of " + name + ": " + in.veyro.core.Json.write(o) + " Go on with what they asked."); } return; }
                 String words = you.toString().trim();
                 final String what = words.isEmpty() ? name.replace('_', ' ') : words;
                 App.MAIN.post(() -> { try { Brain.live(acts, what, this); } catch (RuntimeException e) { android.util.Log.w("Veyro", "Call failed", e); finish("Something went wrong with that.", false); } });
@@ -446,10 +452,12 @@ final class Talk implements Live.Ear {
                 if (Job.running) throw new Refused("I'm still busy with the last thing.");
                 Job.begin(r);
                 set(true);
-                try { return name.equals("tap") || name.equals("type") || name.equals("scroll") ? seen(Eyes.touch(name, a), null) : Inbox.live(name, a); } finally { Job.end(); Job.screen = null; set(false); }
+                try { return name.equals("tap") || name.equals("type") || name.equals("scroll") ? seen(Eyes.touch(name, a), null) : pictured(Inbox.live(name, a)); } finally { Job.end(); Job.screen = null; set(false); }
             default: return one("error", "Veyro can't do that.");
         }
     }
+    /** Sends the picture that came with a result on its own way. */
+    private Object pictured(Object o) { if (o instanceof Map && ((Map<?, ?>) o).get("jpeg") instanceof byte[]) live.picture((byte[]) ((Map<?, ?>) o).remove("jpeg")); return o; }
     private static Map<String, Object> seen(Eyes.Sight e, String note) {
         Map<String, Object> m = new LinkedHashMap<>();
         if (!e.note.isEmpty()) m.put("result", e.note);

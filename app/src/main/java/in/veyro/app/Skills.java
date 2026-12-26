@@ -111,6 +111,13 @@ final class Skills {
         if (text != null) Hands.write(box, text);
         return found;
     }
+    static void launch(String app) {
+        blockedCheck(app);
+        Job.status("Opening " + App.get().apps.name(app));
+        Intent i = App.get().getPackageManager().getLaunchIntentForPackage(app);
+        if (i == null) throw new Refused("I couldn't open " + App.get().apps.name(app) + ".");
+        go(i);
+    }
     /** The list of chats, wherever the app was before. */
     static void openList(String app) {
         blockedCheck(app);

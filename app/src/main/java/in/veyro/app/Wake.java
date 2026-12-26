@@ -92,7 +92,7 @@ final class Wake extends Thread {
             s /= last.length;
             float same = own != null && s > -2 && quiet == 0 ? like(own) : -1;             // the way you say it counts for a lot
             boolean yes = quiet == 0 && (s > need || same > .66f);
-            sure = s > SURE || same > .74f;
+            sure = s > SURE || same > .66f;
             if (yes) quiet = 25; else if (quiet > 0) quiet--;                             // then deaf for two seconds
             return yes;
         }
