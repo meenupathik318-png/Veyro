@@ -20,7 +20,7 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Shared logic
         run: |
-          mkdir -p /tmp/core out && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/test -name '*.java')
+          mkdir -p /tmp/core out && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/pretend core/test -name '*.java')
           java -cp /tmp/core AiTest | tee out/ai.txt
           java -cp /tmp/core Score core/test/assets/cases.json | tee out/sentences.txt || true
       - name: Build
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: |
-          mkdir -p /tmp/core && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/test -name '*.java')
+          mkdir -p /tmp/core && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/pretend core/test -name '*.java')
           java -Dfile.encoding=UTF-8 -cp /tmp/core PlanTest http://localhost:8080/v1 local | tee results/plans.txt; tail -40 /tmp/ai/server.txt > results/server.txt
           pkill llama-server; cd /tmp/ai; M=https://huggingface.co/ggml-org/Voxtral-Mini-3B-2507-GGUF/resolve/main; curl -sSLO $M/Voxtral-Mini-3B-2507-Q4_K_M.gguf; curl -sSLO $M/mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf; ls -la *.gguf
           B=$(find . -name llama-server -type f | head -1); LD_LIBRARY_PATH=$(dirname $B) nohup $B -m Voxtral-Mini-3B-2507-Q4_K_M.gguf --mmproj mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf -c 8192 -np 1 -t 4 --port 8080 > ears.txt 2>&1 &

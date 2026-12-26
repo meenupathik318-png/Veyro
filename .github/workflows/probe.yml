@@ -1,0 +1,11 @@
+name: Ask Google's live server
+on: { push: { branches: [main], paths: ['core/test/LiveProbe.java', '.github/workflows/probe.yml'] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: mkdir -p /tmp/core && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/pretend core/test -name '*.java') && java -Dfile.encoding=UTF-8 -cp /tmp/core LiveProbe
