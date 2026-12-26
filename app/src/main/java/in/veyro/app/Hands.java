@@ -165,6 +165,20 @@ final class Hands {
             walk(c, s, screen, told, depth + 1);
         }
     }
+    // ---- unread marks in a chat list
+    private static final Pattern MARK = Pattern.compile("(?i)(\\d+)\\+? (?:unread|new) messages?|(\\d+) (?:अपठित|नए)");
+    /** The little number on a chat: how many messages you haven't read. 0 when there's none. */
+    static int unread(Item row) { return row.node == null ? 0 : mark(row.node, 0); }
+    static boolean badge(Item row) { return unread(row) > 0; }
+    private static int mark(AccessibilityNodeInfo n, int depth) {
+        if (n == null || depth > 12) return 0;
+        String t = n.getText() == null ? "" : n.getText().toString().trim(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString(), id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName();
+        java.util.regex.Matcher m = MARK.matcher(d + " " + t);
+        if (m.find()) return Integer.parseInt(m.group(1) != null ? m.group(1) : m.group(2));
+        if (id.endsWith("conversations_row_message_count")) return t.matches("\\d+") ? Integer.parseInt(t) : 1;
+        for (int i = 0; i < n.getChildCount(); i++) { int k = mark(n.getChild(i), depth + 1); if (k > 0) return k; }
+        return 0;
+    }
     interface Wanted { Item in(Seen s); }
     /** Keeps looking until something shows up. Null if it never does. */
     private static final Pattern LATER = Pattern.compile("(?i)^(?:no,? thanks|not now|maybe later|skip|remind me later|अभी नहीं)$");
@@ -266,8 +280,9 @@ final class Hands {
     static boolean global(int action) { return a().performGlobalAction(action); }
 
     // ---------------------------------------------------------------- a picture, Android 11 and newer
-    static String picture() {
-        if (Web.on()) return Web.picture();
+    static String picture() { byte[] b = shot(1300, 74); return b == null ? null : Base64.encodeToString(b, Base64.NO_WRAP); }
+    static byte[] shot(int most, int quality) {
+        if (Web.on()) return Eyes.bytes(Web.picture());
         if (Build.VERSION.SDK_INT < 30) return null;
         final VeyroAccess a = a();
         if (look().secret) return null;
@@ -283,13 +298,14 @@ final class Hands {
         });
         try { done.await(4, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         Companion.hide(false);
-        return got[0] == null ? null : jpeg(got[0]);
+        return got[0] == null ? null : jpeg(got[0], most, quality);
     }
-    static String jpeg(Bitmap b) {
-        float s = Math.min(1f, 1300f / Math.max(b.getWidth(), b.getHeight()));
+    static String jpeg(Bitmap b) { return Base64.encodeToString(jpeg(b, 1300, 74), Base64.NO_WRAP); }
+    static byte[] jpeg(Bitmap b, int most, int quality) {
+        float s = Math.min(1f, (float) most / Math.max(b.getWidth(), b.getHeight()));
         Bitmap small = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * s), Math.round(b.getHeight() * s), true);
         ByteArrayOutputStream o = new ByteArrayOutputStream();
-        small.compress(Bitmap.CompressFormat.JPEG, 74, o);
-        return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+        small.compress(Bitmap.CompressFormat.JPEG, quality, o);
+        return o.toByteArray();
     }
 }

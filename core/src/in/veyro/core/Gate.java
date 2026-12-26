@@ -22,6 +22,8 @@ public final class Gate {
 
     /** usual: the echo learnt last time on this phone, 0 when it isn't known. */
     public Gate(float usual) { echo = usual > 0 ? usual : .5f; if (usual > 0) learnt = LEARN / 2; }
+    /** You're already in the middle of a sentence: everything goes out from here. */
+    public void midway() { sending = true; told = false; still = 0; }
     /** The mic hears this much of what the speaker plays. */
     public float echo() { return learnt >= LEARN ? echo : 0; }
 

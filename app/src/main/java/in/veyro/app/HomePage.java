@@ -16,15 +16,17 @@ import in.veyro.core.FocusEngine;
 import java.util.List;
 
 /** The sky for this hour, the orb in the middle of it, and the conversation underneath. */
-final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Screen, Job.Watcher {
+final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Screen, Job.Watcher, Talk.Stage {
     private MainActivity a;
     private Voice voice;
     private OrbView orb;
     private LinearLayout talk, ideas, head, setup, live, fresh;
     private ScrollView scroll;
     private TextView hint, hello, liveText;
-    private ImageView mic;
-    private TextView partly;
+    private ImageView mic, end;
+    private TextView partly, mineLine, hersLine;
+    private Talk live_;
+    private android.app.AlertDialog question;
     private boolean asking, talked, flat;
     private int top;
 
@@ -32,7 +34,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
 
     @Override View build(final MainActivity a) {
         this.a = a;
-        partly = null;
+        partly = mineLine = hersLine = null;
         if (voice == null) voice = new Voice(a, this);
         flat = a.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         FrameLayout root = new FrameLayout(a);
@@ -90,7 +92,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         LinearLayout bar = Ui.row(a);
         bar.setBackground(Ui.round(Ui.RAISED, Ui.dp(a, 34), 0));
         bar.setPadding(Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6));
-        final Ui.OnText send = new Ui.OnText() { @Override public void entered(String t) { voice.cancel(); Brain.handle(a, t, HomePage.this); } };
+        final Ui.OnText send = new Ui.OnText() { @Override public void entered(String t) { voice.cancel(); if (live_ != null) live_.type(t); else Brain.handle(a, t, HomePage.this); } };
         final EditText field = Ui.field(a, "Ask or tell Veyro anything", send);
         field.setBackground(null);
         field.setMinHeight(Ui.dp(a, 54));
@@ -102,6 +104,9 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         mic = Ui.icon(a, R.drawable.ic_mic, Ui.INK, "Talk to Veyro", new View.OnClickListener() { @Override public void onClick(View v) { press(v); } });
         mic.setBackground(Ui.press(Ui.TEXT, s / 2f, 0));
         bar.addView(mic, new LinearLayout.LayoutParams(s, s));
+        end = Ui.icon(a, R.drawable.ic_close, Ui.TEXT, "End the conversation", new View.OnClickListener() { @Override public void onClick(View v) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (live_ != null) live_.end(); } });
+        end.setVisibility(View.GONE);
+        bar.addView(end, new LinearLayout.LayoutParams(s, s));
         field.addTextChangedListener(new android.text.TextWatcher() {                      // the button is whatever you need next
             @Override public void beforeTextChanged(CharSequence x, int i, int n, int m) { }
             @Override public void onTextChanged(CharSequence x, int i, int n, int m) { go.setVisibility(x.length() > 0 ? View.VISIBLE : View.GONE); mic.setVisibility(x.length() > 0 ? View.GONE : View.VISIBLE); }
@@ -154,7 +159,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
             TextView t = Ui.text(a, (String) x[1], 17, Ui.TEXT, false);
             t.setPadding(Ui.dp(a, 16), 0, 0, 0);
             r.addView(t, Ui.share());
-            r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { Brain.handle(a, (String) x[1], HomePage.this); } });
+            r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (live_ != null) live_.type((String) x[1]); else Brain.handle(a, (String) x[1], HomePage.this); } });
             ideas.addView(r);
         }
     }
@@ -176,16 +181,22 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
 
     private void idle() {
         if (a.sky != null) a.sky.refresh();
-        orb.setPalette("idle");
-        mic.setImageResource(R.drawable.ic_mic);
-        mic.setContentDescription("Talk to Veyro");
+        if (live_ == null) {
+            orb.setPalette("idle");
+            orb.setLevel(0);
+            mic.setImageResource(R.drawable.ic_mic);
+            mic.setContentDescription("Talk to Veyro");
+            mic.setBackground(Ui.press(Ui.TEXT, Ui.dp(a, 27), 0));
+            mic.setImageTintList(ColorStateList.valueOf(Ui.INK));
+            end.setVisibility(View.GONE);
+        }
         App app = App.get();
         String part = new String[]{"Good evening", "Good morning", "Good afternoon", "Good evening"}[SkyView.part()], n = app.name();
         int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
         if (h >= 8 && h < 12) part = "Good morning";
         if (h < 5) part = "Still up";
         hello.setText(n.isEmpty() ? part : part + ", " + n);
-        hint.setText(Companion.listeningForName() ? "Say \u201cVeyro\u201d, or tap the orb" : "Tap the orb and talk");
+        if (live_ == null) hint.setText(Companion.listeningForName() ? "Say \u201cVeyro\u201d, or tap the orb" : "Tap the orb and talk");
         String newest = Update.ready();
         fresh.setVisibility(newest.isEmpty() ? View.GONE : View.VISIBLE);
         ((TextView) fresh.getChildAt(1)).setText("Veyro " + newest + " is ready. Tap to get it");
@@ -199,7 +210,11 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         else if (!due.isEmpty()) liveText.setText(Doer.when((Long) due.get(0)[0] * 1000) + ", " + due.get(0)[1]);
     }
     @Override void refresh() { if (!voice.listening()) idle(); }
+    @Override void shown() { Talk t = Talk.on(); if (t != null && t.stage() != this) { Sheet s = Companion.sheet(); if (s != null) { s.let(); Companion.shut(); } join(t); } super.shown(); }
     @Override void hidden() { if (voice != null) { voice.cancel(); if (orb != null) idle(); drop(); } }
+    /** The conversation goes on in the floating bar. */
+    void leave() { live_ = null; if (question != null) { question.dismiss(); question = null; } if (orb != null) idle(); }
+    private void join(Talk t) { live_ = t; end.setVisibility(View.VISIBLE); t.stage(this); }
     void close() { if (voice != null) voice.close(); }
 
     private TextView line(String text, boolean mine, boolean ok) {
@@ -221,9 +236,18 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     }
     private void drop() { if (partly != null) { talk.removeView(partly); partly = null; } }
 
-    private void press(View v) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (voice.listening()) voice.finish(); else hear(); }
-    private void hear() {
+    private void press(View v) {
+        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        orb.hop();
+        if (live_ != null) { if (live_.speaking()) live_.hush(); else live_.mute(!live_.muted()); return; }
+        if (voice.listening()) voice.finish(); else hear();
+    }
+    void hear() {
         if (!Voice.allowed(a)) { a.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1); return; }
+        if (Talk.busy() || (Talk.can() && !asking && !Job.running)) { mineLine = hersLine = null; join(Talk.start(this, null, null)); Companion.update(a); return; }
+        plain();
+    }
+    private void plain() {
         orb.setPalette("listening");
         hint.setText("I'm listening");
         mic.setImageResource(R.drawable.ic_stop);
@@ -237,23 +261,56 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     @Override public void level(float v) { orb.setLevel(v); }
     @Override public void failed(String why) { drop(); idle(); if (!why.isEmpty()) hint.setText(why); }
 
-    @Override public void you(String t) { asking = false; line(t, true, true); }
+    // ---------------------------------------------------------------- the live conversation
+    @Override public void mood(String m) {
+        orb.setPalette(m);
+        boolean off = live_ != null && live_.muted();
+        hint.setText(m.equals("connecting") ? "Connecting…" : m.equals("speaking") ? "Tap the orb to interrupt" : m.equals("thinking") ? "Thinking" : m.equals("executing") ? "Working on it" : m.equals("muted") ? "Muted. Tap the orb to talk" : "I'm listening");
+        mic.setImageResource(off ? R.drawable.ic_mic_off : R.drawable.ic_mic);
+        mic.setImageTintList(ColorStateList.valueOf(off ? 0xffffffff : Ui.INK));
+        mic.setBackground(Ui.press(off ? 0xffe2603f : Ui.TEXT, Ui.dp(a, 27), 0));
+        mic.setContentDescription(off ? "Unmute" : "Mute");
+    }
+    @Override public void caption(String t, boolean mine) {
+        TextView v = mine ? mineLine : hersLine;
+        String was = v == null ? "" : v.getText().toString();
+        boolean same = v != null && (mine ? hersLine == null : t.startsWith(was.substring(0, Math.min(12, was.length()))) && t.length() >= was.length() - 2);
+        if (same) { if (!was.equals(t)) { v.setText(t); scroll.post(new Runnable() { @Override public void run() { scroll.fullScroll(View.FOCUS_DOWN); } }); } return; }
+        v = line(t, mine, true);
+        if (mine) { mineLine = v; hersLine = null; } else hersLine = v;
+    }
+    @Override public void settled() { asking = false; if (question != null) { question.dismiss(); question = null; } }
+    @Override public void show(String head, String t) { line(head.isEmpty() ? t : head + "\n\n" + t, false, true); }
+    @Override public void watching(boolean on) { }
+    @Override public void ended(String kind, String why) {
+        live_ = null;
+        settled();
+        idle();
+        if (kind.isEmpty()) return;
+        orb.setPalette("error");
+        hint.setText(why);
+        if (!kind.equals("mic")) App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (live_ == null && !a.isDestroyed() && MainActivity.visible && !Job.running) plain(); } }, 1600);
+    }
+
+    @Override public void you(String t) { asking = false; mineLine = hersLine = null; line(t, true, true); }
     @Override public void thinking() { orb.setPalette("thinking"); hint.setText("Thinking"); }
     @Override public void ask() { asking = true; }
     @Override public void working(boolean on) { orb.setPalette(on ? "executing" : "idle"); }
     @Override public Job.Watcher watcher() { return this; }
     @Override public void status(String t) { hint.setText(t); }
-    @Override public void yours(String text) { hint.setText(text); new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton("Done", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.reply(true); } })
+    @Override public void yours(String text) { hint.setText(text); new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton("Done", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { settle(true); } })
             .setNegativeButton("Stop", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.halt(); } }).show(); }
     @Override public void question(String text, String yes) {
-        new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton(yes, new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.reply(true); } })
-                .setNegativeButton("Don't", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.reply(false); } }).show();
+        asking = true;
+        question = new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton(yes, new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { settle(true); } })
+                .setNegativeButton("Don't", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { settle(false); } }).show();
     }
+    private void settle(boolean yes) { question = null; asking = false; if (live_ != null && live_.asking()) live_.agreed(yes); else Job.reply(yes); }
     @Override public void veyro(String t, boolean ok) {
         line(t, false, ok);
         idle();
         orb.setPalette(ok ? "speaking" : "error");
-        Voice.say(a, t, new Runnable() { @Override public void run() { if (a.isDestroyed() || Job.running) return; if (!voice.listening()) idle(); if (asking && MainActivity.visible && Voice.allowed(a)) hear(); } });
+        Voice.say(a, t, new Runnable() { @Override public void run() { if (a.isDestroyed() || Job.running || live_ != null) return; if (!voice.listening()) idle(); if (asking && MainActivity.visible && Voice.allowed(a)) hear(); } });
         if (App.get().focus.status().active || !App.get().store.reminders().isEmpty()) a.askNotifications();
     }
 }

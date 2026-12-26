@@ -31,6 +31,8 @@ public final class App extends Application {
     private final List<OnChange> watchers = new ArrayList<>();
 
     static App get() { return me; }
+    /** One of our own pages. */
+    static void open(Context c, String page) { try { c.startActivity(new android.content.Intent(c, MainActivity.class).putExtra("page", page).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { android.util.Log.w("Veyro", "Couldn't open " + page, e); } }
 
     @Override public void onCreate() {
         super.onCreate();

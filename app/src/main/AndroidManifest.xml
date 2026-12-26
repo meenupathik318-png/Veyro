@@ -71,6 +71,11 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/hands" />
         </service>
 
+        <service android:name=".Inbox" android:exported="true" android:label="Veyro reads and answers messages" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+            <meta-data android:name="android.service.notification.default_filter_types" android:value="conversations|alerting" />
+        </service>
+
         <service android:name=".Look" android:exported="false" android:foregroundServiceType="mediaProjection" />
 
         <service android:name=".SiteGuard" android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE">

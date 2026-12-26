@@ -20,7 +20,7 @@ static float window_[FFT], mel_[(FFT / 2 + 1) * MEL], tw[FFT];
 static int lo[MEL], hi[MEL];
 static float *mean_, *scale_, *h1, *h1b, *h2, h2b, *talk, talkb;
 static int hidden, ready;
-static float tail[480], past[KEEP][EMB];
+static float tail[480], past[KEEP][EMB], now_[KEEP * EMB]; /* now_: the last 0.64 seconds as the classifier sees them */
 static int filled;
 
 static const int SHAPE[LAYERS][6] = { /* kt kf in out pool_t pool_f */
@@ -29,7 +29,7 @@ static const int SHAPE[LAYERS][6] = { /* kt kf in out pool_t pool_f */
 
 void wake_reset(void) {
     for (int i = 0; i < LAYERS; i++) if (L[i].mem) memset(L[i].mem, 0, sizeof(float) * (L[i].kt - 1) * L[i].f * L[i].in);
-    memset(tail, 0, sizeof tail); memset(past, 0, sizeof past); filled = 0;
+    memset(tail, 0, sizeof tail); memset(past, 0, sizeof past); memset(now_, 0, sizeof now_); filled = 0;
 }
 
 /* int16 weights, one scale per tensor */
@@ -127,10 +127,23 @@ float wake_feed(const float *pcm) {
     memmove(past[0], past[1], sizeof(float) * (KEEP - 1) * EMB);
     wake_embed(pcm, past[KEEP - 1]);
     if (++filled < KEEP + 9) return -20; /* the first second only fills the memory */
-    float s = h2b; const float *x = past[0]; static float n[KEEP * EMB];
+    float s = h2b, *n = now_; const float *x = past[0];
     for (int i = 0; i < KEEP * EMB; i++) n[i] = (x[i] - mean_[i]) * scale_[i];
     for (int h = 0; h < hidden; h++) { float a = h1b[h]; const float *w = h1 + h * KEEP * EMB; for (int i = 0; i < KEEP * EMB; i++) a += n[i] * w[i]; if (a > 0) s += a * h2[h]; }
     return s;                                    /* above 0: more likely than not */
+}
+
+/* The last 0.64 seconds as one direction in space, to compare voices with. */
+void wake_mark(float *out) {
+    float s = 1e-9f; for (int i = 0; i < KEEP * EMB; i++) s += now_[i] * now_[i];
+    s = 1 / sqrtf(s); for (int i = 0; i < KEEP * EMB; i++) out[i] = now_[i] * s;
+}
+/* How much it sounds like one of these marks: 1 is the same. */
+float wake_like(const float *marks, int count) {
+    float s = 1e-9f, best = -1; for (int i = 0; i < KEEP * EMB; i++) s += now_[i] * now_[i];
+    s = 1 / sqrtf(s);
+    for (int k = 0; k < count; k++) { float d = 0; const float *m = marks + k * KEEP * EMB; for (int i = 0; i < KEEP * EMB; i++) d += m[i] * now_[i]; if (d * s > best) best = d * s; }
+    return best;
 }
 
 /* Is somebody speaking at this moment, whatever they say? From the same network, after the last wake_feed. */
@@ -146,5 +159,7 @@ float wake_speech(void) {
 JNIEXPORT jboolean JNICALL Java_in_veyro_app_Wake_init(JNIEnv *e, jclass c, jbyteArray a) { (void)c; jsize n = (*e)->GetArrayLength(e, a); jbyte *b = (*e)->GetByteArrayElements(e, a, NULL); int ok = b && wake_init((const uint8_t *)b, n); if (b) (*e)->ReleaseByteArrayElements(e, a, b, JNI_ABORT); return ok ? JNI_TRUE : JNI_FALSE; }
 JNIEXPORT void JNICALL Java_in_veyro_app_Wake_reset(JNIEnv *e, jclass c) { (void)e; (void)c; wake_reset(); }
 JNIEXPORT jfloat JNICALL Java_in_veyro_app_Wake_feed(JNIEnv *e, jclass c, jshortArray a) { (void)c; jshort b[HOP]; float x[HOP]; if ((*e)->GetArrayLength(e, a) < HOP) return 0; (*e)->GetShortArrayRegion(e, a, 0, HOP, b); for (int i = 0; i < HOP; i++) x[i] = b[i]; return wake_feed(x); }
+JNIEXPORT void JNICALL Java_in_veyro_app_Wake_mark(JNIEnv *e, jclass c, jfloatArray a) { (void)c; float m[KEEP * EMB]; if ((*e)->GetArrayLength(e, a) < KEEP * EMB) return; wake_mark(m); (*e)->SetFloatArrayRegion(e, a, 0, KEEP * EMB, m); }
+JNIEXPORT jfloat JNICALL Java_in_veyro_app_Wake_like(JNIEnv *e, jclass c, jfloatArray a) { (void)c; jsize n = (*e)->GetArrayLength(e, a) / (KEEP * EMB); if (n < 1) return -1; jfloat *m = (*e)->GetPrimitiveArrayCritical(e, a, NULL); float r = m ? wake_like(m, n) : -1; if (m) (*e)->ReleasePrimitiveArrayCritical(e, a, m, JNI_ABORT); return r; }
 JNIEXPORT jfloat JNICALL Java_in_veyro_app_Wake_speech(JNIEnv *e, jclass c) { (void)e; (void)c; return wake_speech(); }
 #endif

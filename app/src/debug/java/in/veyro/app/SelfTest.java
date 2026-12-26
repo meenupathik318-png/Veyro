@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.SystemClock;
 import in.veyro.core.Act;
+import in.veyro.core.FakeLive;
 import in.veyro.core.Json;
 import in.veyro.core.Understander;
 import java.io.ByteArrayOutputStream;
@@ -252,6 +253,7 @@ public final class SelfTest extends Instrumentation {
             tell("stop the timer"); tell("unblock youtube");
         }
         breath(app);
+        alive(app);
 
         // the panel may not float: everything happens in Veyro's own screens
         app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
@@ -475,6 +477,295 @@ public final class SelfTest extends Instrumentation {
         log.append("      microphone ear: ").append(Companion.listeningForName()).append('\n');
     }
 
+    // ---------------------------------------------------------------- the live conversation
+    private volatile Live_ part = Live_.VOLUME;
+    private enum Live_ { VOLUME, LONG, SEND, UNREAD, LOOK, NOTHING, NAME, BYE }
+    private final List<String> results = java.util.Collections.synchronizedList(new ArrayList<String>()), notes = java.util.Collections.synchronizedList(new ArrayList<String>());
+    private volatile int pictures, turns;
+    private volatile String refuse = "";
+    private static byte[] hum(double seconds) { int n = (int) (24000 * seconds); byte[] b = new byte[n * 2]; for (int i = 0; i < n; i++) { int v = (int) (7000 * Math.sin(i * 2 * Math.PI * 190 / 24000) * (.55 + .45 * Math.sin(i * 2 * Math.PI * 3.1 / 24000))); b[i * 2] = (byte) v; b[i * 2 + 1] = (byte) (v >> 8); } return b; }
+    private boolean until(int ms, java.util.concurrent.Callable<Boolean> c) throws Exception { long end = SystemClock.elapsedRealtime() + ms; do { if (c.call()) return true; rest(100); } while (SystemClock.elapsedRealtime() < end); return false; }
+    /** A finger on the glass. */
+    private void finger(int[] p) throws Exception { command("input tap " + p[0] + " " + p[1]); }
+    private boolean finger(String name) throws Exception {
+        for (int k = 0; k < 12; k++) {
+            for (android.view.accessibility.AccessibilityWindowInfo w : getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).getWindows()) {
+                android.view.accessibility.AccessibilityNodeInfo r = w.getRoot();
+                if (r == null || !"in.veyro.app".contentEquals(r.getPackageName())) continue;
+                android.view.accessibility.AccessibilityNodeInfo n = named(r, name);
+                if (n != null) { android.graphics.Rect b = new android.graphics.Rect(); n.getBoundsInScreen(b); finger(new int[]{b.centerX(), b.centerY()}); return true; }
+            }
+            rest(250);
+        }
+        return false;
+    }
+    private static android.view.accessibility.AccessibilityNodeInfo named(android.view.accessibility.AccessibilityNodeInfo n, String name) {
+        if (n == null) return null;
+        if (n.isVisibleToUser() && (name.contentEquals(n.getText() == null ? "" : n.getText()) || name.contentEquals(n.getContentDescription() == null ? "" : n.getContentDescription()))) return n;
+        for (int i = 0; i < n.getChildCount(); i++) { android.view.accessibility.AccessibilityNodeInfo k = named(n.getChild(i), name); if (k != null) return k; }
+        return null;
+    }
+    /** The microphone of the tests: quiet, until somebody speaks. */
+    private class Mic implements Wake.Source {
+        private volatile short[] saying; private volatile int at; volatile boolean closed;
+        void say(short[] s) { at = 0; saying = s; }
+        boolean done() { return saying == null; }
+        private long next = SystemClock.elapsedRealtime();
+        @Override public boolean read(short[] b) {
+            short[] s = saying;
+            for (int i = 0; i < b.length; i++) b[i] = (short) ((s != null && at + i < s.length ? s[at + i] : 0) + (i * 7919 + at) % 23 - 11);
+            if (s != null && (at += b.length) >= s.length) saying = null;
+            next += b.length * 1000L / 16000;
+            long w = next - SystemClock.elapsedRealtime();
+            if (w > 0) SystemClock.sleep(w); else if (w < -500) next = SystemClock.elapsedRealtime();
+            return true;
+        }
+        @Override public void close() { closed = true; }
+    }
+    private void main(final Runnable r) { runOnMainSync(r); }
+
+    private void alive(final App app) throws Exception {
+        log.append("      --- live\n");
+        windows();
+        final short[] speech = java.util.Arrays.copyOf(sound("heard-english.wav"), 16000 * 3);
+        final byte[] shortly = hum(1.6), long_ = hum(9);
+        final boolean hands = Hands.ready();
+        FakeLive fake = new FakeLive(new FakeLive.Script() {
+            @Override public Object[] refuse(String key, Map<String, Object> setup) { return refuse.isEmpty() ? null : new Object[]{1007, refuse}; }
+            @Override public void turn(FakeLive.Line l, double seconds) {
+                turns++;
+                switch (part) {
+                    case VOLUME: l.heard("Set the volume "); l.heard("to 30"); l.call("c1", "set", "what", "volume", "value", "30"); break;
+                    case LONG: l.heard("Tell me a long story"); l.speak("Once upon a time there was a phone that listened. It listened so well that nobody had to say anything twice.", long_); break;
+                    case SEND: l.heard("Amritansh ko hi kya kar raha hai bhejo"); l.call("c2", "send_message", "who", "Amritansh", "text", "hi kya kar raha hai"); break;
+                    case UNREAD: l.heard("Read all my unread messages and answer them"); l.call("c3", "unread_messages", "everywhere", true); break;
+                    case LOOK: l.heard("What's this?"); l.call("c5", "look"); break;
+                    case NAME: l.heard("Vero, set the volume to 20"); l.call("c6", "set", "what", "volume", "value", "20"); break;
+                    case BYE: l.heard("That's all, bye"); l.call("c7", "bye"); break;
+                    default: l.heard("and then he went home");
+                }
+            }
+            @Override public void result(FakeLive.Line l, String id, String name, Map<String, Object> r) {
+                String t = Json.write(r);
+                results.add(name + " " + t);
+                log.append("      < ").append(name).append(' ').append(t.length() > 300 ? t.substring(0, 300) : t).append('\n');
+                if (name.equals("unread_messages") && t.contains("Papa")) l.call("c4", "send_replies", "replies", java.util.Arrays.asList(reply("Papa", "10 minute mein call karta hoon"), reply("Rahul Test", "Yes, at 6")));
+                else if (name.equals("bye")) l.speak("Bye!", hum(.5));
+                else l.speak(name.equals("set") ? "Thirty percent." : "Okay.", shortly);
+            }
+            @Override public void text(FakeLive.Line l, String t) { notes.add(t); log.append("      < ").append(t).append('\n'); l.speak("Done.", shortly); }
+            @Override public void picture(FakeLive.Line l, byte[] j) { pictures++; lastPicture = j.length; }
+        });
+        final Mic mic = new Mic();
+        Talk.server = fake.base();
+        Talk.mic = mic;
+        app.keys.put("gemini", "live-key-live-key-live-key");
+        app.prefs.edit().putBoolean("live", true).putBoolean("ready", true).putBoolean("wake", false).putBoolean("ask_send", true).putInt("orb_y", 200).putInt("orb_dx", 0).remove("echo").apply();
+        main(() -> { Talk.refreshed(); Companion.shut(); Companion.update(getTargetContext()); });
+        command("am force-stop in.veyro.standin");
+        command("input keyevent KEYCODE_HOME");
+        check("the orb floats", until(8000, () -> Companion.at() != null && !Companion.open()), "it isn't there");
+        rest(1200);
+        picture("live-1-orb");
+
+        // a tap on the orb, with a finger
+        long t = SystemClock.elapsedRealtime();
+        finger(Companion.at());
+        check("a tap opens the bar", until(3000, () -> Companion.open()), "nothing happened");
+        check("and connects", until(9000, () -> fake.line != null && Talk.busy()), "no line, talking " + Talk.busy() + ", " + Talk.trouble);
+        log.append("      from tap to line: ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
+        check("the key stays out of the address, the setup is whole", !fake.setups.isEmpty() && String.valueOf(fake.setups.get(0)).contains("send_message") == true && fake.keys.get(0).startsWith("live-key"), fake.setups);
+        check("offers hands only when it has them", String.valueOf(fake.setups.get(0)).contains("unread_messages") == hands && String.valueOf(fake.setups.get(0)).contains("full_version") == !hands, "");
+        picture("live-2-bar");
+        part = Live_.VOLUME;
+        t = SystemClock.elapsedRealtime();
+        mic.say(speech);
+        rest(1200);
+        picture("live-3-listening");
+        check("a spoken request is carried out", until(15000, () -> results.toString().contains("set {\"result\":\"Volume 30 percent.")), results + " turns " + turns + " heard " + fake.seconds);
+        check("and answered aloud", until(5000, () -> Talk.on() != null && Talk.on().speaking()), "silent");
+        picture("live-4-speaking");
+        until(6000, () -> Talk.on() != null && !Talk.on().speaking());
+
+        // interrupting, muting
+        part = Live_.LONG;
+        mic.say(speech);
+        check("a long answer", until(15000, () -> Talk.on() != null && Talk.on().speaking()), "silent");
+        rest(900);
+        finger(Companion.at());
+        check("a tap makes it stop talking", until(1500, () -> Talk.on() != null && !Talk.on().speaking() && !Talk.on().muted()), "still talking");
+        rest(500);
+        finger("Mute");
+        check("the button mutes", until(1500, () -> Talk.on() != null && Talk.on().muted()), "not muted");
+        double before = fake.seconds;
+        mic.say(speech);
+        rest(1500);
+        picture("live-5-muted");
+        check("nothing goes out while muted", fake.seconds - before < .2, fake.seconds - before);
+        mic.say(null);
+        finger(Companion.at());
+        check("a tap on the orb unmutes", until(1500, () -> Talk.on() != null && !Talk.on().muted()), "still muted");
+        rest(800);
+
+        // sending needs a yes
+        results.clear(); notes.clear();
+        if (hands) {
+            Skills.chatApp = "in.veyro.standin";
+            part = Live_.SEND;
+            mic.say(speech);
+            check("asks before sending", until(30000, () -> Talk.on() != null && Talk.on().asking()), results + " " + notes);
+            check("the voice knows it's waiting", until(6000, () -> (results + "" + notes).contains("Waiting for their yes") || (results + "" + notes).contains("has to agree")), results + " " + notes);
+            picture("live-6-question");
+            fake.line.heard("hmm let me see what it says");
+            rest(1200);
+            check("only a clear yes counts", Talk.on().asking(), "it went on");
+            fake.line.heard(" "); fake.line.speak("Shall I send it?", hum(.4)); rest(1200);
+            fake.line.heard("haan "); fake.line.heard("bhej do");
+            check("a spoken yes sends it", until(20000, () -> notes.toString().contains("Sent") && notes.toString().contains("Amritansh Test")), notes);
+
+            // unread chats, from the notifications and from the list
+            until(6000, () -> !Talk.on().speaking());
+            command("am start -S -n in.veyro.standin/.Chats --es notify yes");
+            rest(1500);
+            command("cmd notification allow_listener in.veyro.app/in.veyro.app.Inbox");
+            until(8000, () -> Inbox.on());
+            check("may read messages", Inbox.on(), "not connected");
+            command("input keyevent KEYCODE_HOME");
+            rest(800);
+            results.clear(); notes.clear();
+            part = Live_.UNREAD;
+            mic.say(speech);
+            check("finds the unread chats", until(60000, () -> (results + "" + notes).contains("Papa") && (results + "" + notes).contains("Rahul Test")), results + " " + notes);
+            check("leaves out codes", !(results + "" + notes).contains("482913"), results + " " + notes);
+            check("asks once for all replies", until(30000, () -> Talk.on() != null && Talk.on().asking()), results + " " + notes);
+            picture("live-7-replies");
+            check("the button sends them", finger("Send all 2"), "no button");
+            check("both went out", until(40000, () -> (results + "" + notes).contains("\"sent\":[\"Papa\",\"Rahul Test\"]") || notes.toString().contains("\\\"sent\\\"") || notes.toString().contains("sent")), results + " " + notes);
+            log.append("      replies: ").append(results).append(' ').append(notes).append('\n');
+        }
+
+        // eyes
+        until(6000, () -> Talk.on() == null || !Talk.on().speaking());
+        command("am start -S -n in.veyro.standin/.Chats --es chat Papa");
+        rest(2000);
+        results.clear(); pictures = 0;
+        part = Live_.LOOK;
+        mic.say(speech);
+        boolean saw = until(25000, () -> results.toString().contains("look"));
+        check("sees the screen when asked", saw && results.toString().contains("movie chale kya"), results);
+        if (android.os.Build.VERSION.SDK_INT >= 30 || !hands) check("with a picture", pictures > 0 && lastPicture > 4000, pictures + " " + lastPicture);
+        until(6000, () -> Talk.on() == null || !Talk.on().speaking());
+        pictures = 0;
+        part = Live_.NOTHING;
+        check("the eye button is there", finger("Let Veyro see the screen"), "no button");
+        rest(700);
+        mic.say(speech);
+        if (android.os.Build.VERSION.SDK_INT >= 30 || !hands) check("with the eye on, it sees what you see while you talk", until(9000, () -> pictures > 0), pictures);
+        picture("live-8-eye");
+        finger("Stop seeing the screen");
+        rest(400);
+
+        // a dropped line
+        int lines = fake.lines;
+        fake.line.hangUp(1006, "");
+        check("a dropped line comes back by itself", until(9000, () -> fake.lines > lines && fake.line != null && Talk.busy()), fake.lines);
+        check("with its memory", String.valueOf(fake.setups.get(fake.setups.size() - 1)).contains("handle-"), "");
+
+        // moving between the app and the bar
+        front();
+        rest(1200);
+        check("goes on inside the app", Talk.busy() && Talk.on().stage() instanceof HomePage && !Companion.open(), Talk.on() == null ? "over" : Talk.on().stage());
+        picture("live-9-home");
+        command("input keyevent KEYCODE_HOME");
+        check("and comes along when you leave", until(5000, () -> Companion.open() && Talk.busy() && Talk.on().stage() instanceof Sheet), Talk.on() == null ? "over" : Talk.on().stage());
+        part = Live_.BYE;
+        mic.say(speech);
+        check("bye ends it", until(20000, () -> !Talk.busy() && !Companion.open()), "still open");
+        check("the orb is back", until(4000, () -> Companion.at() != null), "gone");
+
+        // the name, then a request in the same breath
+        if (Wake.available()) {
+            for (boolean sure : new boolean[]{true, false}) {
+                part = sure ? Live_.NAME : Live_.NOTHING;
+                results.clear();
+                final int n = fake.lines;
+                final double had = fake.seconds;
+                main(() -> { Talk.refreshed(); });
+                final Mic m = new Mic();
+                m.say(clip(sure ? "command-1.raw" : "command-1.raw"));
+                final Wake.Ear real = Companion.hearing();
+                Wake w = new Wake(sure ? real : new Wake.Ear() {                             // as if it had only sounded a bit like the name
+                    @Override public Wake.How woken(boolean s) { return real.woken(false); } @Override public void live(short[] b) { real.live(b); } @Override public void level(float v) { } @Override public void nothingMore() { } @Override public void request(byte[] x) { } @Override public void blocked() { }
+                }, m);
+                Talk.mic = new Mic() { @Override public boolean read(short[] b) { SystemClock.sleep(sure ? 2600 : 2600); return super.read(b); } };       // our own microphone takes its time, so the first words have to come through the other
+                w.start();
+                if (sure) {
+                    check("the name opens it", until(9000, () -> Companion.open() && Talk.busy()), "nothing");
+                    check("the words around the name arrive too", until(9000, () -> fake.seconds - had > 2), fake.seconds - had);
+                    picture("live-10-name");
+                } else {
+                    check("something like the name only makes it listen", until(9000, () -> Talk.busy()) && !Companion.open(), "bar open " + Companion.open());
+                    rest(1000);
+                    if (fake.line != null) fake.line.heard("Vero, are you there");
+                    check("until it hears that it was", until(5000, () -> Companion.open()), "still hidden");
+                }
+                w.close();
+                main(() -> { Talk x = Talk.on(); if (x != null) x.end(); });
+                until(3000, () -> !Talk.busy() && !Companion.open());
+            }
+            Talk.mic = mic;
+            float[] a = Wake.learn(java.util.Arrays.copyOfRange(clip("hindi-voice-5.raw"), 0, 16000 * 3));
+            log.append("      learnt from a clip: ").append(a != null).append('\n');
+        }
+
+        // Google says no: it says why, and goes on the simple way
+        refuse = "API key not valid. Please pass a valid API key.";
+        main(() -> Talk.refreshed());
+        rest(400);
+        until(3000, () -> Companion.at() != null);
+        finger(Companion.at());
+        check("a refused key is said plainly", until(9000, () -> Talk.trouble.contains("didn't accept your key")) && !Talk.can(), Talk.trouble);
+        rest(600);
+        picture("live-11-refused");
+        refuse = "";
+        List<String>[] report = new List[1];
+        report[0] = Checkup.report((MainActivity) screen);
+        log.append("      check-up: ").append(report[0]).append('\n');
+        check("the check-up connects", report[0].toString().contains("OK Live voice"), report[0]);
+        main(() -> { Companion.shut(); Talk.refreshed(); });
+        Talk.server = null;
+        Talk.mic = null;
+        app.prefs.edit().putBoolean("live", false).putBoolean("wake", true).apply();
+        fake.close();
+        front();
+        main(() -> Checkup.open((MainActivity) screen));
+        rest(5000);
+        picture("checkup");
+        command("input keyevent KEYCODE_BACK");
+        Lesson.source = new Mic();
+        main(() -> Lesson.open((MainActivity) screen));
+        rest(1200);
+        picture("lesson");
+        command("input keyevent KEYCODE_BACK");
+        rest(500);
+        Lesson.source = null;
+        android.os.Debug.MemoryInfo i = new android.os.Debug.MemoryInfo();
+        android.os.Debug.getMemoryInfo(i);
+        log.append("      memory after talking live ").append(i.getTotalPss() / 1024).append(" MB\n      --- live done\n");
+    }
+    private volatile int lastPicture;
+    private static Map<String, Object> reply(String who, String text) { Map<String, Object> m = new java.util.LinkedHashMap<>(); m.put("who", who); m.put("text", text); return m; }
+    /** A WAV from the shared test sounds, 16 kHz. */
+    private short[] sound(String f) throws Exception {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        try (InputStream in = getTargetContext().getAssets().open(f)) { for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+        byte[] d = o.toByteArray();
+        short[] x = new short[(d.length - 44) / 2];
+        java.nio.ByteBuffer.wrap(d, 44, x.length * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(x);
+        return x;
+    }
+
     private void wake() throws Exception {
         check("wake word engine loads", Wake.available(), "no");
         for (String f : getTargetContext().getAssets().list("wake")) {
@@ -552,7 +843,7 @@ tell(BIG);
 
     @Override public void onStart() {
         Thread dog = new Thread() { @Override public void run() {                          // says where it hangs, instead of hanging
-            SystemClock.sleep(13 * 60_000);
+            SystemClock.sleep(15 * 60_000);
             failed++;
             log.append("TOOK TOO LONG\n");
             for (Map.Entry<Thread, StackTraceElement[]> t : Thread.getAllStackTraces().entrySet()) { log.append(t.getKey().getName()).append('\n'); int n = 0; for (StackTraceElement e : t.getValue()) if (n++ < 14) log.append("    ").append(e).append('\n'); }
@@ -598,6 +889,8 @@ tell(BIG);
         log.append("      ").append(total).append(" sentences in ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
 
         final App app = App.get();
+        app.prefs.edit().putBoolean("live", false).putInt("wake_ease", 0).apply();        // first everything the simple way; the live conversation has its own part
+        if (args.containsKey("live")) { front(); alive(app); return; }
         if (!BuildConfig.HANDS) { standard(app); return; }
         front();
         check("hands are off to start with", !Hands.ready(), "on");
@@ -610,7 +903,7 @@ tell(BIG);
         check("teach", tell("when i say study time start a 50 minute focus timer").contains("study time"), said);
         check("reminder", tell("remind me in 20 minutes to call mom").contains("call mom") && app.store.reminders().size() == 1, said);
         check("Hindi", tell("कितने बजे हैं").startsWith("It's "), said);
-        check("status", tell("battery status").startsWith("Battery"), said);
+        check("status", tell("battery status").contains("Battery") && said.startsWith("It's "), said);
         check("unknown app", !tell("open zzyzx planner").isEmpty() && !fine, said);
         check("not possible is said plainly", tell("take a screenshot").contains("power and volume down") && !fine, said);
         check("asks before clearing", tell("clear all reminders").contains("Say yes"), said);
@@ -648,6 +941,7 @@ tell(BIG);
 
         hands(app);
         big(app);
+        alive(app);
         real(app);
         front();
 

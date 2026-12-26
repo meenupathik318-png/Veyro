@@ -108,8 +108,11 @@ final class Brain {
         return !wordy && text.split("\\s+").length > 9;
     }
 
+    /** Steps the live voice asked for. Main thread. */
+    static void live(List<Act> acts, String text, Screen relay) { App.get().apps.all(); run(App.get(), text, acts, "", false, relay); }
+
     /** What the AI may know right now. Remembered facts only go along if you switched that on. */
-    private static String context() {
+    static String context() {
         App a = App.get();
         in.veyro.core.FocusEngine.Status s = a.focus.status();
         StringBuilder b = new StringBuilder(new java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.ENGLISH).format(new java.util.Date()));
@@ -126,7 +129,7 @@ final class Brain {
     }
 
     private static boolean looks(Act x) { return x.is("describe_screen", "explain_error", "summarise_page", "read_aloud", "read_screen"); }
-    private static boolean hands(Act x) { return x.is("do_on_phone", "reply_chat", "watch_shorts", "click_on", "browser_click", "type_text", "type_into", "scroll", "close_application", "close_window", "take_screenshot")
+    private static boolean hands(Act x) { return x.is("unread_messages", "answer_unread", "do_on_phone", "reply_chat", "watch_shorts", "click_on", "browser_click", "type_text", "type_into", "scroll", "close_application", "close_window", "take_screenshot")
             || (x.is("lock_pc", "find_website") && Hands.ready()) || (x.is("send_text") && !x.str("app").equals("sms")) || x.is("play_youtube") || (x.is("phone_key") && Hands.ready()) || (x.is("phone_key") && Web.on()); }
     /** The screen can be looked at without Android's popup. */
     private static boolean sees() { return Hands.able() || (Assistant.on() && (Overlay.allowed(App.get()) || !MainActivity.visible)); }
@@ -159,7 +162,7 @@ final class Brain {
         }
         boolean out = false, wait = false;
         for (Act x : acts) { wait |= slow(x); out |= hands(x) || (looks(x) && sees()); }
-        if (out && !(screen instanceof Sheet) && Overlay.allowed(from)) {                 // leaving our own app: carry on in the floating panel
+        if (out && !(screen instanceof Sheet) && !Talk.busy() && Overlay.allowed(from)) {                 // leaving our own app: carry on in the floating panel
             Companion.open(from, new Runnable() { @Override public void run() { Sheet s = Companion.sheet(); if (s == null) return; s.you(text); if (from instanceof Activity) ((Activity) from).moveTaskToBack(true); work(from, text, acts, say, s); } });
             return;
         }
@@ -247,6 +250,8 @@ final class Brain {
         switch (x.tool) {
             case "on_pc": return a.pc.command(x.str("command"));
             case "send_text": return !Skills.hasChat() ? Doer.run(a, x) : Hands.ready() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Skills.offer(x.str("who"), x.str("text"), x.str("app"), more);
+            case "unread_messages": return Inbox.tell(x.str("app"));
+            case "answer_unread": return Inbox.answerAll(x.str("app"), x.str("hint"));
             case "reply_chat": return Skills.reply(x.str("who"), x.str("hint"));
             case "play_youtube": return Skills.youtube(x.str("query"));
             case "watch_shorts": return Skills.shorts(x.num("count", 3), more);

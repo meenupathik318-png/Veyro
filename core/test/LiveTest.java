@@ -11,7 +11,7 @@ public class LiveTest {
     static short[] wav(String f) throws IOException { byte[] b = Files.readAllBytes(Paths.get("core/test/assets/" + f)); short[] s = new short[(b.length - 44) / 2]; for (int i = 0; i < s.length; i++) s[i] = (short) ((b[44 + 2 * i] & 255) | b[45 + 2 * i] << 8); return s; }
     static class Ears implements Live.Ear {
         final BlockingQueue<String> log = new LinkedBlockingQueue<>(); volatile int voice; volatile Live live;
-        public void ready(boolean first) { log.add("ready " + first); } public void voice(byte[] p) { if (voice == 0) log.add("voice"); voice += p.length; } public void mine(String t) { log.add("mine " + t); } public void hers(String t) { log.add("hers " + t); }
+        public void ready(boolean first) { log.add("ready " + first); } public void voice(byte[] p) { if (voice == 0) log.add("voice"); voice += p.length; } public void mine(String t) { log.add("mine " + t); } public void guess(String t) { } public void hers(String t) { log.add("hers " + t); }
         public void cut() { log.add("cut"); } public void over() { log.add("over"); } public void dropped(List<String> i) { log.add("dropped " + i); } public void closed(String k, String w) { log.add("closed " + k + " " + w); }
         public void call(String id, String name, Map<String, Object> a) { log.add("call " + name + " " + a); live.answer(id, name, Collections.singletonMap("result", "ok " + name)); }
         String next() throws Exception { String s = log.poll(8, TimeUnit.SECONDS); return s == null ? "nothing" : s; }

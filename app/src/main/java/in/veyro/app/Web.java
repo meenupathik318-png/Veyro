@@ -363,7 +363,7 @@ public final class Web extends Activity implements Sheet.Host {
         p.bottomMargin = bottom + Ui.dp(this, 4);
         return p;
     }
-    private Sheet sheet() { if (sheet == null) { sheet = new Sheet(this, this); frame.addView(sheet, under()); covered(true); } return sheet; }
+    private Sheet sheet() { if (sheet == null) { sheet = new Sheet(this, this); sheet.arrange(true); frame.addView(sheet, under()); covered(true); } return sheet; }
     /** The panel this was asked in is gone by now, so its work goes on in one here. */
     private void take() { Sheet s = sheet(); Job.move(s); s.working(true); }
     private void talk() { if (Overlay.allowed(this)) Companion.hear(this); else sheet().hear(); }
@@ -421,7 +421,9 @@ public final class Web extends Activity implements Sheet.Host {
     @Override public void close() { if (sheet == null) return; if (sheet.working()) { Job.halt(); return; } sheet.shut(); frame.removeView(sheet); sheet = null; covered(false); }
     @Override public void enough() { }
     @Override public void typing(boolean on) { }
-    @Override public void small(boolean on) { }
+    @Override public void place() { }
+    @Override public boolean caption(CharSequence t) { return false; }
+    @Override public void drag(int dx, int dy, boolean done) { }
     @Override public void needMic() { requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 1); }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (r.length > 0 && r[0] == 0 && sheet != null) sheet.hear(); }
 

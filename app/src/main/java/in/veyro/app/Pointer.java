@@ -15,6 +15,7 @@ final class Pointer extends View {
     private final Path arrow = new Path();
     private float fromX, fromY;
     private long moved;
+    private static long until;
     private Web home;
 
     private Pointer(Context c) {
@@ -50,6 +51,12 @@ final class Pointer extends View {
         } });
         Hands.rest(App.get().calm() ? 60 : 300);
     }
+    /** Stays there for a moment, with a ring around the spot: "here". */
+    static void show(float tx, float ty) {
+        until = android.os.SystemClock.uptimeMillis() + 7000;
+        to(tx, ty);
+        App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (android.os.SystemClock.uptimeMillis() >= until && !Job.running) drop(); } }, 7100);
+    }
     static void gone() { App.MAIN.post(new Runnable() { @Override public void run() { drop(); } }); }
     private static void drop() { if (me == null) return; if (me.home != null) me.home.board().removeView(me); else Overlay.remove(me); me = null; }
 
@@ -70,6 +77,12 @@ final class Pointer extends View {
         p.setStyle(Paint.Style.FILL); p.setColor(0xffffffff); g.drawPath(arrow, p);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.6f * d); p.setStrokeJoin(Paint.Join.ROUND); p.setColor(0xff0f3f8f); g.drawPath(arrow, p);
         g.restore();
-        if (t < 740) postInvalidateOnAnimation();
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now < until) {
+            float r = (t % 1300) / 1300f;
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4 * d); p.setColor(Ui.AMBER); p.setAlpha((int) (235 * (1 - r)));
+            g.drawCircle(cx, cy, (14 + 34 * r) * d, p);
+        }
+        if (t < 740 || now < until) postInvalidateOnAnimation();
     }
 }

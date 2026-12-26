@@ -27,6 +27,8 @@ public final class Live {
         void voice(byte[] pcm);
         /** What you said, in pieces. */
         void mine(String text);
+        /** What it thinks you're saying so far. Replaced by every newer guess. */
+        void guess(String text);
         /** What Veyro says, in pieces. */
         void hers(String text);
         /** You spoke over it: forget what hasn't been played yet. */
@@ -43,6 +45,8 @@ public final class Live {
         public int plain;
         public boolean search = true;
         public List<Map<String, Object>> functions = new ArrayList<>();
+        /** Names it should spell right, and the languages to expect. */
+        public List<Object> words = new ArrayList<>(), languages = new ArrayList<>();
     }
 
     private static final String PATH = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
@@ -74,6 +78,8 @@ public final class Live {
         r.start(); w.start();
     }
     public boolean ready() { return ready; }
+    /** False once it has ended for good. */
+    public boolean alive() { return on; }
     public String handle() { return handle; }
 
     // ---------------------------------------------------------------- what goes out
@@ -235,7 +241,7 @@ public final class Live {
         Map<String, Object> s = new LinkedHashMap<>(), g = one("responseModalities", Collections.singletonList("AUDIO"));
         s.put("model", "models/" + name);
         if (plain < 1) {
-            g.put("mediaResolution", "MEDIA_RESOLUTION_LOW");
+            g.put("mediaResolution", "MEDIA_RESOLUTION_HIGH");                              // few pictures, but with small print
             if (!set.voice.isEmpty()) g.put("speechConfig", one("voiceConfig", one("prebuiltVoiceConfig", one("voiceName", set.voice))));
         }
         s.put("generationConfig", g);
@@ -244,7 +250,12 @@ public final class Live {
         if (!set.functions.isEmpty()) tools.add(one("functionDeclarations", set.functions));
         if (set.search && plain < 1) tools.add(one("googleSearch", new LinkedHashMap<String, Object>()));
         if (!tools.isEmpty()) s.put("tools", tools);
-        if (plain < 3) { s.put("inputAudioTranscription", new LinkedHashMap<String, Object>()); s.put("outputAudioTranscription", new LinkedHashMap<String, Object>()); }
+        if (plain < 3) {
+            Map<String, Object> w = new LinkedHashMap<>();
+            if (plain < 1 && !set.words.isEmpty()) w.put("customVocabulary", set.words);
+            if (plain < 1 && !set.languages.isEmpty()) w.put("languageCodes", set.languages);
+            s.put("inputAudioTranscription", w); s.put("outputAudioTranscription", new LinkedHashMap<String, Object>());
+        }
         if (plain < 1) {
             Map<String, Object> ears = one("silenceDurationMs", 700L);
             ears.put("prefixPaddingMs", 200L);
@@ -263,7 +274,9 @@ public final class Live {
         Map<String, Object> c = Json.map(m.get("serverContent"));
         if (!c.isEmpty()) {
             if (Json.bool(c, "interrupted", false)) { talking = false; ear.cut(); }
-            String t = Json.str(Json.map(c.get("inputTranscription")), "text", "");
+            String t = Json.str(Json.map(c.get("interimInputTranscription")), "text", "");
+            if (!t.isEmpty()) ear.guess(t);
+            t = Json.str(Json.map(c.get("inputTranscription")), "text", "");
             if (!t.isEmpty()) ear.mine(t);
             for (Object p : Json.list(Json.map(c.get("modelTurn")).get("parts"))) {
                 String d = Json.str(Json.map(Json.map(p).get("inlineData")), "data", "");

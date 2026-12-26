@@ -14,6 +14,21 @@ T=60 adb logcat -d -s StandIn:I | tail -3 >/dev/null
 adb uninstall $P; adb install -r -g out/lite-debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P PROJECT_MEDIA allow
 T=900 adb shell am instrument -w $P/.SelfTest | tee $R/standard.txt; adb logcat -d -s StandIn:I | tail -20 > $R/standin-standard.txt; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
+# Android closes and restarts Veyro in the background, as phones do when memory is short: the orb has to come back, get the microphone, and react to a finger
+where() { adb shell dumpsys window windows | tr -d '\r' | awk '/Window #.*in.veyro.app/{f=1} f&&/(mFrame|[^a-zA-Z]frame)=\[/{print;f=0}' | grep -oE "[fF]rame=\[[-0-9]+,[-0-9]+\]\[[-0-9]+,[-0-9]+\]" | tr -c '0-9\n-' ' '; }
+again() {
+  adb shell am force-stop $P; adb shell "run-as $P sh -c 'mkdir -p shared_prefs; echo \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\" ?><map><boolean name=\\\"ready\\\" value=\\\"true\\\" /><boolean name=\\\"wake\\\" value=\\\"true\\\" /></map>\" > shared_prefs/settings.xml'"
+  adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null; adb shell am start -n $P/.MainActivity; sleep 5; adb shell input keyevent KEYCODE_HOME; sleep 4
+  echo "first start: $(adb shell dumpsys activity services $P | grep -oE 'types=[0-9a-fx]+' | head -1) orb at $(where | head -1)"
+  O=$(adb shell pidof $P | tr -d '\r'); adb logcat -c 2>/dev/null; adb shell "run-as $P kill -9 $O"
+  for i in $(seq 1 30); do sleep 2; N=$(adb shell pidof $P | tr -d '\r'); [ -n "$N" ] && [ "$N" != "$O" ] && break; done; sleep 5
+  echo "restarted after $((i*2)) s: process $O -> $N, $(adb shell dumpsys activity services $P | grep -oE 'types=[0-9a-fx]+' | head -1) (0x80 is the microphone)"
+  adb shell dumpsys audio | grep -iE "in.veyro|silenced" | tail -3; adb logcat -d -s Veyro:V | tail -8
+  set -- $(where | head -1); echo "orb at $*"; adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $R/again-1.png >/dev/null
+  [ -n "$4" ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2; adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $R/again-2.png >/dev/null
+  set -- $(where | sort -k3 -n -r | head -1); W=$(where | wc -l); echo "after the tap: $W windows, widest $(( $3 - $1 )) px"; [ "$(( $3 - $1 ))" -gt 300 ] && echo "RESTART PASSED" || echo "RESTART FAILED: the tap did nothing"
+}
+again 2>&1 | tee $R/again.txt
 adb uninstall $P; adb install -r -g out/debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
 [ -n "$ONLY_STANDARD" ] && echo "skipped PASSED" > $R/selftest.txt || T=1000 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt; adb get-state >/dev/null 2>&1 || { echo "THE VIRTUAL PHONE DIED" | tee -a $R/selftest.txt; tail -5 $R/live.txt; exit 0; }
  adb logcat -d -s StandIn:I | tail -20 > $R/standin.txt

@@ -16,7 +16,7 @@ public final class Persona {
             "play_youtube|query:text|Search YouTube and play the first result", "watch_shorts|count?:int|Open YouTube Shorts (reels) and scroll through that many, usually 2 or 3", "play_on|query:text|Find music on Spotify", "set_volume|level:int|0 to 100", "change_volume|delta:int|Louder or quieter, e.g. 20 or -20", "set_mute|muted:bool|Mute or unmute",
             "media_control|action:text|play_pause, next or previous", "torch|on:bool|Flashlight", "set_brightness|level:int|0 to 100", "do_not_disturb|on:bool|Do Not Disturb", "open_panel|what:text|Open settings for wifi, bluetooth, mobile data, location, airplane mode",
             "set_alarm|at:text|Alarm at 24-hour HH:MM", "set_timer|seconds:int,label?:text|Countdown timer for cooking, sport or waiting; for studying or working use start_focus", "remind_me|about:text,seconds:int|Reminder after that many seconds", "list_reminders||Read the reminders", "call|who:text|Open the dialer for a contact; the user presses call",
-            "send_text|who:text,text:text,app?:text|Write a message to someone; app: whatsapp (default), whatsapp business or sms. Veyro asks the user before sending", "reply_chat|who?:text,hint?:text|Read a WhatsApp chat and write a reply for the user; who: whose message it is, always give it when they name someone; hint: what they want to say", "do_on_phone|goal:text|Work inside any app or website by looking, tapping and typing: finding, comparing, ordering things on a page, changing a setting. Put the whole job, with every detail and what to report back, in goal", "close_application|name:text|Close an app", "click_on|target:text|Tap something on the screen by its name", "type_text|text:text|Type into the box on the screen", "scroll|direction:text|up or down on the screen", "take_screenshot||Screenshot", "lock_pc||Lock the phone", "start_focus|minutes?:int,strict?:text,tasks?:text|Focus timer; strict: easy or hard; tasks separated by ;",
+            "send_text|who:text,text:text,app?:text|Write a message to someone; app: whatsapp (default), whatsapp business or sms. Veyro asks the user before sending", "reply_chat|who?:text,hint?:text|Read a WhatsApp chat and write a reply for the user; who: whose message it is, always give it when they name someone; hint: what they want to say", "unread_messages|app?:text|Read out all unread chats", "answer_unread|app?:text,hint?:text|Read all unread chats, write a reply to each and send them after the user agrees. For requests like: read my unread messages and answer them", "do_on_phone|goal:text|Work inside any app or website by looking, tapping and typing: finding, comparing, ordering things on a page, changing a setting. Put the whole job, with every detail and what to report back, in goal", "close_application|name:text|Close an app", "click_on|target:text|Tap something on the screen by its name", "type_text|text:text|Type into the box on the screen", "scroll|direction:text|up or down on the screen", "take_screenshot||Screenshot", "lock_pc||Lock the phone", "start_focus|minutes?:int,strict?:text,tasks?:text|Focus timer; strict: easy or hard; tasks separated by ;",
             "start_pomodoro|work?:int,short?:int,cycles?:int,strict?:text|Pomodoro rounds", "end_focus||End the focus session", "pause_focus||Pause it", "resume_focus||Resume it", "focus_status||Time left", "focus_stats|period:text|today, week or streak",
             "add_task|task:text|Add to the task list", "complete_task|task?:text|Tick a task off", "list_tasks||Read the task list", "add_schedule|days:text,at:text,minutes:int,strict?:text|Repeating focus; days like 0,1,2 with Monday 0; at HH:MM",
             "block|name:text|Block an app during focus", "unblock|name:text|Unblock it", "remember|fact:text|Remember something the user asks to be remembered", "recall|about?:text|What the user asked to be remembered", "run_routine|name:text|Run a saved routine",
@@ -24,7 +24,7 @@ public final class Persona {
             "ask_video|question:text|Answer a question about the shared video", "on_pc|command:text|Do something on the user's paired PC", "show_desktop||Go to the home screen"};
     private static final Map<String, String[]> SPEC = new LinkedHashMap<>();
     static { for (String t : TOOLS) { String[] p = t.split("\\|", -1); SPEC.put(p[0], p[1].isEmpty() ? new String[0] : p[1].split(",")); } }
-    private static final String ANSWERS = "tell_time|system_status|recall|focus_status|focus_stats|list_tasks|list_reminders|on_pc|describe_screen|summarise_video|ask_video|run_routine|call|send_text|open_panel|reply_chat|do_on_phone|play_youtube|watch_shorts|close_application|click_on|type_text";
+    private static final String ANSWERS = "unread_messages|answer_unread|tell_time|system_status|recall|focus_status|focus_stats|list_tasks|list_reminders|on_pc|describe_screen|summarise_video|ask_video|run_routine|call|send_text|open_panel|reply_chat|do_on_phone|play_youtube|watch_shorts|close_application|click_on|type_text";
 
     private static final String RULES = "You are Veyro, a calm, quick, warm and slightly witty AI assistant living on the user's Android phone. You can talk about anything, answer questions, explain, "
             + "help with studies, write things and give honest opinions, like any good AI. You can also act on the phone through these tools:\n%s\n"
@@ -35,7 +35,7 @@ public final class Persona {
             + "- Most messages are conversation or questions: answer them yourself in \"say\" with no actions. Only use a tool when they want something done, or for live things (news, prices, scores, weather), where you use web_search.\n"
             + "- \"it\", \"that\", \"again\" refer to the conversation. Several requests: one action each, in order.\n"
             + "- A long request is usually several jobs in a row, often in mixed Hindi and English with small speech mistakes. Work out every job and give one action for each, in the same order. Leave nothing out.\n"
-            + "- WhatsApp messages: always send_text or reply_chat. YouTube videos: play_youtube. Reels or Shorts: watch_shorts. Everything else inside an app or on a website: do_on_phone, one action per job.\n"
+            + "- WhatsApp messages: always send_text or reply_chat; for all unread ones unread_messages or answer_unread. YouTube videos: play_youtube. Reels or Shorts: watch_shorts. Everything else inside an app or on a website: do_on_phone, one action per job.\n"
             + "- In send_text, text is exactly what they want said, without \"message\", \"type\" or \"send\". Keep their language; write Hindi the way they'd type it, in Latin letters unless they clearly use Devanagari in chats. A name spelled out or shouted is just the name.\n"
             + "- If a request is truly unclear, use no action and ask ONE short question. Never act on something they told you not to do.\n"
             + "- Never invent tools or arguments. Never claim you did something you have no tool for. You can't make payments, sign in, or turn the phone off.\n"
@@ -82,6 +82,18 @@ public final class Persona {
         while (history.size() > 20) history.remove(0);
     }
     public synchronized void forget() { history.clear(); }
+    /** The last few exchanges in plain words, for a conversation that starts somewhere else. */
+    public synchronized String lately() {
+        if (System.currentTimeMillis() - last > 30 * 60_000) return "";
+        StringBuilder b = new StringBuilder();
+        for (Map<String, Object> m : history.subList(Math.max(0, history.size() - 8), history.size())) {
+            String t = String.valueOf(m.get("content"));
+            boolean them = "user".equals(m.get("role"));
+            if (!them) try { t = Json.str(Json.object(t), "say", ""); } catch (IllegalArgumentException ignored) { }
+            b.append(them ? "They: " : "You: ").append(t.length() > 220 ? t.substring(0, 220) + "…" : t).append('\n');
+        }
+        return b.toString().trim();
+    }
 
     /** Blocks while the model thinks. Throws Refused when no model can answer. */
     public Reply think(String said, String context) {
@@ -117,6 +129,9 @@ public final class Persona {
         return r;
     }
     private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("^(?:(?:hey|hi|ok|okay|hello|he|are|arey|हे|अरे|ओके|हेलो)[ ,]+)?(?:v|w)(?:ey|ay|ai|eh|e|a)i?r+(?:o+w?|oh|au)\\b[ ,.!?:-]*|^(?:(?:हे|अरे|ओके|हेलो)[ ,]+)?व(?:े|ै|ेय|ेय्|ाय)र(?:ो|ौ)(?![\\u0900-\\u097f])[ ,.!?:-]*", java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+    private static final java.util.regex.Pattern CALLED = java.util.regex.Pattern.compile("(?:^|[^\\p{L}])(?:v|w)(?:ey|ay|ai|eh|e|a|i|ie)i?r+(?:o+w?|oh|au|io)(?![\\p{L}])|व(?:े|ै|ेय|ाय|ि|ी)र(?:ो|ौ)(?![\\u0900-\\u097f])|बेरो|वेयरो", java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+    /** Somebody says "Veyro" in this, or what speech recognition makes of it. */
+    public static boolean named(String t) { return CALLED.matcher(t).find(); }
     /** "Vero, open WhatsApp" -> "open WhatsApp". */
     public static String withoutName(String t) { return NAME.matcher(t.trim()).replaceFirst("").trim(); }
 

@@ -111,7 +111,33 @@ final class Skills {
         if (text != null) Hands.write(box, text);
         return found;
     }
-    private static final Hands.Wanted SEARCH = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) {
+    /** The list of chats, wherever the app was before. */
+    static void openList(String app) {
+        blockedCheck(app);
+        Intent i = App.get().getPackageManager().getLaunchIntentForPackage(app);
+        if (i == null) throw new Refused("I couldn't open " + App.get().apps.name(app) + ".");
+        go(i);
+        for (int back = 0; back < 4; back++) { if (Hands.await(back == 0 ? 9000 : 2500, SEARCH) != null) { Hands.settle(1500); return; } halted(); Hands.back(); }
+        throw new Refused("I couldn't find your list of chats.");
+    }
+    /** One line of that list. */
+    static boolean row(Hands.Item x) { android.graphics.Point m = Hands.size(); return x.tap && !x.type && x.box.width() > m.x * .7 && x.box.height() > m.x * .11 && x.box.height() < m.y * .25 && x.text.contains(" · ") && !x.says(Pattern.compile("(?i)^(?:archived|search|ask meta|संग्रहीत)")); }
+    static final Hands.Wanted CHAT = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return entry(s); } };
+    static String read(Hands.Seen s) { return messages(s, Hands.size()); }
+    /** The visible part of someone's chat. */
+    static String history(String who) {
+        String name = openChat(who, null);
+        Hands.settle(1500);
+        String chat = messages(Hands.look(), Hands.size());
+        if (chat.isEmpty()) throw new Refused("I opened the chat with " + name + ", but I can't read any messages in it.");
+        return "Chat with " + name + ":\n" + chat;
+    }
+    /** Already agreed to: opens the chat, types and presses send. */
+    static void send(String who, String text, String app) {
+        business = app.equals(WHATSAPP[1]);
+        try { String name = openChat(who, text); halted(); press(name, text); } finally { business = false; }
+    }
+    static final Hands.Wanted SEARCH = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) {
         Hands.Item i = s.id("menuitem_search", "my_search_bar", "search_bar", "search_bar_inner_layout", "search_icon");
         return i != null ? i : s.find("^(?:search|ask meta ai or search|खोजें)\\b");
     } };
@@ -151,6 +177,9 @@ final class Skills {
             if (Job.stopped()) throw new Refused("Stopped. The message to " + name + " wasn't sent.");
             return "I didn't send it. It's still typed in " + name + "'s chat.";
         }
+        return press(name, text);
+    }
+    private static String press(String name, String text) {
         Job.status("Sending");
         Hands.Item send = Hands.await(5000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item i = s.id("send", "send_container", "conversation_send_button"); return i != null ? i : s.find("^(?:send|भेजें)$"); } });
         if (send == null || !Hands.tap(send)) throw new Refused("The message is typed, but I couldn't press send.");
@@ -404,7 +433,7 @@ final class Skills {
         tapSafely(best);
         return "Tapped " + (best.text.length() > 40 ? want : best.text) + ".";
     }
-    private static boolean tapSafely(Hands.Item i) {
+    static boolean tapSafely(Hands.Item i) {
         if (i.says(RISKY) && i.text.length() < 60 && !Job.ask("Tap \u201c" + i.text + "\u201d?", "Tap it")) throw new Refused("Okay, I didn't tap " + i.text + ".");
         return Hands.tap(i);
     }

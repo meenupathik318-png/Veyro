@@ -1,0 +1,475 @@
+package in.veyro.app;
+
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaRecorder;
+import android.os.SystemClock;
+import in.veyro.core.Act;
+import in.veyro.core.Gate;
+import in.veyro.core.Live;
+import in.veyro.core.LiveTools;
+import in.veyro.core.Refused;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * A live conversation. What you say goes to Google's live model while you say it, and a voice answers; in between it may call Veyro's functions.
+ * The microphone, the speaker, those functions and whatever shows the conversation come together here. One at a time; begins and ends on the main thread.
+ */
+final class Talk implements Live.Ear {
+    /** Whatever shows the conversation: the floating bar, or the app's own page. Main thread. */
+    interface Stage {
+        /** connecting, listening, thinking, speaking, executing or muted. */
+        void mood(String mood);
+        /** How loud you or Veyro are right now, 0 to 1. */
+        void level(float v);
+        void caption(String text, boolean mine);
+        void working(boolean on);
+        void status(String text);
+        void question(String text, String yes);
+        /** The question is settled. */
+        void settled();
+        void yours(String text);
+        void show(String title, String text);
+        void watching(boolean on);
+        /** kind: "" when it simply ended, else what went wrong: key, quota, internet, place, trouble, mic. */
+        void ended(String kind, String why);
+    }
+
+    private static Talk now;
+    private static long tired;                                                             // the live way isn't worth trying again before this
+    private static String lastModel = "", handle = "";
+    private static long handleAt;
+    /** Tests put a pretend server and a recording here. */
+    static String server;
+    static Wake.Source mic;
+    /** For the check-up. */
+    static volatile String trouble = "";
+    static volatile long answeredIn;
+
+    static Talk on() { return now != null && now.active ? now : null; }
+    static boolean busy() { return on() != null; }
+    /** It can be used: switched on, with a Google key, and it didn't just fail. */
+    static boolean can() { App a = App.get(); return a.prefs.getBoolean("live", true) && a.cloud.has("gemini") && SystemClock.elapsedRealtime() >= tired; }
+    static void refreshed() { tired = 0; handle = ""; if (now != null && !now.active) now.hang(); }
+
+    private final Live live;
+    private final Set<String> gone = Collections.synchronizedSet(new HashSet<String>());
+    private final ExecutorService order = Executors.newSingleThreadExecutor();             // things that touch the screen happen one after another
+    private final ArrayDeque<String> later = new ArrayDeque<>();                           // news for the voice, told when nobody is speaking
+    private Stage stage;
+    private Gate gate;
+    private volatile Mouth mouth;
+    private Ears ears;
+    private Wake.Source given;
+    private volatile boolean active, muted, direct, skip, asking, watching;
+    private volatile int jobs;
+    private long jobsAt;
+    private boolean showing, quieted, lost;
+    private volatile Relay asker;
+    private volatile long touched, stopped, spoke, ducked, byeAt;
+    private boolean named;
+    private String mood = "";
+    private final StringBuilder you = new StringBuilder(), her = new StringBuilder(), line = new StringBuilder();
+    private boolean fresh = true;                                                         // the next words of yours start a new sentence
+    private long yesAt;
+    private AudioFocusRequest focus;
+
+    private Talk() {
+        App a = App.get();
+        Live.Setup s = new Live.Setup();
+        s.key = a.keys.get("gemini");
+        s.voice = a.prefs.getString("live_voice", "");
+        s.model = lastModel.isEmpty() ? a.prefs.getString("live_model", "") : lastModel;
+        s.plain = a.prefs.getInt("live_plain", 0);
+        if (server != null) s.base = server;
+        String lang = a.language();
+        Collections.addAll(s.languages, lang.equals("hi-IN") ? new Object[]{"hi-IN", "en-IN"} : new Object[]{"en-IN", "hi-IN"});
+        Collections.addAll(s.words, "Veyro", "Treatflix", "WhatsApp", "YouTube", "Instagram");
+        boolean hands = Hands.ready();
+        s.functions = LiveTools.functions(hands, a.pc.pc() != null, !a.video().isEmpty());
+        s.system = LiveTools.system(hands, Brain.context(), a.prefs.getString("reply_rules", ""), a.persona.lately());
+        if (SystemClock.elapsedRealtime() - handleAt < 600_000) s.handle = handle;
+        live = new Live(s, this);
+        live.start();
+    }
+
+    // ---------------------------------------------------------------- beginning and ending
+    /** before: what the wake word already heard, so nothing is lost. mic: a recording, in the tests. */
+    static Talk start(Stage s, short[] before, Wake.Source mic) {
+        if (now != null && now.active) { now.stage(s); return now; }
+        Voice.hush();
+        if (now == null || !now.live.alive()) now = new Talk();
+        now.begin(s, before, mic);
+        return now;
+    }
+    private void begin(Stage s, short[] before, Wake.Source mic) {
+        App.MAIN.removeCallbacks(hang);
+        stage = s;
+        given = mic != null ? mic : Talk.mic;
+        active = true;
+        muted = direct = skip = asking = quieted = lost = showing = false;
+        jobs = 0;
+        byeAt = stopped = 0;
+        mood = "";
+        fresh = true;
+        named = before != null;
+        you.setLength(0); her.setLength(0); line.setLength(0);
+        touched = SystemClock.elapsedRealtime();
+        AudioManager a = App.get().getSystemService(AudioManager.class);
+        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setOnAudioFocusChangeListener(c -> { if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) sound(true); else if (c == AudioManager.AUDIOFOCUS_GAIN) sound(false); }, App.MAIN).build();
+        a.requestAudioFocus(focus);
+        gate = new Gate(App.get().prefs.getFloat("echo", 0));
+        mouth = new Mouth();
+        if (before != null) early(before); else mouth.chime(true);
+        listen();
+        App.MAIN.removeCallbacks(tick);
+        tick.run();
+        Companion.ears();
+    }
+    /** Another place shows it from now on. */
+    void stage(Stage s) { if (stage == s) return; stage = s; mood = ""; s.working(showing); s.watching(watching); if (line.length() > 0) s.caption(line.toString(), false); Relay r = asker; if (r != null && asking) s.question(r.text, r.yes); }
+    Stage stage() { return stage; }
+
+    private void listen() { if (ears != null) ears.go = false; ears = new Ears(given); ears.start(); }
+
+    /** Ends it, for you or by itself. The line stays open a little longer, so calling again is instant. */
+    void end() { finish("", ""); }
+    private void finish(String kind, String why) {
+        if (!active) return;
+        active = false;
+        App.MAIN.removeCallbacks(tick);
+        if (ears != null) { ears.go = false; ears = null; }
+        if (gate.echo() > 0) App.get().prefs.edit().putFloat("echo", gate.echo()).apply();
+        final Mouth m = mouth;
+        if (kind.isEmpty()) m.cut();
+        if (kind.isEmpty()) m.chime(false);
+        App.MAIN.postDelayed(m::close, 700);
+        App.get().getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
+        note();
+        Relay r = asker;
+        if (r != null && asking) Job.reply(false);
+        asker = null; asking = false;
+        if (jobs > 0 && kind.isEmpty()) Job.halt();
+        if (watching) watch(false);
+        synchronized (later) { later.clear(); }
+        given = null;
+        Stage s = stage;
+        stage = null;
+        if (live.alive()) { live.pause(); App.MAIN.postDelayed(hang, 100_000); }
+        if (s != null) s.ended(kind, why);
+        Companion.ears();
+        App.get().tell();
+        Companion.update(App.get());
+    }
+    private final Runnable hang = this::hang;
+    private void hang() { if (active) return; if (!live.handle().isEmpty()) { handle = live.handle(); handleAt = SystemClock.elapsedRealtime(); } live.end(); order.shutdown(); if (now == this) now = null; }
+    /** Something else wants to be heard: a call, or the video you asked for. Its sound shouldn't come in as if you had said it. */
+    private void sound(boolean theirs) {
+        if (!active || lost == theirs) return;
+        lost = theirs;
+        if (theirs && !muted) { quieted = true; mute(true); } else if (!theirs && quieted) { quieted = false; mute(false); }
+    }
+
+    void mute(boolean on) {
+        if (!active || muted == on) return;
+        muted = on;
+        touched = SystemClock.elapsedRealtime();
+        if (on) { if (ears != null) { ears.go = false; ears = null; } live.pause(); gate.talking = false; } else { gate = new Gate(gate.echo() > 0 ? gate.echo() : App.get().prefs.getFloat("echo", 0)); listen(); }
+        refresh();
+    }
+    boolean muted() { return muted; }
+    boolean watching() { return watching; }
+    boolean speaking() { Mouth m = mouth; return m != null && m.busy(); }
+    /** You tapped while it spoke: quiet, and listen. */
+    void hush() { skip = true; mouth.cut(); touched = SystemClock.elapsedRealtime(); refresh(); }
+    void type(String t) { touched = SystemClock.elapsedRealtime(); you.setLength(0); you.append(t); fresh = true; if (stage != null) stage.caption(t, true); mouth.cut(); skip = false; stopped = touched; live.text(t); }
+
+    // ---------------------------------------------------------------- hearing
+    private final Gate.Out out = new Gate.Out() {
+        @Override public void send(short[] f) { live.audio(f); }
+        @Override public void pause() { live.pause(); }
+    };
+    /** Sound from the wake word's microphone, until our own runs. */
+    void early(short[] s) {
+        synchronized (out) {
+            if (!active || direct) return;
+            for (int i = 0; i + Gate.FRAME <= s.length; i += Gate.FRAME) live.audio(java.util.Arrays.copyOfRange(s, i, i + Gate.FRAME));
+            gate.midway();
+        }
+    }
+    boolean direct() { return direct; }
+
+    private final class Ears extends Thread {
+        private final Wake.Source from;
+        volatile boolean go = true;
+        volatile float level;
+        Ears(Wake.Source s) { super("ears"); from = s; }
+        @Override public void run() {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
+            Wake.Source s = from;
+            boolean told = false;
+            try {
+                if (s == null) { SecurityException no = null; for (int i = 0; s == null; i++) try { s = new Wake.Mic(MediaRecorder.AudioSource.VOICE_COMMUNICATION, Gate.FRAME * 8); } catch (IllegalStateException e) { if (i >= 5 || !go) throw e; sleep(160); } }
+                short[] f = new short[Gate.FRAME];
+                int nothing = 0, talk = 0, still = 0;
+                while (go) {
+                    if (!s.read(f)) { if (go && from == null) throw new IllegalStateException("the microphone stopped"); if (from != null) while (go) sleep(200); return; }
+                    if (!go) return;
+                    if (!direct) { synchronized (out) { direct = true; } App.MAIN.post(Companion::ears); }
+                    float loud = Gate.loud(f), played = mouth.loud();
+                    nothing = loud == 0 ? nothing + 1 : 0;
+                    if (!told && nothing >= 45 && from == null && (s instanceof Wake.Mic)) { told = true; final boolean kept = ((Wake.Mic) s).silenced(); App.MAIN.post(() -> deaf(kept)); }
+                    synchronized (out) { gate.take(f, played, out); }
+                    level = (float) Math.min(1, Math.log10(1 + loud / 90) / 1.6);
+                    long t = SystemClock.elapsedRealtime();
+                    if (gate.talking) { talk++; still = 0; touched = t; if (talk == 4) onset(); } else if (talk > 0 && ++still >= 14) { if (talk > 6) stopped = t; talk = 0; }
+                    if (gate.barged) { gate.barged = false; ducked = t; mouth.duck(true); }
+                    else if (ducked > 0 && t - ducked > 900 && !gate.talking) { ducked = 0; mouth.duck(false); }
+                }
+            } catch (InterruptedException ignored) { }
+            catch (SecurityException | IllegalStateException e) { android.util.Log.w("Veyro", "No microphone for the conversation", e); App.MAIN.post(() -> { if (go) finish("mic", "I couldn't get the microphone. Another app may be using it."); }); }
+            finally { if (s != null) s.close(); }
+        }
+    }
+    /** Only silence comes from the microphone. */
+    private void deaf(boolean kept) {
+        if (!active) return;
+        if (kept) finish("mic", Companion.hears() ? "Another app is using the microphone right now." : "Android isn't giving me the microphone while I'm in the background. Open Veyro once, then it works again.");
+        else if (stage != null) stage.caption("I only hear silence. Is the microphone switched off in quick settings?", false);
+    }
+    /** You began to say something: with the eye on, it gets a look at what you're looking at. */
+    private void onset() { if (watching) App.WORK.execute(() -> { try { Eyes.Sight e = Eyes.look(false); if (e.jpeg != null && watching) live.picture(e.jpeg); } catch (RuntimeException ignored) { } }); }
+
+    // ---------------------------------------------------------------- once every tenth of a second, while it lasts
+    private final Runnable tick = new Runnable() { @Override public void run() { if (!active) return; refresh(); if (active) App.MAIN.postDelayed(this, 90); } };
+    private void refresh() {
+        long t = SystemClock.elapsedRealtime();
+        boolean speaking = mouth.busy(), talking = gate.talking && !muted, thinking = stopped > 0 && t - stopped < 7000 && !speaking;
+        if (speaking) { touched = t; if (stopped > 0) { answeredIn = spoke - stopped; stopped = 0; } }
+        Stage s = stage;
+        if (s == null) return;
+        boolean show = jobs > 0 && t - jobsAt > 700;
+        if (show != showing) { showing = show; s.working(show); }
+        String m = speaking && !(talking && ducked > 0) ? "speaking" : talking ? "listening" : asking ? "listening" : jobs > 0 ? "executing" : thinking ? "thinking" : muted ? "muted" : !live.ready() ? "connecting" : "listening";
+        if (!m.equals(mood)) { mood = m; s.mood(m); }
+        Ears e = ears;
+        s.level(m.equals("speaking") ? mouth.level() : e != null && talking ? e.level : e != null ? e.level * .35f : 0);
+        if (byeAt > 0 && !speaking && t - byeAt > 900 && (t - spoke > 1200 || t - byeAt > 6000)) { end(); return; }
+        if (!speaking && !talking && live.ready()) { String n; synchronized (later) { n = later.poll(); } if (n != null) { live.text(n); touched = t; } }
+        if (you.length() > 0 && yesAt > 0 && t > yesAt) { yesAt = 0; settle(you.toString()); }
+        if (lost && jobs == 0 && !speaking && !asking && t - touched > 3500) { synchronized (later) { if (later.isEmpty()) { end(); return; } } }
+        int stay = App.get().prefs.getInt("stay", 45);
+        if (stay > 0 && !asking && jobs == 0 && !watching && t - touched > (muted ? 300_000 : stay * 1000L)) end();
+    }
+
+    // ---------------------------------------------------------------- what the live model sends
+    @Override public void ready(boolean first) {
+        lastModel = live.model;
+        trouble = "";
+        if (server == null) App.get().prefs.edit().putString("live_model", live.model).putInt("live_plain", live.plain).apply();
+        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Live with " + live.model + ", settings " + live.plain);
+    }
+    @Override public void voice(byte[] pcm) {
+        if (skip || !active) return;
+        if (!mouth.busy()) spoke = SystemClock.elapsedRealtime();
+        mouth.play(pcm);
+    }
+    @Override public void guess(final String t) { App.MAIN.post(() -> { if (active && stage != null && !mouth.busy()) stage.caption(t, true); }); }
+    @Override public void mine(final String t) {
+        skip = false;
+        App.MAIN.post(() -> {
+            if (!active) return;
+            if (fresh) { note(); you.setLength(0); her.setLength(0); line.setLength(0); fresh = false; }
+            you.append(t);
+            if (stage != null) stage.caption(you.toString().trim(), true);
+            if (asking) yesAt = SystemClock.elapsedRealtime() + 450;                       // the words come in pieces
+        });
+    }
+    @Override public void hers(final String t) {
+        if (skip) return;
+        App.MAIN.post(() -> { if (!active) return; fresh = true; her.append(t); line.append(t); if (stage != null) stage.caption(line.toString().trim(), false); });
+    }
+    @Override public void cut() { final Mouth m = mouth; m.cut(); ducked = 0; App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append("… "); }); }
+    @Override public void over() { skip = false; mouth.done(); App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append(' '); note(); }); }
+    @Override public void dropped(List<String> ids) { gone.addAll(ids); }
+    @Override public void closed(final String kind, final String why) {
+        trouble = why + " (" + live.last + ")";
+        android.util.Log.w("Veyro", "Live ended: " + kind + ", " + live.last);
+        App.MAIN.post(() -> {
+            handle = "";
+            tired = SystemClock.elapsedRealtime() + (kind.equals("internet") ? 5_000 : kind.equals("quota") ? 120_000 : kind.equals("trouble") ? 30_000 : 3_600_000);
+            if (active) finish(kind, why); else hang();
+        });
+    }
+    /** One exchange goes into the history, so the other ways of talking know about it too. */
+    private void note() {
+        String a = you.toString().trim(), b = her.toString().trim();
+        if (a.isEmpty() || b.isEmpty() || (a + b).equals(noted)) return;
+        noted = a + b;
+        App.get().persona.note(a, b);
+        App.get().store.log(a, b, true);
+    }
+    private String noted = "";
+
+    // ---------------------------------------------------------------- functions
+    private static final Set<String> AT_ONCE = new HashSet<>(java.util.Arrays.asList("stop", "bye", "show", "full_version", "phone_status", "memory", "set", "media", "timer", "alarm", "remind", "task", "focus", "block", "point", "share_screen"));
+    @Override public void call(final String id, final String name, final Map<String, Object> args) {
+        touched = SystemClock.elapsedRealtime();
+        stopped = 0;
+        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Call " + name + " " + args);
+        final Relay r = new Relay(id, name, args);
+        (AT_ONCE.contains(name) ? App.WORK : order).execute(r);
+        App.MAIN.postDelayed(r::wait_, 3500);
+    }
+
+    /** One function call on its way through Veyro's usual machinery, and its result on the way back to the voice. */
+    private final class Relay implements Runnable, Brain.Screen, Job.Watcher {
+        private final String id, name;
+        private final Map<String, Object> args;
+        private final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        private boolean answered, finished, began;
+        String text = "", yes = "";
+        Relay(String id, String name, Map<String, Object> args) { this.id = id; this.name = name; this.args = args; }
+
+        private synchronized boolean answer(Object result) { if (answered) return false; answered = true; if (!gone.contains(id)) live.answer(id, name, result); return true; }
+        private synchronized void finish(String t, boolean ok) {
+            if (finished) return;
+            finished = true;
+            String said = t.isEmpty() ? "Done." : t;
+            if (!active) { if (answered) App.MAIN.post(() -> TalkActivity.answer(App.get(), said, ok)); done.countDown(); return; }      // the conversation is over, so it's told the usual way
+            if (!answer(one(ok ? "result" : "error", said))) phone((ok ? "Finished " : "Didn't work, ") + name.replace('_', ' ') + ": " + said);
+            done.countDown();
+        }
+        /** It takes longer: the voice can go on meanwhile. */
+        void wait_() { synchronized (this) { if (!answered) answer(one("status", began ? "Still working on it. The phone will tell you when it's done, so don't say that it is." : "Waiting for the step before it. The phone will tell you when it's done.")); } }
+
+        @Override public void run() {
+            began = true;
+            if (gone.contains(id) || !active) return;
+            try {
+                List<Act> acts = LiveTools.acts(name, args);
+                if (acts == null) { finish("That call isn't complete. Check what it needs, or ask the user.", false); return; }
+                if (acts.isEmpty()) { Object o = own(this, name, args); if (o != null) synchronized (this) { finished = true; if (!answer(o)) phone(in.veyro.core.Json.write(o)); } return; }
+                String words = you.toString().trim();
+                final String what = words.isEmpty() ? name.replace('_', ' ') : words;
+                App.MAIN.post(() -> { try { Brain.live(acts, what, this); } catch (RuntimeException e) { android.util.Log.w("Veyro", "Call failed", e); finish("Something went wrong with that.", false); } });
+                done.await(20, java.util.concurrent.TimeUnit.MINUTES);
+            } catch (Refused e) { finish(e.getMessage(), false); } catch (InterruptedException e) { finish("Stopped.", false); }
+            catch (RuntimeException e) { android.util.Log.w("Veyro", "Call failed", e); finish("Something went wrong with that.", false); }
+        }
+
+        // Veyro's machinery reports here
+        @Override public void you(String t) { }
+        @Override public void thinking() { }
+        @Override public void ask() { }
+        @Override public Job.Watcher watcher() { return this; }
+        @Override public void veyro(String t, boolean ok) { finish(t, ok); }
+        @Override public void working(boolean on) { set(on); }
+        @Override public void status(String t) { if (stage != null) stage.status(t); }
+        @Override public void question(String t, String y) {
+            text = t; yes = y;
+            asker = this;
+            asking = true;
+            touched = SystemClock.elapsedRealtime();
+            yesAt = 0;
+            fresh = true;
+            if (stage != null) stage.question(t, y); else { Job.reply(false); return; }
+            if (!answer(one("status", "Waiting for their yes. It's on the screen: " + t.replace('\n', ' ') + " Ask them in a few words. The phone does the rest when they agree."))) phone("The user has to agree first. It's on the screen: " + t.replace('\n', ' ') + " Ask them in a few words.");
+        }
+        @Override public void yours(String t) {
+            if (stage != null) stage.yours(t);
+            if (!answer(one("status", "The user has to do one step themselves now: " + t + " Tell them in a few words."))) phone("The user has to do one step themselves: " + t);
+        }
+    }
+    static Map<String, Object> one(String k, Object v) { Map<String, Object> m = new LinkedHashMap<>(); m.put(k, v); return m; }
+    /** Something the voice should know, told at the next quiet moment. */
+    private void phone(String t) { synchronized (later) { later.add("[phone] " + t); while (later.size() > 6) later.poll(); } }
+    private void set(final boolean on) { App.MAIN.post(() -> { if (on && jobs == 0) jobsAt = SystemClock.elapsedRealtime(); jobs = Math.max(0, jobs + (on ? 1 : -1)); if (active) refresh(); }); }
+
+    /** You said something while a question is open. Only a clear yes or no counts; anything else is for the voice. */
+    private void settle(String said) {
+        if (!asking) return;
+        Boolean yes = in.veyro.core.Say.yes(in.veyro.core.Persona.withoutName(said));
+        if (yes != null) agreed(yes);
+    }
+    /** Your answer to the open question, spoken or tapped. */
+    void agreed(boolean yes) {
+        if (!asking) return;
+        asking = false;
+        asker = null;
+        yesAt = 0;
+        touched = SystemClock.elapsedRealtime();
+        if (stage != null) stage.settled();
+        Job.reply(yes);
+        if (!yes) phone("They said no, so it wasn't done.");
+    }
+    boolean asking() { return asking; }
+
+    /** What the phone answers itself. Null when a Relay carries on by itself. */
+    private Object own(final Relay r, String name, Map<String, Object> a) {
+        switch (name) {
+            case "bye": byeAt = SystemClock.elapsedRealtime(); return one("result", "The conversation ends after your goodbye. Keep it to one or two words.");
+            case "stop": if (Job.running) { Job.halt(); return one("result", "Stopped."); } return one("result", "Nothing was running.");
+            case "show": { final String title = str(a, "title"), text = str(a, "text"); App.MAIN.post(() -> { if (stage != null) stage.show(title, text); }); return one("result", "It's on the screen, with a copy button."); }
+            case "full_version": App.MAIN.post(() -> { if (stage != null) stage.show("The version with hands", Checkup.HANDS); }); return one("result", "The steps are on the screen. Say in one sentence that it's put on from their PC once, and keeps everything.");
+            case "share_screen": {
+                final boolean on = !Boolean.FALSE.equals(a.get("on"));
+                if (on && !Eyes.able()) { Eyes.ask(); return one("status", "Android is asking them to allow it. Tell them to choose the whole screen."); }
+                App.MAIN.post(() -> watch(on));
+                if (!on) return one("result", "You don't see the screen any more.");
+                Eyes.Sight e = Eyes.look(true);
+                if (e.jpeg != null) live.picture(e.jpeg);
+                return seen(e, "You see their screen from now on: a new picture comes whenever they speak.");
+            }
+            case "look": {
+                if (!Eyes.able()) { Eyes.ask(); return one("status", "Android is asking them to allow seeing the screen. You'll get the picture right after."); }
+                Eyes.Sight e = Eyes.look(true);
+                if (e.jpeg != null) live.picture(e.jpeg);
+                return seen(e, null);
+            }
+            case "point": return Eyes.point(((Number) a.get("x")).intValue(), ((Number) a.get("y")).intValue());
+            case "tap": case "type": case "scroll": case "read_chat": case "unread_messages": case "send_replies":
+                if (Job.running) throw new Refused("I'm still busy with the last thing.");
+                Job.begin(r);
+                set(true);
+                try { return name.equals("tap") || name.equals("type") || name.equals("scroll") ? seen(Eyes.touch(name, a), null) : Inbox.live(name, a); } finally { Job.end(); Job.screen = null; set(false); }
+            default: return one("error", "Veyro can't do that.");
+        }
+    }
+    private static Map<String, Object> seen(Eyes.Sight e, String note) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (!e.note.isEmpty()) m.put("result", e.note);
+        if (note != null) m.put("note", note);
+        m.put("screen", e.words.isEmpty() ? "No words could be read. Use the picture." : e.words);
+        m.put("picture", e.jpeg != null ? "It was just sent to you." : "none");
+        return m;
+    }
+    static String str(Map<String, Object> m, String k) { Object v = m.get(k); return v == null ? "" : String.valueOf(v).trim(); }
+
+    /** The eye in the bar: it sees what you see, whenever you say something. */
+    void watch(boolean on) {
+        if (on && !Eyes.able()) { Eyes.ask(); return; }
+        watching = on;
+        if (!on) Eyes.shut();
+        if (stage != null) stage.watching(on);
+        touched = SystemClock.elapsedRealtime();
+    }
+    /** You allowed Android's screen sharing. */
+    static void allowed(final boolean yes) {
+        final Talk t = on();
+        if (t == null) return;
+        if (!yes) { t.phone("They didn't allow seeing the screen."); return; }
+        t.watch(true);
+        App.WORK.execute(() -> { Hands.rest(900); try { Eyes.Sight e = Eyes.look(true); if (e.jpeg != null) t.live.picture(e.jpeg); t.phone("You can see their screen now. A picture was just sent to you." + (t.you.length() > 0 ? " Go on with what they asked." : "")); } catch (Refused e) { t.phone(e.getMessage()); } });
+    }
+}

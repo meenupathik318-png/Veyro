@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <application><service android:name=".VeyroAccess" tools:node="remove" /></application>
+    <application><service android:name=".VeyroAccess" tools:node="remove" /><service android:name=".Inbox" tools:node="remove" /></application>
 </manifest>

@@ -25,23 +25,25 @@ import android.widget.TextView;
 import in.veyro.core.FocusEngine;
 
 /**
- * Veyro outside its own app: the orb and panel over other apps, the wake word, the focus timer and the cover over blocked apps. It runs only while one of those is
- * wanted, and rests when the screen is off.
+ * Veyro outside its own app: the orb over other apps and the bar it turns into, the wake word, the focus timer and the cover over blocked apps. It runs only while
+ * one of those is wanted, and rests when the screen is off.
  */
 public final class Companion extends Service implements Sheet.Host {
     private static Companion me;
     private static Runnable waiting;                                                      // what to do once the panel is open
     private View cover;
     private LinearLayout bubble;
-    private WindowManager.LayoutParams bubbleAt, sheetAt;
+    private TextView words;                                                               // the subtitles
+    private WindowManager.LayoutParams bubbleAt, sheetAt, wordsAt;
     private OrbView orb;
     private TextView time;
     private Sheet sheet;
     private Wake wake;
     private String front = "";
     private long looked;
-    private boolean ticking, mic, screenOn = true, hidden;
+    private boolean ticking, mic, screenOn = true, hidden, tried;
     private int seconds;
+    private long shownAt, asked;                                                          // when the orb came up, and when we last asked for the microphone
     /** The app being covered right now, "" for none. */
     static String covering = "";
 
@@ -57,20 +59,24 @@ public final class Companion extends Service implements Sheet.Host {
     static boolean open() { return me != null && me.sheet != null; }
     static void shut() { if (me != null) me.close(); }
     static Sheet sheet() { return me == null ? null : me.sheet; }
+    /** The middle of the orb on the screen, null when it isn't there. */
+    static int[] at() { View v = me == null ? null : me.sheet != null ? me.sheet.orb : me.bubble != null ? me.orb : null; if (v == null || !v.isAttachedToWindow()) return null; int[] p = new int[2]; v.getLocationOnScreen(p); p[0] += v.getWidth() / 2; p[1] += v.getHeight() / 2; return p; }
 
     /** Start, refresh or stop, whichever fits now. */
     static void update(Context c) {
         App a = App.get();
         SiteGuard.update(c);
         FocusEngine.Status s = a.focus.status();
-        boolean wanted = s.active || (s.blocking && (!a.focus.blockedApps().isEmpty() || a.prefs.getBoolean("block_sites", false))) || (a.ready() && canOverlay(c)) || open() || waiting != null;
+        boolean wanted = s.active || (s.blocking && (!a.focus.blockedApps().isEmpty() || a.prefs.getBoolean("block_sites", false))) || (a.ready() && canOverlay(c)) || open() || waiting != null || Talk.busy();
         Intent i = new Intent(c, Companion.class);
         try { if (wanted) c.startForegroundService(i); else c.stopService(i); }
         catch (RuntimeException e) { android.util.Log.w("Veyro", "Service couldn't start now", e); }           // Android refused a background start; the alarm still rings
     }
     /** Opens the panel over whatever is on the screen, then runs `then` with it. */
     static void open(Context c, Runnable then) { waiting = then; update(c); }
-    static void hear(Context c) { open(c, new Runnable() { @Override public void run() { if (sheet() != null) sheet().hear(); } }); }
+    static void hear(Context c) { open(c, new Runnable() { @Override public void run() { if (me != null) me.listen(); } }); }
+    /** Whether the microphone is really ours, not just asked for. */
+    static boolean deafened() { return me != null && !me.mic && Voice.allowed(me); }
     static void tell(Context c, final String text, final boolean ok) { open(c, new Runnable() { @Override public void run() { if (sheet() != null) { sheet().you(""); sheet().veyro(text, ok); } } }); }
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -85,7 +91,10 @@ public final class Companion extends Service implements Sheet.Host {
     }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
-        foreground();
+        String what = i == null || i.getAction() == null ? "" : i.getAction();
+        foreground(!what.isEmpty());                                                      // a tap in the notifications is always enough for Android
+        if (what.equals("talk")) waiting = new Runnable() { @Override public void run() { listen(); } };
+        if (what.equals("end")) { Talk t = Talk.on(); if (t != null) t.end(); else close(); }
         if (looked == 0) looked = System.currentTimeMillis() - 3_600_000;                 // which app was already open when we started
         Runnable w = waiting;
         waiting = null;
@@ -95,23 +104,37 @@ public final class Companion extends Service implements Sheet.Host {
         return START_STICKY;
     }
 
-    /** The microphone is only granted to a service that starts while one of our screens is open, and is kept from then on. */
-    private void foreground() {
+    /** Something of ours that Android counts as being on the screen: one of our pages, the assistant, or the floating orb itself once it's been up for a moment. */
+    private boolean seen() { return MainActivity.visible || TalkActivity.visible || Web.front || Assistant.on() || ((bubble != null || sheet != null) && !hidden && android.os.SystemClock.uptimeMillis() - shownAt > 250); }
+    /**
+     * Android gives the microphone only to a service that's started while something of ours is on the screen, and lets it keep it from then on. After Android has
+     * restarted Veyro in the background there's nothing on the screen yet: so first the orb comes up, then the service asks again.
+     */
+    private void foreground(boolean tapped) {
         Notification n = notification();
-        boolean may = Voice.allowed(this) && (mic || MainActivity.visible || TalkActivity.visible || Web.front || Assistant.on());      // Android trusts the assistant app with it at any time
-        if (Build.VERSION.SDK_INT >= 30 && may && (App.get().ready() || waiting != null || mic)) {
-            try { startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE | (Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE : 0)); mic = true; return; }
-            catch (RuntimeException e) { mic = false; android.util.Log.w("Veyro", "No microphone in the background yet", e); }
+        boolean may = Voice.allowed(this) && (mic || tapped || seen());
+        if (Build.VERSION.SDK_INT >= 30 && may && (App.get().ready() || waiting != null || tapped || mic || Talk.busy())) {
+            asked = android.os.SystemClock.uptimeMillis();
+            try { startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE | (Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE : 0)); mic = true; if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Microphone for the service"); return; }
+            catch (RuntimeException e) { mic = false; android.util.Log.w("Veyro", "No microphone in the background yet: " + e.getMessage()); }
         }
         if (Build.VERSION.SDK_INT < 30) mic = Voice.allowed(this);
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(1, n);
     }
+    /** The orb is up now: ask for the microphone again. */
+    private final Runnable again = new Runnable() { @Override public void run() { if (me != null && !mic && !tried && Voice.allowed(Companion.this) && seen()) { tried = true; update(Companion.this); } } };
 
     private Notification notification() {
         Alarms.channels(this);
         FocusEngine.Status s = App.get().focus.status();
         Notification.Builder b = new Notification.Builder(this, Alarms.QUIET).setSmallIcon(R.drawable.ic_cloud).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(Alarms.opens(this, s.active ? "focus" : "home"));
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);      // or Android waits ten seconds
+        if (Voice.allowed(this)) {                                                        // these work even where the phone's maker blocks everything else
+            boolean on = Talk.busy();
+            b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, on ? R.drawable.ic_close : R.drawable.ic_mic), on ? "End" : "Talk",
+                    android.app.PendingIntent.getForegroundService(this, on ? 21 : 20, new Intent(this, Companion.class).setAction(on ? "end" : "talk"), android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        }
+        if (Talk.busy() && !s.active) return b.setContentTitle("Talking with you").setContentText("Tap End to stop.").setShowWhen(false).build();
         if (!s.active) return b.setContentTitle(s.blocking ? "Productivity mode is on" : "Veyro is ready").setContentText(s.blocking ? "Your blocked apps stay closed." : App.get().wakes() ? "Say \u201cVeyro\u201d, or tap the orb." : "Tap the orb to talk.").setShowWhen(false).build();
         String title = s.paused ? "Paused" : s.onBreak() ? "Break" : s.strict.equals(FocusEngine.HARD) ? "Hard focus" : "Focus";
         b.setContentTitle(title + (s.cycles > 1 ? ", round " + s.cycle + " of " + s.cycles : "")).setContentText(s.task.isEmpty() ? "Tap to open" : s.task);
@@ -128,7 +151,7 @@ public final class Companion extends Service implements Sheet.Host {
             refresh();
             FocusEngine.Status s = App.get().focus.status();
             if (++seconds % 30 == 0 && s.active) App.get().pc.soon(false);
-            if (sheet != null && sheet.idleFor() > (App.get().ready() ? 25_000 : 60_000)) close();
+            if (sheet != null && sheet.idleFor() > (App.get().ready() ? 12_000 : 45_000)) close();
             if (screenOn && (s.active || s.blocking || sheet != null)) App.MAIN.postDelayed(this, 1000); else ticking = false;
         }
     };
@@ -168,52 +191,138 @@ public final class Companion extends Service implements Sheet.Host {
     // ---------------------------------------------------------------- the wake word
     /** Listens for the name only while it can be useful: switched on, screen on, and nothing else using the microphone. */
     private void ear() {
-        boolean want = App.get().ready() && App.get().wakes() && mic && screenOn && !Voice.busy() && Wake.available() && canOverlay(this);
+        Talk t = Talk.on();
+        boolean want = App.get().ready() && App.get().wakes() && mic && screenOn && !Voice.busy() && !Wake.lesson && Wake.available() && canOverlay(this) && (t == null || (wake != null && !t.direct() && Build.VERSION.SDK_INT >= 29));
         if (want && wake == null) { wake = new Wake(hearing); wake.start(); }
         else if (!want && wake != null) { wake.close(); wake = null; }
     }
     static void ears() { if (me != null) me.ear(); }
+    /** A setting for the name changed. */
+    static void relearn() { if (me != null && me.wake != null) { me.wake.close(); me.wake = null; } ears(); }
     static Wake.Ear hearing() { return me == null ? null : me.hearing; }
     final Wake.Ear hearing = new Wake.Ear() {
-        @Override public boolean woken() {
-            if (Job.asking()) return false;
+        @Override public Wake.How woken(boolean sure) {
+            if (Job.asking() || Talk.busy()) return Wake.How.NO;
+            if (orb != null) orb.hop();
             boolean itself = App.get().hearsItself();
-            if (sheet != null && sheet.working()) return itself;                          // "Veyro, stop"
+            if (sheet != null && sheet.working()) return itself ? Wake.How.KEEP : Wake.How.NO;      // "Veyro, stop"
+            if (Talk.can()) {
+                if (sure) { feel(); showSheet(); }
+                return sheet != null || !sure ? Wake.How.LIVE : Wake.How.NO;
+            }
+            feel();
             Voice.hush();
             showSheet();
-            if (sheet == null) return false;
-            sheet.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+            if (sheet == null) return Wake.How.NO;
             if (itself) sheet.awake(); else sheet.afterName();
-            return itself;
+            return itself ? Wake.How.KEEP : Wake.How.NO;
         }
-        @Override public void level(float v) { if (sheet != null && !sheet.working()) sheet.level(v); }
-        @Override public void nothingMore() { if (sheet != null && !sheet.working()) sheet.afterName(); }
+        @Override public void live(short[] before) { if (sheet != null) sheet.live(before); else Talk.start(new Maybe(), before, null); }
+        @Override public void level(float v) { if (sheet != null && !sheet.working() && !sheet.live()) sheet.level(v); }
+        @Override public void nothingMore() { if (sheet != null && !sheet.working() && !sheet.live()) sheet.afterName(); }
         @Override public void request(byte[] wav) { if (sheet != null) sheet.request(wav); }
+        @Override public void blocked() { if (!mic) return; android.util.Log.w("Veyro", "The microphone only gives silence"); mic = false; tried = false; ear(); App.MAIN.postDelayed(again, 3000); }
     };
+    private void feel() { View v = sheet != null ? sheet : bubble; if (v != null) v.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK); }
     @Override public void enough() { if (wake != null) wake.finish(); }
 
-    // ---------------------------------------------------------------- the panel
+    /** It only sounded like the name. The live voice listens along unseen, and Veyro comes up when it really was. */
+    private final class Maybe implements Talk.Stage {
+        private boolean up;
+        private final StringBuilder heard = new StringBuilder();
+        Maybe() { App.MAIN.postDelayed(new Runnable() { @Override public void run() { Talk t = Talk.on(); if (!up && t != null && t.stage() == Maybe.this) t.end(); } }, 5500); }
+        private void rise() { if (up) return; up = true; showSheet(); feel(); Talk t = Talk.on(); if (sheet != null && t != null) sheet.adopt(t); else if (t != null) t.end(); }
+        @Override public void caption(String t, boolean mine) { if (!mine) { rise(); return; } if (in.veyro.core.Persona.named(t)) rise(); }
+        @Override public void mood(String m) { if (m.equals("speaking")) rise(); }
+        @Override public void level(float v) { }
+        @Override public void working(boolean on) { if (on) rise(); }
+        @Override public void status(String t) { }
+        @Override public void question(String t, String y) { rise(); }
+        @Override public void settled() { }
+        @Override public void yours(String t) { rise(); }
+        @Override public void show(String h, String t) { rise(); }
+        @Override public void watching(boolean on) { }
+        @Override public void ended(String k, String w) { }
+    }
+
+    // ---------------------------------------------------------------- the bar
+    private int screenW() { return getResources().getDisplayMetrics().widthPixels; }
+    private int screenH() { android.graphics.Point p = new android.graphics.Point(); Overlay.windows().getDefaultDisplay().getRealSize(p); return p.y; }
+    private boolean low() { return App.get().prefs.getInt("orb_y", 0) > screenH() * .52f; }
     private void showSheet() {
         if (sheet != null || !canOverlay(this)) return;
         sheet = new Sheet(Overlay.context(), this);
-        sheetAt = Overlay.params(Math.min(getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 20), Ui.dp(this, 480)), -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
-        sheetAt.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        sheetAt.y = Ui.dp(this, 12);
+        sheet.arrange(low());
+        sheetAt = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         sheetAt.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        where();
+        sheet.unfold(orb, Math.abs(App.get().prefs.getInt("orb_dx", 0)) < Ui.dp(this, 30));
         if (!Overlay.add(sheet, sheetAt)) { sheet.shut(); sheet = null; return; }
+        if (bubble == null) shownAt = android.os.SystemClock.uptimeMillis();
         Web.covered(true);
         refresh();
         if (!ticking) { ticking = true; App.MAIN.postDelayed(tick, 1000); }
     }
+    /** Where the orb was, but always whole on the screen; with a card open, across the width. */
+    private void where() {
+        boolean card = sheet.carded();
+        int w = screenW(), bar = sheet.bar.getWidth() > 0 ? sheet.bar.getWidth() + Ui.dp(this, 8) : Ui.dp(this, 250), room = Math.max(0, (w - bar) / 2 - Ui.dp(this, 4)), dx = App.get().prefs.getInt("orb_dx", 0), size = Ui.dp(this, Sheet.ORB);
+        int left = w / 2 + dx - size / 2;                                                 // the orb's own left edge
+        sheetAt.width = card ? Math.min(w - Ui.dp(this, 16), Ui.dp(this, 440)) : -2;
+        sheetAt.x = card ? 0 : Math.abs(dx) < Ui.dp(this, 30) ? 0 : Math.max(-room, Math.min(room, dx < 0 ? left + bar / 2 - w / 2 : left + size - bar / 2 - w / 2));
+        int y = Math.max(0, App.get().prefs.getInt("orb_y", Ui.dp(this, 2)));
+        sheetAt.gravity = (low() ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL;
+        sheetAt.y = low() ? Math.max(0, screenH() - y - size - (Build.VERSION.SDK_INT >= 30 ? Ui.dp(this, 24) : 0)) : y;
+    }
+    @Override public void place() { if (sheet == null || sheetAt == null || !sheet.isAttachedToWindow()) return; sheet.post(new Runnable() { @Override public void run() { if (sheet == null) return; where(); Overlay.update(sheet, sheetAt); } }); }
+    @Override public void drag(int dx, int dy, boolean done) {
+        if (sheet == null) return;
+        android.content.SharedPreferences p = App.get().prefs;
+        if (!done) { sheetAt.x += dx; sheetAt.y += low() ? -dy : dy; Overlay.update(sheet, sheetAt); shiftX += dx; shiftY += dy; return; }
+        int size = Ui.dp(this, Sheet.ORB), half = screenW() / 2 - size / 2;
+        p.edit().putInt("orb_dx", Math.max(-half, Math.min(half, p.getInt("orb_dx", 0) + shiftX))).putInt("orb_y", Math.max(0, Math.min(screenH() - size, p.getInt("orb_y", Ui.dp(this, 2)) + shiftY))).apply();
+        shiftX = shiftY = 0;
+        sheet.arrange(low());
+        place();
+        if (words != null) caption(words.getText());
+    }
+    private int shiftX, shiftY;
+    /** Subtitles in a window of their own that lets every touch through. */
+    @Override public boolean caption(CharSequence t) {
+        if (sheet == null || !canOverlay(this)) return true;
+        if (t == null || t.length() == 0 || sheet.carded()) { if (words != null) { Overlay.remove(words); words = null; } return true; }
+        int size = Ui.dp(this, Sheet.ORB), y = Math.max(0, App.get().prefs.getInt("orb_y", Ui.dp(this, 2)));
+        if (words == null) {
+            TextView v = Ui.text(Overlay.context(), "", 17, Ui.TEXT, false);
+            Sheet.dress(v);
+            v.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            wordsAt = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+            wordsAt.alpha = VeyroAccess.on != null || Build.VERSION.SDK_INT < 31 ? .92f : .8f;      // Android lets touches through see-through windows only
+            wordsAt.gravity = (low() ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL;
+            wordsAt.y = low() ? Math.max(0, screenH() - y + Ui.dp(this, 4)) : y + size;
+            v.setText(t);
+            if (hidden) v.setVisibility(View.INVISIBLE);
+            if (Overlay.add(v, wordsAt)) words = v;
+        } else {
+            words.setText(t);
+            int g = (low() ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL, at = low() ? Math.max(0, screenH() - y + Ui.dp(this, 4)) : y + size;
+            if (wordsAt.gravity != g || wordsAt.y != at) { wordsAt.gravity = g; wordsAt.y = at; Overlay.update(words, wordsAt); }
+        }
+        return true;
+    }
     @Override public void close() {
         if (sheet == null) return;
         if (sheet.working()) Job.halt();
-        sheet.shut();
-        Overlay.remove(sheet);
+        final Sheet s = sheet;
         sheet = null;
+        s.shut();
+        if (words != null) { Overlay.remove(words); words = null; }
+        Overlay.remove(s);
+        shownAt = android.os.SystemClock.uptimeMillis();
         Web.covered(false);
         ear();
         refresh();
+        if (bubble != null) { orb.like(s.orb); orb.setPalette("idle"); orb.hop(); }
         if (!App.get().ready() && !App.get().focus.status().active) App.MAIN.post(new Runnable() { @Override public void run() { update(Companion.this); } });
     }
     @Override public void typing(boolean on) {
@@ -221,14 +330,29 @@ public final class Companion extends Service implements Sheet.Host {
         if (on) sheetAt.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; else sheetAt.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         Overlay.update(sheet, sheetAt);
     }
-    /** While working it's a slim strip at the top, out of the way of the app underneath. */
-    @Override public void small(boolean on) {
-        if (sheet == null) return;
-        sheetAt.gravity = (on && !Web.front ? Gravity.TOP : Gravity.BOTTOM) | Gravity.CENTER_HORIZONTAL;
-        sheetAt.y = Ui.dp(this, on ? 6 : 12);
-        Overlay.update(sheet, sheetAt);
+
+    /** You tapped the orb. Whatever Android thinks of it, something happens right away. */
+    private void listen() {
+        showSheet();
+        if (sheet == null) { needMic(); return; }
+        if (!Voice.allowed(this)) { needMic(); return; }
+        if (mic) { sheet.hear(); return; }
+        tried = false;                                                                    // the bar is on the screen, so the microphone can be asked for again
+        App.MAIN.postDelayed(new Runnable() { @Override public void run() {
+            if (sheet == null) return;
+            waiting = new Runnable() { @Override public void run() { if (sheet == null) return; if (mic) sheet.hear(); else needMic(); } };
+            update(Companion.this);
+        } }, 280);
     }
-    @Override public void needMic() { startActivity(new Intent(this, TalkActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+    /** No microphone from here: our own page gets it, and if the phone's maker keeps that page closed too, it says what to do. */
+    @Override public void needMic() {
+        final boolean allowed = Voice.allowed(this);
+        try { startActivity(new Intent(this, TalkActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { android.util.Log.w("Veyro", "Couldn't come to the front", e); }
+        App.MAIN.postDelayed(new Runnable() { @Override public void run() {
+            if (me == null || TalkActivity.visible || MainActivity.visible || mic || sheet == null || Talk.busy()) return;
+            sheet.ended("mic", allowed ? "Android is keeping the microphone from me right now. Pull down your notifications and tap Talk on Veyro's line, or open Veyro once." : "I need the microphone to hear you. Open Veyro and allow it.");
+        } }, 1400);
+    }
 
     /** Worker thread: touches meant for the app underneath go through our own windows. */
     static void through(final boolean on) { set(new Runnable() { @Override public void run() {
@@ -237,10 +361,12 @@ public final class Companion extends Service implements Sheet.Host {
         if (me.sheet != null) { me.sheetAt.flags = on ? me.sheetAt.flags | f : me.sheetAt.flags & ~f; Overlay.update(me.sheet, me.sheetAt); }
         if (me.bubble != null) { me.bubbleAt.flags = on ? me.bubbleAt.flags | f : me.bubbleAt.flags & ~f; Overlay.update(me.bubble, me.bubbleAt); }
     } }); }
-    /** Worker thread: out of the picture while the screen is photographed. */
-    static void hide(final boolean on) { set(new Runnable() { @Override public void run() {
+    /** Worker thread: out of the picture while the screen is photographed. Not in a conversation, where the bar would keep blinking. */
+    static void hide(boolean on) { if (!on || !Talk.busy()) vanish(on); }
+    static void vanish(final boolean on) { set(new Runnable() { @Override public void run() {
         if (me == null) return;
         me.hidden = on;
+        if (me.words != null) me.words.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
         if (me.sheet != null) me.sheet.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
         if (me.bubble != null) me.bubble.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
     } }); }
@@ -289,49 +415,56 @@ public final class Companion extends Service implements Sheet.Host {
         final LinearLayout b = new LinearLayout(this);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setContentDescription("Talk to Veyro");
-        b.setBackground(Ui.round(0xe616161a, Ui.dp(this, 30), Ui.LINE));
         orb = new OrbView(this);
-        orb.still = true;
-        int size = Ui.dp(this, 52);
+        orb.calmly = true;
+        int size = Ui.dp(this, Sheet.ORB);
         b.addView(orb, new LinearLayout.LayoutParams(size, size));
         time = Ui.text(this, "", 17, Ui.TEXT, true);
         time.setFontFeatureSettings("tnum");
-        time.setPadding(Ui.dp(this, 2), 0, Ui.dp(this, 16), 0);
+        time.setPadding(Ui.dp(this, 14), Ui.dp(this, 7), Ui.dp(this, 14), Ui.dp(this, 7));
+        time.setBackground(Ui.round(0xe616161a, Ui.dp(this, 18), Ui.LINE));
         b.addView(time);
-        final WindowManager.LayoutParams p = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        final WindowManager.LayoutParams p = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;                              // in the middle until you drag it somewhere else
         final android.content.SharedPreferences prefs = App.get().prefs;
-        p.x = prefs.getInt("orb_dx", 0);
-        p.y = prefs.getInt("orb_y", Ui.dp(this, 6));
-        b.setOnTouchListener(new View.OnTouchListener() {
-            float x0, y0; int px, py; boolean moved;
-            @Override public boolean onTouch(View v, MotionEvent e) {
-                switch (e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN: x0 = e.getRawX(); y0 = e.getRawY(); px = p.x; py = p.y; moved = false; return true;
-                    case MotionEvent.ACTION_MOVE:
-                        float dx = e.getRawX() - x0, dy = e.getRawY() - y0;
-                        if (!moved && Math.hypot(dx, dy) < ViewConfiguration.get(Companion.this).getScaledTouchSlop()) return true;
-                        moved = true;
-                        p.x = px + (int) dx; p.y = Math.max(0, py + (int) dy);
-                        if (Math.abs(p.x) < Ui.dp(Companion.this, 26)) p.x = 0;           // snaps to the middle
-                        if (bubble != null) Overlay.update(bubble, p);
-                        return true;
-                    case MotionEvent.ACTION_UP: if (moved) prefs.edit().putInt("orb_dx", p.x).putInt("orb_y", p.y).apply(); else v.performClick(); return true;
-                    default: return false;
-                }
+        final int half = screenW() / 2 - size / 2;
+        p.x = Math.max(-half, Math.min(half, prefs.getInt("orb_dx", 0)));
+        p.y = Math.max(0, Math.min(screenH() - size, prefs.getInt("orb_y", Ui.dp(this, 2))));
+        b.setOnTouchListener(new Grip(orb) {
+            private int dx = p.x;
+            @Override void tap() { b.performClick(); }
+            @Override void hold() { App.open(Companion.this, "home"); }
+            @Override void move(int x, int y) {
+                dx += x;
+                p.x = Math.abs(dx) < Ui.dp(Companion.this, 26) ? 0 : dx;                  // snaps to the middle
+                p.y = Math.max(0, p.y + y);
+                if (bubble != null) Overlay.update(bubble, p);
+            }
+            @Override void drop() {
+                dx = p.x = Math.max(-half, Math.min(half, p.x));
+                p.y = Math.min(screenH() - Ui.dp(Companion.this, Sheet.ORB), p.y);
+                if (bubble != null) Overlay.update(bubble, p);
+                prefs.edit().putInt("orb_dx", p.x).putInt("orb_y", p.y).apply();
             }
         });
-        b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { if (mic) { showSheet(); if (sheet != null) sheet.hear(); } else needMic(); } });
+        b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { listen(); } });
         if (hidden) b.setVisibility(View.INVISIBLE);
         if (!Overlay.add(b, p)) return false;
         bubble = b;
         bubbleAt = p;
+        shownAt = android.os.SystemClock.uptimeMillis();
+        if (!mic && !tried) { App.MAIN.removeCallbacks(again); App.MAIN.postDelayed(again, 600); }
         return true;
     }
 
     /** Our own screens came or went: show or hide the floating orb at once. */
     static void screens(Context c) {
-        if (me != null && me.sheet != null && me.sheet.folded()) me.small(true);              // top or bottom, whichever leaves the page free
+        final Talk t = Talk.on();
+        if (t != null && !MainActivity.visible && t.stage() instanceof HomePage) {        // you left the app in the middle of a conversation: it comes along
+            final HomePage from = (HomePage) t.stage();
+            if (canOverlay(c)) open(c, new Runnable() { @Override public void run() { Talk x = Talk.on(); if (x != null && sheet() != null) { sheet().adopt(x); from.leave(); } } });
+            else if (!Job.running) t.end();
+        }
         if (App.get().ready() || App.get().focus.status().active || open()) update(c); }
 
     @Override public void onDestroy() {
@@ -343,6 +476,8 @@ public final class Companion extends Service implements Sheet.Host {
         if (sheet != null) { sheet.shut(); Overlay.remove(sheet); }
         if (cover != null) Overlay.remove(cover);
         if (bubble != null) Overlay.remove(bubble);
+        if (words != null) Overlay.remove(words);
+        App.MAIN.removeCallbacks(again);
         covering = "";
         super.onDestroy();
     }

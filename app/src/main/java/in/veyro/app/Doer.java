@@ -254,7 +254,7 @@ final class Doer {
             case "show_block_list": { List<String> l = new ArrayList<>(); for (String p : f.blockedApps()) l.add(app.apps.name(p)); return l.isEmpty() ? "Your block list is empty." : "Blocked during focus: " + join(l) + "."; }
 
             // ---- not on the phone yet: say so plainly
-            case "do_on_phone": case "watch_shorts": case "reply_chat": throw new Refused(NEEDS);
+            case "do_on_phone": case "watch_shorts": case "reply_chat": case "unread_messages": case "answer_unread": throw new Refused(NEEDS);
             case "on_pc": case "summarise_video": case "ask_video": case "find_in_video": throw new Refused("That can't be a step in a routine yet. Say it by itself.");
             case "take_screenshot": throw new Refused(NEEDS);
             case "lock_pc": case "sleep_pc": throw new Refused(NEEDS);
@@ -326,7 +326,7 @@ final class Doer {
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         c.getSystemService(ActivityManager.class).getMemoryInfo(m);
         StatFs s = new StatFs(Environment.getDataDirectory().getPath());
-        return String.format(Locale.US, "Battery %d percent%s. %.1f of %.1f GB memory free. %.0f GB storage free.", level, charging ? " and charging" : "", m.availMem / 1e9, m.totalMem / 1e9, s.getAvailableBytes() / 1e9);
+        return "It's " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date()) + ", " + new SimpleDateFormat("EEEE d MMMM yyyy", Locale.ENGLISH).format(new Date()) + ". " + String.format(Locale.US, "Battery %d percent%s. %.1f of %.1f GB memory free. %.0f GB storage free.", level, charging ? " and charging" : "", m.availMem / 1e9, m.totalMem / 1e9, s.getAvailableBytes() / 1e9);
     }
 
     private static String pretty(String hhmm) {

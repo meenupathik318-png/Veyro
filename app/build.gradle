@@ -7,8 +7,8 @@ android {
         applicationId 'in.veyro.app'
         minSdk 26
         targetSdk 36
-        versionCode 4
-        versionName '0.4'
+        versionCode 5
+        versionName '0.5'
         externalNativeBuild { cmake { cFlags '-O3', '-ffast-math', '-fno-finite-math-only'; arguments '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON' } }
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
@@ -20,6 +20,7 @@ android {
         lite { dimension 'kind'; buildConfigField 'boolean', 'HANDS', 'false' }      // the main download: no accessibility service, which Play Protect stops in a downloaded app
     }
     sourceSets.main.java.srcDirs = ['src/main/java', '../core/src']
+    sourceSets.debug.java.srcDirs = ['src/debug/java', '../core/pretend']
     sourceSets.debug.assets.srcDirs = ['src/debug/assets', '../core/test/assets']
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     buildTypes {

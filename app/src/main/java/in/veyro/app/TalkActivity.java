@@ -46,8 +46,9 @@ public final class TalkActivity extends Activity implements Sheet.Host {
         final Intent i = getIntent();
         final String share = Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : null, told = i.getStringExtra("answer");
         if (Overlay.allowed(this)) {
-            Companion.open(this, new Runnable() { @Override public void run() { Sheet s = Companion.sheet(); if (s == null) return; if (share != null) s.share(share); else if (told != null) { s.you(""); s.veyro(told, i.getBooleanExtra("ok", true)); } else s.hear(); } });
-            App.MAIN.postDelayed(new Runnable() { @Override public void run() { finish(); overridePendingTransition(0, 0); } }, 450);      // long enough for the service to get the microphone
+            if (share == null && told == null) Companion.hear(this);
+            else Companion.open(this, new Runnable() { @Override public void run() { Sheet s = Companion.sheet(); if (s == null) return; if (share != null) s.share(share); else { s.you(""); s.veyro(told, i.getBooleanExtra("ok", true)); } } });
+            App.MAIN.postDelayed(new Runnable() { @Override public void run() { finish(); overridePendingTransition(0, 0); } }, 650);      // long enough for the service to get the microphone
             return;
         }
         if (sheet == null) {
@@ -55,6 +56,7 @@ public final class TalkActivity extends Activity implements Sheet.Host {
             all.setBackgroundColor(0x73000000);
             all.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });
             sheet = new Sheet(this, this);
+            sheet.arrange(true);
             FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 20), Ui.dp(this, 480)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             at.bottomMargin = Ui.dp(this, 12);
             all.addView(sheet, at);
@@ -68,7 +70,9 @@ public final class TalkActivity extends Activity implements Sheet.Host {
     @Override public void enough() { }
     @Override public void close() { finish(); }
     @Override public void typing(boolean on) { }
-    @Override public void small(boolean on) { }
+    @Override public void place() { }
+    @Override public boolean caption(CharSequence t) { return false; }
+    @Override public void drag(int dx, int dy, boolean done) { }
     @Override public void needMic() { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1); }
 
     @Override protected void onStart() { super.onStart(); visible = true; Companion.screens(this); }
