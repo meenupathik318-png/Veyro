@@ -29,6 +29,8 @@ again() {
   set -- $(where | sort -k3 -n -r | head -1); W=$(where | wc -l); echo "after the tap: $W windows, widest $(( $3 - $1 )) px"; [ "$(( $3 - $1 ))" -gt 300 ] && echo "RESTART PASSED" || echo "RESTART FAILED: the tap did nothing"
 }
 again 2>&1 | tee $R/again.txt
+# what the PC installer does after a yes, on a phone where nothing is allowed yet
+adb uninstall $P; adb install -r out/debug.apk; adb push download/veyro-setup.sh /data/local/tmp/ >/dev/null; adb shell sh /data/local/tmp/veyro-setup.sh assistant 2>&1 | tee $R/setup.txt; adb shell sh /data/local/tmp/veyro-setup.sh 2>&1 | tail -1 | tee -a $R/setup.txt; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null
 adb uninstall $P; adb install -r -g out/debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
 [ -n "$ONLY_STANDARD" ] && echo "skipped PASSED" > $R/selftest.txt || T=1000 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt; adb get-state >/dev/null 2>&1 || { echo "THE VIRTUAL PHONE DIED" | tee -a $R/selftest.txt; tail -5 $R/live.txt; exit 0; }
  adb logcat -d -s StandIn:I | tail -20 > $R/standin.txt

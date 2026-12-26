@@ -151,13 +151,13 @@ final class OrbView extends View {
 
     @Override protected void onDraw(Canvas g) {
         boolean moves = moving(), busy = step();
-        float w = getWidth(), h = getHeight(), R = Math.min(w, h) / 2 * .665f * breath, x = w / 2, y = h / 2;
-        if (R <= 0) return;
-        if (gpu != null && g.isHardwareAccelerated()) { Gpu.set(gpu, this, x, y, R); paint.setShader(gpu); paint.setAlpha(255); paint.setStyle(Paint.Style.FILL); g.drawRect(0, 0, w, h, paint); }
-        else paint(g, x, y, R);
+        float w = getWidth(), h = getHeight(), ball = Math.min(w, h) / 2 * .665f * breath, x = w / 2, y = h / 2;
+        if (ball <= 0) return;
+        if (gpu != null && g.isHardwareAccelerated()) { Gpu.set(gpu, this, x, y, ball); paint.setShader(gpu); paint.setAlpha(255); paint.setStyle(Paint.Style.FILL); g.drawRect(0, 0, w, h, paint); }
+        else paint(g, x, y, ball);
         if (on[6] > .05f) {                                                               // muted
             if (off == null) { off = getContext().getDrawable(R.drawable.ic_mic_off); if (off != null) off.setTint(0xffffffff); }
-            int s = Math.round(R * .52f);
+            int s = Math.round(ball * .52f);
             if (off != null) { off.setAlpha((int) (235 * on[6])); off.setBounds((int) x - s, (int) y - s, (int) x + s, (int) y + s); off.draw(g); }
         }
         if (!moves) { removeCallbacks(again); return; }
