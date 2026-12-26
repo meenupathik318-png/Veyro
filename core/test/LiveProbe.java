@@ -26,11 +26,20 @@ public class LiveProbe {
         go("no key", Collections.emptyMap(), odd);
         go("a wrong model", Collections.singletonMap("x-goog-api-key", fake), Collections.singletonMap("model", "models/no-such-model"));
         l.start(); Thread.sleep(9000); System.out.println("last: " + l.last);
-        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000").openConnection();
-        c.setRequestProperty("x-goog-api-key", fake); System.out.println("models: " + c.getResponseCode() + " " + new String(c.getErrorStream().readAllBytes()).replaceAll("\\s+", " "));
-        c = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta").openConnection();
-        System.out.println("discovery: " + c.getResponseCode());
-        if (c.getResponseCode() == 200) { String d = new String(c.getInputStream().readAllBytes(), "UTF-8"); for (String k : new String[]{"BidiGenerateContentSetup", "RealtimeInputConfig", "AutomaticActivityDetection", "ContextWindowCompressionConfig", "SessionResumptionConfig", "AudioTranscriptionConfig", "SpeechConfig", "FunctionDeclaration", "FunctionResponse", "BidiGenerateContentRealtimeInput", "BidiGenerateContentServerContent"}) { int i = d.indexOf("\"" + k + "\": {"); System.out.println(k + ": " + (i < 0 ? "not there" : d.substring(i, Math.min(d.length(), i + 2600)).replaceAll("\\s+", " "))); } }
+        // every kind of message the app sends, checked for names Google doesn't know
+        List<String> sent = new ArrayList<>();
+        sent.add("{\"realtimeInput\":{\"audio\":{\"data\":\"AAAA\",\"mimeType\":\"audio/pcm;rate=16000\"}}}"); sent.add("{\"realtimeInput\":{\"video\":{\"data\":\"AAAA\",\"mimeType\":\"image/jpeg\"}}}"); sent.add("{\"realtimeInput\":{\"text\":\"hi\"}}"); sent.add("{\"realtimeInput\":{\"audioStreamEnd\":true}}");
+        sent.add("{\"toolResponse\":{\"functionResponses\":[{\"id\":\"1\",\"name\":\"look\",\"response\":{\"result\":\"x\"}}]}}"); sent.add("{\"toolResponse\":{\"functionResponses\":[{\"id\":\"1\",\"name\":\"look\",\"response\":{\"result\":\"x\"},\"scheduling\":\"WHEN_IDLE\"}]}}"); sent.add("{\"realtimeInput\":{\"wrongName\":true}}");
+        for (String m2 : sent) try { Wire w = new Wire("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent", Collections.singletonMap("x-goog-api-key", fake), 9000); w.text(m2); while (true) System.out.println("   " + new String(w.read(), "UTF-8")); }
+            catch (Wire.Closed e) { System.out.println("== " + m2 + " -> " + e.code + " " + e.why); }
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta").openConnection();
+        Map<String, Object> d = Json.map(Json.object(new String(c.getInputStream().readAllBytes(), "UTF-8")).get("schemas"));
+        for (String k : "BidiGenerateContentSetup|GenerationConfig|ProactivityConfig|HistoryConfig|RealtimeInputConfig|AutomaticActivityDetection|SlidingWindow|SessionResumptionConfig|AudioTranscriptionConfig|SpeechConfig|VoiceConfig|PrebuiltVoiceConfig|FunctionDeclaration|FunctionResponse|FunctionResponsePart|Tool|BidiGenerateContentRealtimeInput|BidiGenerateContentClientContent|BidiGenerateContentServerContent|BidiGenerateContentServerMessage|BidiGenerateContentTranscription|BidiGenerateContentToolCallCancellation|GoAway|SessionResumptionUpdate|ThinkingConfig".split("\\|")) {
+            StringBuilder o = new StringBuilder("## " + k + ": ");
+            for (Map.Entry<String, Object> e : Json.map(Json.map(d.get(k)).get("properties")).entrySet()) { Map<String, Object> v = Json.map(e.getValue()); o.append(e.getKey()).append(" (").append(v.containsKey("$ref") ? v.get("$ref") : v.get("type")).append(v.get("enum") != null ? " " + v.get("enum") : "").append("), "); }
+            System.out.println(o);
+        }
+        for (String k : "ProactivityConfig|FunctionResponse|FunctionResponsePart|BidiGenerateContentRealtimeInput|AutomaticActivityDetection|PrebuiltVoiceConfig|SlidingWindow|HistoryConfig".split("\\|")) for (Map.Entry<String, Object> e : Json.map(Json.map(d.get(k)).get("properties")).entrySet()) System.out.println("## " + k + "." + e.getKey() + ": " + Json.str(Json.map(e.getValue()), "description", "") + " " + (Json.map(e.getValue()).get("enumDescriptions") == null ? "" : Json.map(e.getValue()).get("enumDescriptions")));
         System.exit(0);
     }
 }
