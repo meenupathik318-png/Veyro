@@ -78,6 +78,9 @@ public class LiveTest {
         check("what each version offers", all.contains("\"tap\"") && all.contains("\"pc\"") && !all.contains("full_version") && !some.contains("\"tap\"") && !some.contains("unread_messages") && some.contains("full_version") && some.contains("\"job\""), some);
         System.out.println("functions: " + LiveTools.functions(true, true, true).size() + " with hands (" + all.length() / 4 + " tokens or so), " + LiveTools.functions(false, false, false).size() + " without (" + some.length() / 4 + ")");
 
+        String full = LiveTools.system(true, "It is Saturday.", "Always say hi first.", "They: hello"), less = LiveTools.system(false, "It is Saturday.", "", "");
+        check("the instructions fit the version", full.contains("send_replies") && full.contains("Always say hi first.") && full.contains("They: hello") && !full.contains("full_version") && less.contains("full_version") && !less.contains("send_replies") && !less.contains("%s"), less);
+        System.out.println("instructions: " + full.length() / 4 + " tokens or so");
         // the gate: speech gets out whole, silence doesn't, and its own voice from the speaker never does
         short[] you = wav("heard-english.wav"), other = wav("heard-hindi.wav");
         for (float back : new float[]{.02f, .1f, .4f, 1.0f, 2.0f}) for (int lag : new int[]{1, 3, 6}) {

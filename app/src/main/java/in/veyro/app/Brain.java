@@ -112,14 +112,16 @@ final class Brain {
     static void live(List<Act> acts, String text, Screen relay) { App.get().apps.all(); run(App.get(), text, acts, "", false, relay); }
 
     /** What the AI may know right now. Remembered facts only go along if you switched that on. */
-    static String context() {
+    static String context() { return context(false); }
+    /** live: for the voice, whose functions have other names and bring their own explanation. */
+    static String context(boolean live) {
         App a = App.get();
         in.veyro.core.FocusEngine.Status s = a.focus.status();
         StringBuilder b = new StringBuilder(new java.text.SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", java.util.Locale.ENGLISH).format(new java.util.Date()));
         if (s.active) b.append("\nFocus session: ").append(s.left / 60).append(" min left, ").append(s.onBreak() ? "on a break" : "working").append(", ").append(s.strict).append(" mode").append(s.task.isEmpty() ? "" : ", task: " + s.task);
         if (!VeyroAccess.front.isEmpty()) b.append("\nApp on the screen: ").append(a.apps.name(VeyroAccess.front));
-        b.append(Hands.ready() ? "\nYour hands and eyes are on: you can work inside other apps." : "\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen." + (VeyroAccess.declared(a) ? " The user can switch your hands on in Settings." : "") + (Assistant.on() ? "" : " To see the screen without a popup, you have to be the phone's assistant app, chosen in Settings."));
-        if (Web.on()) b.append("\nYour own browser is open. click_on, type_text, scroll and describe_screen work on its page.");
+        if (!live) b.append(Hands.ready() ? "\nYour hands and eyes are on: you can work inside other apps." : "\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen." + (VeyroAccess.declared(a) ? " The user can switch your hands on in Settings." : "") + (Assistant.on() ? "" : " To see the screen without a popup, you have to be the phone's assistant app, chosen in Settings."));
+        if (Web.on() && live) b.append("\nYour own browser is open, with ").append(Web.host()).append(" on it."); else if (Web.on()) b.append("\nYour own browser is open. click_on, type_text, scroll and describe_screen work on its page.");
         b.append("\nTheir own online shop is Treatflix, at treatflix.in. Speech recognition may write it as Tweetflix.");
         if (a.video().length() > 0) b.append("\nThe user shared a YouTube video with you.");
         if (a.pc.pc() != null) b.append("\nTheir PC is paired.");

@@ -18,8 +18,10 @@ if dumpsys package $P | grep -q VeyroAccess; then
   case "$A" in *$P/*) ;; null|"") settings put secure enabled_accessibility_services $H 2>/dev/null;; *) settings put secure enabled_accessibility_services "$A:$H" 2>/dev/null;; esac
   settings put secure accessibility_enabled 1 2>/dev/null
   case "$(settings get secure enabled_accessibility_services)" in *$P/*) ok "Hands: tapping and typing in apps";; *) no "Hands: tapping and typing in apps" "switch it on in Veyro's settings";; esac
-  cmd notification allow_listener $P/$P.Inbox >/dev/null 2>&1
-  case "$(settings get secure enabled_notification_listeners)" in *$P/*) ok "Reading and answering messages";; *) no "Reading and answering messages" "switch it on in Veyro's settings";; esac
+  N=$(cmd notification allow_listener $P/$P.Inbox 2>&1)
+  L=$(settings get secure enabled_notification_listeners)
+  case "$L" in *$P/*) ;; null|"") settings put secure enabled_notification_listeners $P/$P.Inbox 2>/dev/null;; *) settings put secure enabled_notification_listeners "$L:$P/$P.Inbox" 2>/dev/null;; esac
+  case "$(settings get secure enabled_notification_listeners)" in *$P/*) ok "Reading and answering messages";; *) no "Reading and answering messages" "switch it on in Veyro's settings $N";; esac
 fi
 dumpsys deviceidle whitelist +$P >/dev/null 2>&1
 if dumpsys deviceidle whitelist 2>/dev/null | grep -q $P; then ok "Battery saver leaves it alone"; else no "Battery saver" "set Veyro's battery use to unrestricted"; fi

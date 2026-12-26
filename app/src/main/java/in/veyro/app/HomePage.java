@@ -211,7 +211,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     }
     @Override void refresh() { if (!voice.listening()) idle(); }
     @Override void shown() { Talk t = Talk.on(); if (t != null && t.stage() != this) { Sheet s = Companion.sheet(); if (s != null) { s.let(); Companion.shut(); } join(t); } super.shown(); }
-    @Override void hidden() { if (voice != null) { voice.cancel(); if (orb != null) idle(); drop(); } }
+    @Override void hidden() { if (live_ != null && MainActivity.visible) Companion.carry(a); if (voice != null) { voice.cancel(); if (orb != null) idle(); drop(); } }
     /** The conversation goes on in the floating bar. */
     void leave() { live_ = null; if (question != null) { question.dismiss(); question = null; } if (orb != null) idle(); }
     private void join(Talk t) { live_ = t; end.setVisibility(View.VISIBLE); t.stage(this); }
@@ -239,7 +239,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     private void press(View v) {
         v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         orb.hop();
-        if (live_ != null) { if (live_.speaking()) live_.hush(); else live_.mute(!live_.muted()); return; }
+        if (live_ != null) { live_.tap(); return; }
         if (voice.listening()) voice.finish(); else hear();
     }
     void hear() {

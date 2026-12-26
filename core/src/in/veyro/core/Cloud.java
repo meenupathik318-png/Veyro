@@ -106,6 +106,7 @@ public final class Cloud {
     private static Answer send(String url, String json, String provider, String key, int timeout) throws IOException { return send(url, json == null ? null : json.getBytes(Link.UTF8), "application/json", provider, key, timeout); }
     private static Answer send(String url, byte[] b, String type, String provider, String key, int timeout) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        boolean whole = false;
         try {
             c.setConnectTimeout(10000);
             c.setReadTimeout(timeout);
@@ -125,8 +126,10 @@ public final class Cloud {
             byte[] buf = new byte[8192];
             if (in != null) for (int n; (n = in.read(buf)) > 0 && o.size() < 4_000_000; ) o.write(buf, 0, n);
             a.body = new String(o.toByteArray(), Link.UTF8);
+            if (in != null) in.close();
+            whole = true;
             return a;
-        } finally { c.disconnect(); }
+        } finally { if (!whole) c.disconnect(); }                                          // a line that ended well is kept for the next question, which saves a good part of a second
     }
 
     private synchronized void trouble(String provider, String model, Answer a) {

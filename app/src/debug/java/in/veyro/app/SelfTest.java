@@ -575,7 +575,7 @@ public final class SelfTest extends Instrumentation {
         check("and connects", until(9000, () -> fake.line != null && Talk.busy()), "no line, talking " + Talk.busy() + ", " + Talk.trouble);
         log.append("      from tap to line: ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
         check("the key stays out of the address, the setup is whole", !fake.setups.isEmpty() && String.valueOf(fake.setups.get(0)).contains("send_message") == true && fake.keys.get(0).startsWith("live-key"), fake.setups);
-        check("offers hands only when it has them", String.valueOf(fake.setups.get(0)).contains("unread_messages") == hands && String.valueOf(fake.setups.get(0)).contains("full_version") == !hands, "");
+        check("offers hands only when it has them", String.valueOf(fake.setups.get(0)).contains("unread_messages") == hands && String.valueOf(fake.setups.get(0)).contains("full_version") == !hands, hands);
         picture("live-2-bar");
         part = Live_.VOLUME;
         t = SystemClock.elapsedRealtime();
@@ -673,6 +673,7 @@ public final class SelfTest extends Instrumentation {
 
         // moving between the app and the bar
         front();
+        main(() -> ((MainActivity) screen).open("home"));
         rest(1200);
         check("goes on inside the app", Talk.busy() && Talk.on().stage() instanceof HomePage && !Companion.open(), Talk.on() == null ? "over" : Talk.on().stage());
         picture("live-9-home");
@@ -724,7 +725,7 @@ public final class SelfTest extends Instrumentation {
         rest(400);
         until(3000, () -> Companion.at() != null);
         finger(Companion.at());
-        check("a refused key is said plainly", until(9000, () -> Talk.trouble.contains("didn't accept your key")) && !Talk.can(), Talk.trouble);
+        check("a refused key is said plainly", until(9000, () -> Talk.trouble.contains("didn't accept your key") && !Talk.can()), Talk.trouble);
         rest(600);
         picture("live-11-refused");
         refuse = "";

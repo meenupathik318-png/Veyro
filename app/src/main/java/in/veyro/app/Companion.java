@@ -243,6 +243,7 @@ public final class Companion extends Service implements Sheet.Host {
         @Override public void show(String h, String t) { rise(); }
         @Override public void watching(boolean on) { }
         @Override public void ended(String k, String w) { }
+        @Override public boolean unseen() { return !up; }
     }
 
     // ---------------------------------------------------------------- the bar
@@ -415,6 +416,7 @@ public final class Companion extends Service implements Sheet.Host {
         final LinearLayout b = new LinearLayout(this);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setContentDescription("Talk to Veyro");
+        b.setDefaultFocusHighlightEnabled(false);
         orb = new OrbView(this);
         orb.calmly = true;
         int size = Ui.dp(this, Sheet.ORB);
@@ -457,14 +459,17 @@ public final class Companion extends Service implements Sheet.Host {
         return true;
     }
 
+    /** You left the page in the middle of a conversation: it comes along. */
+    static void carry(Context c) {
+        final Talk t = Talk.on();
+        if (t == null || !(t.stage() instanceof HomePage)) return;
+        final HomePage from = (HomePage) t.stage();
+        if (canOverlay(c)) open(c, new Runnable() { @Override public void run() { Talk x = Talk.on(); if (x != null && sheet() != null) { sheet().adopt(x); from.leave(); } } });
+        else if (!Job.running && !MainActivity.visible) t.end();
+    }
     /** Our own screens came or went: show or hide the floating orb at once. */
     static void screens(Context c) {
-        final Talk t = Talk.on();
-        if (t != null && !MainActivity.visible && t.stage() instanceof HomePage) {        // you left the app in the middle of a conversation: it comes along
-            final HomePage from = (HomePage) t.stage();
-            if (canOverlay(c)) open(c, new Runnable() { @Override public void run() { Talk x = Talk.on(); if (x != null && sheet() != null) { sheet().adopt(x); from.leave(); } } });
-            else if (!Job.running) t.end();
-        }
+        if (!MainActivity.visible) carry(c);
         if (App.get().ready() || App.get().focus.status().active || open()) update(c); }
 
     @Override public void onDestroy() {

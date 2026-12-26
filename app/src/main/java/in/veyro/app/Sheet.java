@@ -262,7 +262,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
     private void tapped() {
         orb.hop();
         buzz(orb);
-        if (talk != null) { if (talk.speaking()) talk.hush(); else talk.mute(!talk.muted()); return; }
+        if (talk != null) { talk.tap(); return; }
         if (working) { caption("I'm on it. Tap Stop if you don't want it any more.", 0); return; }
         if (taking) host.enough(); else if (voice.listening()) voice.finish(); else hear();
     }

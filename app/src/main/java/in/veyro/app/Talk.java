@@ -42,6 +42,8 @@ final class Talk implements Live.Ear {
         void watching(boolean on);
         /** kind: "" when it simply ended, else what went wrong: key, quota, internet, place, trouble, mic. */
         void ended(String kind, String why);
+        /** Listening along without showing anything yet, because it isn't sure that you called. */
+        default boolean unseen() { return false; }
     }
 
     private static Talk now;
@@ -96,7 +98,7 @@ final class Talk implements Live.Ear {
         Collections.addAll(s.words, "Veyro", "Treatflix", "WhatsApp", "YouTube", "Instagram");
         boolean hands = Hands.ready();
         s.functions = LiveTools.functions(hands, a.pc.pc() != null, !a.video().isEmpty());
-        s.system = LiveTools.system(hands, Brain.context(), a.prefs.getString("reply_rules", ""), a.persona.lately());
+        s.system = LiveTools.system(hands, Brain.context(true), a.prefs.getString("reply_rules", ""), a.persona.lately());
         if (SystemClock.elapsedRealtime() - handleAt < 600_000) s.handle = handle;
         live = new Live(s, this);
         live.start();
@@ -127,7 +129,7 @@ final class Talk implements Live.Ear {
         AudioManager a = App.get().getSystemService(AudioManager.class);
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                 .setOnAudioFocusChangeListener(c -> { if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) sound(true); else if (c == AudioManager.AUDIOFOCUS_GAIN) sound(false); }, App.MAIN).build();
-        a.requestAudioFocus(focus);
+        if (!s.unseen()) a.requestAudioFocus(focus);                                       // your music only stops when you really called
         gate = new Gate(App.get().prefs.getFloat("echo", 0));
         mouth = new Mouth();
         if (before != null) early(before); else mouth.chime(true);
@@ -137,7 +139,7 @@ final class Talk implements Live.Ear {
         Companion.ears();
     }
     /** Another place shows it from now on. */
-    void stage(Stage s) { if (stage == s) return; stage = s; mood = ""; s.working(showing); s.watching(watching); if (line.length() > 0) s.caption(line.toString(), false); Relay r = asker; if (r != null && asking) s.question(r.text, r.yes); }
+    void stage(Stage s) { if (stage == s) return; if (stage != null && stage.unseen()) App.get().getSystemService(AudioManager.class).requestAudioFocus(focus); stage = s; mood = ""; s.working(showing); s.watching(watching); if (line.length() > 0) s.caption(line.toString(), false); Relay r = asker; if (r != null && asking) s.question(r.text, r.yes); }
     Stage stage() { return stage; }
 
     private void listen() { if (ears != null) ears.go = false; ears = new Ears(given); ears.start(); }
@@ -152,7 +154,7 @@ final class Talk implements Live.Ear {
         if (gate.echo() > 0) App.get().prefs.edit().putFloat("echo", gate.echo()).apply();
         final Mouth m = mouth;
         if (kind.isEmpty()) m.cut();
-        if (kind.isEmpty()) m.chime(false);
+        if (kind.isEmpty() && stage != null && !stage.unseen()) m.chime(false);
         App.MAIN.postDelayed(m::close, 700);
         App.get().getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);
         note();
@@ -188,6 +190,8 @@ final class Talk implements Live.Ear {
         refresh();
     }
     boolean muted() { return muted; }
+    /** The orb was tapped: speak when it was muted, silence when it was talking, and mute otherwise. */
+    void tap() { if (speaking()) { hush(); if (muted) mute(false); } else mute(!muted); }
     boolean watching() { return watching; }
     boolean speaking() { Mouth m = mouth; return m != null && m.busy(); }
     /** You tapped while it spoke: quiet, and listen. */

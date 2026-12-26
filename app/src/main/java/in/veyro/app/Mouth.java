@@ -87,9 +87,9 @@ final class Mouth extends Thread {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
         try {
             while (on) {
-                int t = turn;
                 short[] s = queue.poll(500, java.util.concurrent.TimeUnit.MILLISECONDS);
                 if (s == null) continue;
+                int t = turn;
                 float loud = in.veyro.core.Gate.loud(s);
                 synchronized (track) { if (t != turn) continue; if (loud > 12) { last = written + s.length; if (waiting.get() > 0) waiting.decrementAndGet(); moved = android.os.SystemClock.uptimeMillis(); } }
                 synchronized (played) { played.add(new float[]{written + s.length, loud}); }

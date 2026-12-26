@@ -2,31 +2,44 @@
 
 A voice assistant for your Android phone. Small, private and native: no trackers, no ads.
 
-Talk in English, Hindi or Hinglish. Say "Veyro", tap the orb or use the assistant gesture, and it answers or does the work. It looks things up on websites with its own pointer and tells you what it found, gets WhatsApp messages ready, reads the chat on your screen and suggests an answer, tells you about anything on your screen, scrolls Shorts, summarises YouTube videos, sets alarms and reminders, runs focus sessions that keep distracting apps closed, and remembers things. The thinking uses your own free Google Gemini key.
+Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hindi or both at once. It hears you while you speak, answers right away with a voice, and you can interrupt it. While you talk it does things: opens and plays, sets alarms and reminders, writes your messages, looks at your screen when you ask, compares prices on websites with its own pointer, blocks distracting apps while you focus. With the version with hands it also taps and types in your apps, reads your unread chats and answers them after one yes.
 
 ## Install
 
 Android 8 or newer, about 1 MB.
 
-[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk), open it on the phone, and allow your browser to install apps if Android asks. Then open Veyro, go to Settings, and do the steps at the top. New versions install over the old one and keep your data; Veyro tells you when there is one.
+[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk), open it on the phone, and allow your browser to install apps if Android asks. Then open Veyro, go to Settings, and do the steps at the top. *Check that everything works* there tries the microphone and the live connection for real and tells you what's missing. New versions install over the old one and keep your data; Veyro tells you when there is one.
+
+Talking live needs your own free Google key ([aistudio.google.com/apikey](https://aistudio.google.com/apikey), no card). Without it, or when the free allowance is used up, Veyro goes on with the phone's own speech service.
 
 ### The version with hands
 
-Veyro.apk can't tap inside other apps. A second version, [Veyro-full.apk](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro-full.apk), can: it presses send in WhatsApp, taps, types and scrolls in any app, using Android's accessibility access. In India and some other countries, Play Protect blocks every downloaded app that asks for that access, because scam apps misuse it. Leave Play Protect on. From a Windows PC you can install it over a cable: run [Install-Veyro-from-PC.bat](https://github.com/meenupathik318-png/Veyro/raw/main/download/Install-Veyro-from-PC.bat), which uses adb, Google's own tool for developers. It goes on top of the normal version and keeps everything.
+Veyro.apk can't tap inside other apps or read their messages. The version with hands can: it presses send in WhatsApp, taps, types and scrolls in any app, and goes through your unread chats. It uses Android's accessibility and notification access for that. In India and some other countries, Play Protect blocks every *downloaded* app that asks for those, because scam apps misuse them. Leave Play Protect on. It doesn't stop what you put on your own phone from your own PC:
 
-If Android says "Restricted setting" when you switch something on: open App info for Veyro, tap the three dots at the top, then *Allow restricted settings*. That entry appears after you've tried the switch once.
+1. On a Windows PC, download [Install-Veyro-from-PC.zip](https://github.com/meenupathik318-png/Veyro/raw/main/download/Install-Veyro-from-PC.zip) and double-click the file in it. Windows may ask whether you trust it: it's a short text file, and you can read it here first.
+2. It tells you what to switch on in the phone, and connects over a USB cable or Wi-Fi.
+3. It installs Veyro over the version you have, keeps your data, and then asks whether to switch on what Veyro needs. Say yes, and there's nothing left to do on the phone.
+
+With another computer: `adb install -r Veyro-full.apk`, then `adb push veyro-setup.sh /data/local/tmp/ && adb shell sh /data/local/tmp/veyro-setup.sh`. Both files are in [download](download).
+
+If Android says "Restricted setting" when you switch something on by hand: open App info for Veyro, tap the three dots at the top, then *Allow restricted settings*. That entry appears after you've tried the switch once.
 
 ## What it's allowed to do
 
+- In a live conversation, what you say goes to Google's live AI under your own key, from the moment you call Veyro or tap the orb until the conversation ends. Muting really switches the microphone off. Silence isn't sent, and Veyro's own voice from the speaker is kept out. With a free key, Google may use what is sent to improve its products, so think about whose messages you show it.
+- With the eye switched on, a picture of the screen goes along whenever you speak, and only then. Without the eye it looks only when you ask about something. Screens with a password box, and banking and payment apps, are left out.
 - As your assistant app, Veyro gets the screen from Android only when you ask about it. For that, what's on the screen goes to Google's Gemini under your key. Android itself leaves out password boxes and protected screens.
 - In its own browser it reads pages, points, types and scrolls. It asks before buttons such as buy, delete, post or call. Nobody is signed in there. When a page wants a password or a check that you're human, that step is yours, and Veyro looks away from passwords.
-- It never sends a message without you: in the normal version you press send yourself, in the version with hands it asks first.
+- It never sends a message without you: in the normal version you press send yourself, in the version with hands it asks first. Only your own clear yes counts, spoken or tapped; the AI can't give it.
+- Unread messages are read only when you ask, from message apps only, and codes are left out before anything goes to the AI.
 - It stays out of banking and payment apps, and won't sign in or pay.
-- The name "Veyro" is recognised on the phone, and the sound is forgotten at once. What you say right after the name goes to your AI as sound, so mixed Hindi and English come through. Switch that off in Settings, and the phone's own speech service is used instead.
+- The name "Veyro" is recognised on the phone, and the sound is forgotten at once. When something only sounded like the name, Veyro listens along for up to five seconds to be sure, without showing itself; set *How easily the name wakes it* to Strict to avoid that. If you teach it your voice, what it keeps are numbers, not recordings, and they stay on the phone.
 - Twice a day at most, Veyro looks on this page whether there's a newer version. Switch that off in Settings.
 
 ## What Android doesn't allow, or this version doesn't do
 
+- Google's free live allowance has limits per minute and per day, and Google changes them. When it's used up, Veyro says so and goes on the simple way.
+- Speaking over Veyro works when the phone keeps its own loudspeaker out of the microphone well enough, or with headphones. A tap on the orb always interrupts it.
 - Waking up to the name works while the screen is on. It's off at first on Android 8 and 9, where it would keep other apps from recording sound. It keeps the microphone in use, so Android shows its green dot, and it uses some battery. You can switch it off.
 - After a restart of the phone, open Veyro once, unless it is your assistant app.
 - Veyro's browser has its own cookies, so your accounts from Chrome aren't signed in there, and YouTube shows Shorts for everyone rather than your own. When YouTube won't play there, Veyro opens Shorts in the YouTube app, and the swiping is yours.
@@ -35,11 +48,12 @@ If Android says "Restricted setting" when you switch something on: open App info
 - App blocking needs *usage access* or hands. A determined person can switch those off in Settings, also in hard mode.
 - Website blocking checks site names on the phone. Android shows it as a VPN, so it can't run together with another VPN, and a browser with its own fixed secure DNS can get around it.
 - The PC link works on the same Wi-Fi, and syncs when Veyro is open, when something changes, and during focus.
+- A few phone makers block apps from getting the microphone after a restart in the background. If the orb says so, tap *Talk* on Veyro's line in the notifications. That works everywhere.
 - Some phones stop background apps to save battery. If the orb disappears, set Veyro's battery use to unrestricted, and on a Redmi or POCO also allow *Autostart*.
 
 ## The code
 
-- `core/` understands sentences, runs the focus rules and keeps the memory. Plain Java, no Android in it.
+- `core/` understands sentences, holds the live conversation with Google, runs the focus rules and keeps the memory. Plain Java, no Android in it.
 - `app/` is the Android app. It uses only what Android itself provides, including Android's web view to draw websites in Veyro's browser. The rest of the interface is native.
 - `tools/` checks that the phone and PC versions behave the same, and tests on virtual phones.
 

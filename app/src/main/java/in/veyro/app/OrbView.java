@@ -33,7 +33,7 @@ final class OrbView extends View {
     private static final int[][] SKY = {null, {0x0757c2, 0x1f9cff, 0xdff6ff, 0x9fe0ff}, {0x1f1766, 0x6a50d8, 0xf0a8dc, 0xc9a8ff}, {0x07566e, 0x25b0a6, 0xfff0c2, 0x9ff0e0}, {0x12298a, 0x3f6df5, 0xc4d4ff, 0xffd28a},
             {0x5a1a3c, 0xe2603f, 0xffd18e, 0xffab8f}, {0x2c3340, 0x5a6474, 0xa4aebc, 0xa4aebc}, {0x0a4aa6, 0x2f8fee, 0xcfeeff, 0x8fd0ff}},
             HOURS = {{0x070c26, 0x1c3a80, 0x6f95da, 0x7fa8ff}, {0x3266b8, 0x7db4f0, 0xffd9b8, 0xffd9b0}, {0x0a4aa6, 0x2f8fee, 0xcfeeff, 0x8fd0ff}, {0x2a2368, 0x8a5fc8, 0xffb48e, 0xe0a8ff}};
-    private static Bitmap near, far;
+    private static Bitmap near, far, nearThin, farThin, nearSmall, farSmall;
     private static String program;
 
     /** Doesn't move at all: a picture. */
@@ -45,7 +45,7 @@ final class OrbView extends View {
     private final boolean weak;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private RuntimeShader gpu;
-    private final BitmapShader nearSky, farSky;
+    private BitmapShader nearSky, farSky;
     private final Matrix matrix = new Matrix();
     private final Path shape = new Path();
     private Drawable off;
@@ -68,12 +68,30 @@ final class OrbView extends View {
             near = BitmapFactory.decodeResource(getResources(), R.drawable.clouds_near, o);
             far = BitmapFactory.decodeResource(getResources(), R.drawable.clouds_far, o);
         }
-        nearSky = new BitmapShader(near, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-        farSky = new BitmapShader(far, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-        if (Build.VERSION.SDK_INT >= 33 && !weak) try { gpu = Gpu.make(c, nearSky, farSky, near, far); } catch (RuntimeException e) { android.util.Log.w("Veyro", "The orb is painted instead", e); }
+        if (Build.VERSION.SDK_INT >= 33 && !weak) try { gpu = Gpu.make(c); Gpu.sky(gpu, near, far); } catch (RuntimeException e) { gpu = null; android.util.Log.w("Veyro", "The orb is painted instead", e); }
+        if (gpu == null) {
+            if (nearThin == null) { nearThin = thin(near, .30f, .95f, 1); farThin = thin(far, .25f, 1, .6f); }
+            nearSky = new BitmapShader(nearThin, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+            farSky = new BitmapShader(farThin, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+        }
         awake = SystemClock.uptimeMillis();
     }
     boolean drawnByGpu() { return gpu != null; }
+    /** Only the dense parts of the clouds, with more open sky between them. */
+    private static Bitmap thin(Bitmap b, float lo, float hi, float most) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] p = new int[w * h], map = new int[256];
+        for (int i = 0; i < 256; i++) { float k = Math.max(0, Math.min(1, (i / 255f - lo) / (hi - lo))); map[i] = (int) (k * k * (3 - 2 * k) * most * 255) << 24; }
+        b.getPixels(p, 0, w, 0, 0, w, h);
+        for (int i = 0; i < p.length; i++) p[i] = map[p[i] >>> 24] | (p[i] & 0xffffff);
+        return Bitmap.createBitmap(p, w, h, Bitmap.Config.ARGB_8888);
+    }
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        if (gpu == null || Math.min(w, h) > 420) return;
+        if (nearSmall == null) { nearSmall = Bitmap.createScaledBitmap(near, near.getWidth() / 2, near.getHeight() / 2, true); farSmall = Bitmap.createScaledBitmap(far, far.getWidth() / 2, far.getHeight() / 2, true); }      // a small orb needs smaller clouds, or they flicker
+        Gpu.sky(gpu, nearSmall, farSmall);
+    }
 
     void setPalette(String name) {
         int i = java.util.Arrays.asList(NAMES).indexOf(name);
@@ -173,12 +191,15 @@ final class OrbView extends View {
     // ---------------------------------------------------------------- drawn by the graphics chip
     @SuppressLint("NewApi")
     private static final class Gpu {
-        static RuntimeShader make(Context c, Shader near, Shader far, Bitmap n, Bitmap f) {
+        static RuntimeShader make(Context c) {
             if (program == null) try (java.io.InputStream in = c.getAssets().open("orb.agsl")) { byte[] b = new byte[20000]; int at = 0; for (int k; (k = in.read(b, at, b.length - at)) > 0; ) at += k; program = new String(b, 0, at, java.nio.charset.StandardCharsets.UTF_8); } catch (java.io.IOException e) { throw new IllegalStateException(e); }
-            RuntimeShader s = new RuntimeShader(program);
-            s.setInputShader("near", near); s.setInputShader("far", far);
+            return new RuntimeShader(program);
+        }
+        static void sky(RuntimeShader s, Bitmap n, Bitmap f) {
+            BitmapShader a = new BitmapShader(n, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT), b = new BitmapShader(f, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+            a.setFilterMode(BitmapShader.FILTER_MODE_LINEAR); b.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
+            s.setInputShader("near", a); s.setInputShader("far", b);
             s.setFloatUniform("nearSize", n.getWidth(), n.getHeight()); s.setFloatUniform("farSize", f.getWidth(), f.getHeight());
-            return s;
         }
         static void set(RuntimeShader s, OrbView o, float x, float y, float R) {
             float[] on = o.on;
@@ -191,7 +212,7 @@ final class OrbView extends View {
 
     // ---------------------------------------------------------------- painted, for older phones
     private static int color(float[] c, float a) { return ((int) (Math.max(0, Math.min(1, a)) * 255) << 24) | ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255); }
-    private static final int[] PLAIN = {0x82ffffff, 0x14ffffff, 0x50ffffff};
+    private static final int[] PLAIN = {0xd9ffffff, 0x1fffffff, 0x73ffffff};
     private void paint(Canvas g, float x, float y, float R) {
         float voice = Math.max(on[1], on[3]) * level, m = on[6];
         Shader.TileMode c = Shader.TileMode.CLAMP;
@@ -201,7 +222,7 @@ final class OrbView extends View {
         paint.setAlpha(255);
         paint.setStyle(Paint.Style.FILL);
         float glow = (.34f + .5f * voice + .12f * (on[2] + on[4])) * (1 - m * .7f);
-        paint.setShader(new RadialGradient(0, R * .13f, R * 1.35f, new int[]{0x66000000, 0x55000000, 0}, new float[]{0, .68f, 1}, c)); g.drawCircle(0, R * .13f, R * 1.35f, paint);
+        paint.setShader(new RadialGradient(0, R * .13f, R * 1.35f, new int[]{0x55000000, 0x46000000, 0}, new float[]{0, .68f, 1}, c)); g.drawCircle(0, R * .13f, R * 1.35f, paint);
         paint.setShader(new RadialGradient(0, 0, R * 1.48f, new int[]{color(sky[3], glow), color(sky[3], glow), color(sky[3], glow * .3f), color(sky[3], 0)}, new float[]{0, .67f, .82f, 1}, c)); g.drawCircle(0, 0, R * 1.48f, paint);
         if (on[1] > .1f && level > .06f) for (int i = 0; i < 2; i++) {
             float f = (time * .75f + i * .5f) % 1;
@@ -217,16 +238,16 @@ final class OrbView extends View {
         shape.close();
         paint.setStyle(Paint.Style.FILL);
         fill(g, new LinearGradient(0, -R, 0, R, new int[]{color(sky[0], 1), color(sky[1], 1), color(sky[2], 1)}, new float[]{0, .58f, 1}, c), 1);
-        clouds(g, farSky, far, 2.2f, .55f, .62f - nightly * .3f, R);
-        clouds(g, nearSky, near, 2.7f, 1, .96f - nightly * .34f, R);
+        clouds(g, farSky, farThin, 2.5f, .55f, 1 - nightly * .45f, R);
+        clouds(g, nearSky, nearThin, 3.0f, 1, 1 - nightly * .34f, R);
         if (on[3] > .02f) fill(g, new RadialGradient(0, R * .22f, R * (.7f + .3f * level), color(sky[2], on[3] * (.2f + .6f * level)), color(sky[2], 0), c), 1);
-        fill(g, new RadialGradient(0, 0, R * 1.05f, new int[]{0, 0, color(sky[0], .42f), color(sky[0], .85f)}, new float[]{0, .62f, .9f, 1}, c), 1);
-        fill(g, new RadialGradient(R * .2f, R * .95f, R * .85f, color(sky[2], .62f), color(sky[2], 0), c), 1);
-        fill(g, new RadialGradient(-R * .34f, -R * .52f, R * .5f, 0x92ffffff, 0x00ffffff, c), 1);
-        fill(g, new RadialGradient(-R * .60f, -R * .30f, R * .07f, 0xaaffffff, 0x00ffffff, c), 1);
+        fill(g, new RadialGradient(0, 0, R * 1.03f, new int[]{0, 0, color(sky[0], .34f), color(sky[0], .80f)}, new float[]{0, .60f, .88f, 1}, c), 1);
+        fill(g, new RadialGradient(-R * .16f, -R * .36f, R * 1.36f, new int[]{0, 0, color(sky[2], .55f), 0xebffffff}, new float[]{0, .80f, .93f, 1}, c), 1 - m * .5f);      // light gathering at the bottom of the glass
+        fill(g, new RadialGradient(-R * .36f, -R * .52f, R * .46f, new int[]{0xa8ffffff, 0x4dffffff, 0x00ffffff}, new float[]{0, .45f, 1}, c), 1);
+        fill(g, new RadialGradient(-R * .62f, -R * .28f, R * .065f, 0xccffffff, 0x00ffffff, c), 1);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(Math.max(1.5f, R * .035f));
-        fill(g, new LinearGradient(0, -R, 0, R, PLAIN, new float[]{0, .45f, 1}, c), 1);
+        fill(g, new LinearGradient(-R * .5f, -R, R * .4f, R, PLAIN, new float[]{0, .5f, 1}, c), 1);
         float run = Math.max(on[2], on[4]);
         if (run > .02f) {                                                                 // the light that runs around the edge
             SweepGradient s = new SweepGradient(0, 0, new int[]{0x00ffffff, 0x00ffffff, on[4] > on[2] ? 0xffffdd9a : 0xffffffff, 0x00ffffff}, new float[]{0, .45f, .97f, 1});
@@ -241,7 +262,7 @@ final class OrbView extends View {
     }
     private void fill(Canvas g, Shader s, float a) { paint.setShader(s); paint.setAlpha((int) (255 * a)); g.drawPath(shape, paint); }
     private void clouds(Canvas g, Shader s, Bitmap b, float scale, float speed, float strength, float R) {
-        float size = R * scale * 1.1f, x = (spin * speed * 1.4f + tilt) % 1, y = (.3f + .02f * (float) Math.sin(time * .5f) + lean * .1f + (on[4] > .1f ? time * .08f : 0)) % 1;
+        float size = R * scale * 1.1f, x = (spin * speed * 1.4f + .33f + tilt) % 1, y = (.36f + .02f * (float) Math.sin(time * .5f) + lean * .1f + (on[4] > .1f ? time * .08f : 0)) % 1;
         matrix.setScale(size / b.getWidth(), size / b.getHeight());
         matrix.postTranslate(-x * size, -y * size);
         if (on[2] > .02f) matrix.postRotate((float) Math.toDegrees(time * .9f) * on[2]);
