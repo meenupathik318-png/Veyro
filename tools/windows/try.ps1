@@ -14,7 +14,7 @@ while ((Get-Date) -lt $end) {
   if ($k -lt $Answers.Count) {
     $m, $a = $Answers[$k] -split '=>', 2
     $at = $text.ToString().IndexOf($m, $from)
-    if ($at -ge 0) { Start-Sleep -Milliseconds 400; $from = $at + $m.Length; $p.StandardInput.Write($a + "`r`n"); $p.StandardInput.Flush(); $k++ }
+    if ($at -ge 0) { Start-Sleep -Milliseconds 400; $from = $at + $m.Length; try { $p.StandardInput.Write($(if ($a.Length -gt 1) { $a + "`r`n" } else { $a })); $p.StandardInput.Flush() } catch { }; $k++ }
   }
   Start-Sleep -Milliseconds 60
 }
