@@ -1,0 +1,47 @@
+name: The installer on a real Windows
+on:
+  push:
+    branches: [main, try-windows]
+    paths: ['download/Install-Veyro-from-PC.bat', 'tools/windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Google's adb, no phone
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory "C:\People\Ansh P" | Out-Null
+          Copy-Item download/Install-Veyro-from-PC.bat "C:\People\Ansh P\Install-Veyro-from-PC.bat"
+          . tools/windows/try.ps1 -Bat "C:\People\Ansh P\Install-Veyro-from-PC.bat" -Answers @('Press 1 or 2:=>2', 'Type that address=>127.0.0.1:41234', '6 numbers of the code:=>123456', 'Press any key=> ')
+          if ($Said -notmatch "didn't connect" -or $Code -ne 1) { throw "Wi-Fi without a phone should say that it didn't connect" }
+          & "$env:TEMP\veyro-install\platform-tools\adb.exe" version
+          if ($LASTEXITCODE -ne 0) { throw "Google's adb wasn't unpacked" }
+          Get-ChildItem "$env:TEMP\veyro-install" | Format-Table Name, Length
+      - name: A pretend phone, by cable and by Wi-Fi
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & "$env:TEMP\veyro-install\platform-tools\adb.exe" kill-server
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo "/out:$env:TEMP\veyro-install\platform-tools\adb.exe" tools\windows\adb.cs
+          $env:ADB_LOG = "$env:TEMP\adb.log"
+          $bat = "C:\People\Ansh P\Install-Veyro-from-PC.bat"
+          function Ran([string]$what) { $l = Get-Content $env:ADB_LOG -Raw; Remove-Item $env:ADB_LOG; Write-Host "adb was asked:`n$l"; $l }
+          . tools/windows/try.ps1 -Bat $bat -Answers @('Press 1 or 2:=>1', 'Switch these on?=>y', 'home gesture?=>y', 'Press any key=> ')
+          $l = Ran
+          if ($Code -ne 0 -or $l -notmatch 'wait-for-usb-device' -or $l -notmatch '-d install -r Veyro-full.apk' -or $l -notmatch 'shell sh /data/local/tmp/veyro-setup.sh assistant' -or $l -notmatch 'am start') { throw 'by cable' }
+          . tools/windows/try.ps1 -Bat $bat -Answers @('Press 1 or 2:=>2', 'Type that address=>192.168.1.5:41234', '6 numbers of the code:=>012345', 'Type that one=>192.168.1.5:37001', 'Switch these on?=>y', 'home gesture?=>n', 'Press any key=> ')
+          $l = Ran
+          if ($Code -ne 0 -or $l -notmatch 'pair 192.168.1.5:41234 012345' -or $l -notmatch 'connect 192.168.1.5:37001' -or $l -notmatch '-s 192.168.1.5:37001 install' -or $l -match 'setup.sh assistant') { throw 'by Wi-Fi' }
+          . tools/windows/try.ps1 -Bat $bat -Answers @('Press 1 or 2:=>1', 'Switch these on?=>n', 'Press any key=> ')
+          $l = Ran
+          if ($Code -ne 0 -or $l -match 'veyro-setup' -or $l -notmatch 'am start') { throw 'saying no' }
+          $env:ADB_FAIL = 'install'
+          . tools/windows/try.ps1 -Bat $bat -Answers @('Press 1 or 2:=>1', 'Press any key=> ')
+          $l = Ran
+          if ($Code -ne 1 -or $Said -notmatch 'refused' -or $l -match 'setup') { throw 'a phone that refuses' }
+          Write-Host 'THE INSTALLER PASSED'
