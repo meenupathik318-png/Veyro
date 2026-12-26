@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.util.Base64;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
+import in.veyro.core.ChatScreen;
 import in.veyro.core.Refused;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ final class Hands {
         boolean named(String... ids) { for (String i : ids) if (id.equals(i)) return true; return false; }
     }
     static final class Seen {
-        String app = "", name = "", /** The address, for a page in our own browser: a shop may write "pay" on its pages, a bank is one by its address. */ site = ""; boolean secret, keyboard, /** Perhaps a password box: its words are left out, and no picture is passed on. */ unsure; final List<Item> items = new ArrayList<>();
+        String app = "", name = "", /** The address, for a page in our own browser: a shop may write "pay" on its pages, a bank is one by its address. */ site = ""; boolean secret, keyboard, /** Perhaps a password box: its words are left out, and no picture is passed on. */ unsure; final List<Item> items = new ArrayList<>(); /** The same as a tree, when it came from the phone's assistant view. */ ChatScreen.Part tree;
         Item find(String regex) { Pattern p = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); for (Item i : items) if (i.says(p)) return i; return null; }
         Item id(String... ids) { for (Item i : items) if (i.named(ids)) return i; return null; }
         Item box() { Item best = null; for (Item i : items) if (i.type && (best == null || i.box.top > best.box.top)) best = i; return best; }
@@ -68,6 +69,19 @@ final class Hands {
         long end = System.currentTimeMillis() + most;
         rest(250);
         while (System.currentTimeMillis() < end && System.currentTimeMillis() - VeyroAccess.changed < 420) rest(80);
+        fresh();
+    }
+    private static volatile long cleared;
+    /** Android hands out copies of what it read before, and on some versions those are out of date after a page has changed. */
+    private static void fresh() {
+        VeyroAccess a = VeyroAccess.on;
+        if (a == null) return;
+        if (Build.VERSION.SDK_INT >= 33) { a.clearCache(); return; }
+        long t = android.os.SystemClock.uptimeMillis();
+        if (t - cleared < 400) return;
+        cleared = t;
+        android.accessibilityservice.AccessibilityServiceInfo i = a.getServiceInfo();
+        if (i != null) a.setServiceInfo(i);                                               // the only way to have them thrown away before Android 13
     }
 
     // ---------------------------------------------------------------- looking
@@ -75,16 +89,7 @@ final class Hands {
         if (Web.on()) return Web.look();
         VeyroAccess a = a();
         Seen s = new Seen();
-        AccessibilityNodeInfo root = null;
-        String me = a.getPackageName();
-        List<AccessibilityWindowInfo> w = a.getWindows();
-        for (AccessibilityWindowInfo x : w) {
-            if (x.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) s.keyboard = true;
-            if (x.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || x.isInPictureInPictureMode() || (root != null && !x.isActive())) continue;      // front first, and never a video floating in the corner
-            AccessibilityNodeInfo r = x.getRoot();
-            if (r != null && !me.contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) root = r;
-        }
-        if (root == null) { root = a.getRootInActiveWindow(); if (root != null && me.contentEquals(root.getPackageName() == null ? "" : root.getPackageName()) && !BuildConfig.DEBUG) root = null; }
+        AccessibilityNodeInfo root = front(a, s);
         if (root == null) return s;
         s.app = String.valueOf(root.getPackageName());
         s.name = App.get().apps.name(s.app);
@@ -92,6 +97,40 @@ final class Hands {
         walk(root, s, new Rect(0, 0, Math.max(m.widthPixels, 1), Math.max(m.heightPixels, m.widthPixels) + 400), new HashSet<String>(), 0);
         return s;
     }
+    /** The app in front, below Veyro's own windows. */
+    private static AccessibilityNodeInfo front(VeyroAccess a, Seen s) {
+        AccessibilityNodeInfo root = null;
+        String me = a.getPackageName();
+        for (AccessibilityWindowInfo x : a.getWindows()) {
+            if (x.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) s.keyboard = true;
+            if (x.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || x.isInPictureInPictureMode() || (root != null && !x.isActive())) continue;      // front first, and never a video floating in the corner
+            AccessibilityNodeInfo r = x.getRoot();
+            if (r != null && !me.contentEquals(r.getPackageName() == null ? "" : r.getPackageName())) root = r;
+        }
+        if (root == null) { root = a.getRootInActiveWindow(); if (root != null && me.contentEquals(root.getPackageName() == null ? "" : root.getPackageName()) && !BuildConfig.DEBUG) root = null; }
+        return root;
+    }
+    /** The app in front as a tree of parts, the way it's built. Null when there's nothing to see. */
+    static ChatScreen.Part tree() {
+        AccessibilityNodeInfo root = front(a(), new Seen());
+        return root == null ? null : part(root, new int[]{1500}, 0);
+    }
+    private static ChatScreen.Part part(AccessibilityNodeInfo n, int[] left, int depth) {
+        ChatScreen.Part p = new ChatScreen.Part();
+        Rect b = new Rect();
+        n.getBoundsInScreen(b);
+        String id = n.getViewIdResourceName();
+        p.l = b.left; p.t = b.top; p.r = b.right; p.b = b.bottom;
+        p.id = id == null ? "" : id.substring(id.indexOf('/') + 1);
+        p.kind = String.valueOf(n.getClassName());
+        p.text = n.isPassword() || n.getText() == null ? "" : n.getText().toString().trim();
+        p.about = n.isPassword() || n.getContentDescription() == null ? "" : n.getContentDescription().toString().trim();
+        p.tap = n.isClickable(); p.type = n.isEditable(); p.own = n;
+        for (int i = 0; i < n.getChildCount() && depth < 60; i++) { AccessibilityNodeInfo c = n.getChild(i); if (c != null && c.isVisibleToUser() && left[0]-- > 0) p.add(part(c, left, depth + 1)); }
+        return p;
+    }
+    /** A part of that tree, to be tapped. */
+    static Item item(ChatScreen.Part p) { Item i = new Item(); i.node = (AccessibilityNodeInfo) p.own; i.text = p.words(); i.id = p.id; i.tap = p.tap; i.type = p.type; i.box.set(p.l, p.t, p.r, p.b); return i; }
     /** The app's video still floating in a corner: put away. */
     static boolean unfloat(String app) {
         for (AccessibilityWindowInfo x : a().getWindows()) {
@@ -165,21 +204,9 @@ final class Hands {
             walk(c, s, screen, told, depth + 1);
         }
     }
-    // ---- unread marks in a chat list
-    private static final Pattern MARK = Pattern.compile("(?i)(\\d+)\\+? (?:unread|new) messages?|(\\d+) (?:अपठित|नए)");
-    /** The little number on a chat: how many messages you haven't read. 0 when there's none. */
-    static int unread(Item row) { return row.node == null ? 0 : mark(row.node, 0); }
-    static boolean badge(Item row) { return unread(row) > 0; }
-    private static int mark(AccessibilityNodeInfo n, int depth) {
-        if (n == null || depth > 12) return 0;
-        String t = n.getText() == null ? "" : n.getText().toString().trim(), d = n.getContentDescription() == null ? "" : n.getContentDescription().toString(), id = n.getViewIdResourceName() == null ? "" : n.getViewIdResourceName();
-        java.util.regex.Matcher m = MARK.matcher(d + " " + t);
-        if (m.find()) return Integer.parseInt(m.group(1) != null ? m.group(1) : m.group(2));
-        if (id.endsWith("conversations_row_message_count")) return t.matches("\\d+") ? Integer.parseInt(t) : 1;
-        for (int i = 0; i < n.getChildCount(); i++) { int k = mark(n.getChild(i), depth + 1); if (k > 0) return k; }
-        return 0;
-    }
     interface Wanted { Item in(Seen s); }
+    /** The same, but only in this app: a home screen has a search box too, and a slow phone shows it a little longer. */
+    static Wanted in(final String app, final Wanted w) { return new Wanted() { @Override public Item in(Seen s) { return s.app.equals(app) ? w.in(s) : null; } }; }
     /** Keeps looking until something shows up. Null if it never does. */
     private static final Pattern LATER = Pattern.compile("(?i)^(?:no,? thanks|not now|maybe later|skip|remind me later|अभी नहीं)$");
     /** Moves a popup that's in the way, without deciding anything for you: permission questions are only put off. */
@@ -195,7 +222,8 @@ final class Hands {
     static Item await(long ms, Wanted w) {
         long end = System.currentTimeMillis() + ms;
         int popups = 0;
-        do { Seen s = look(); Item i = w.in(s); if (i != null) return i; if (popups < 3 && !Web.on() && aside(s, true)) { popups++; end += 1500; } rest(280); } while (System.currentTimeMillis() < end && !Job.stopped());
+        long next = System.currentTimeMillis() + 900;
+        do { Seen s = look(); Item i = w.in(s); if (i != null) return i; if (popups < 3 && !Web.on() && aside(s, true)) { popups++; end += 1500; } rest(280); if (System.currentTimeMillis() > next) { next = System.currentTimeMillis() + 900; if (!Web.on()) fresh(); } } while (System.currentTimeMillis() < end && !Job.stopped());
         return null;
     }
 
@@ -267,6 +295,12 @@ final class Hands {
         boolean ok = i.node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
         settle(1200);
         return ok;
+    }
+    /** What's really typed in a box right now. Empty when there's only its grey hint. */
+    static String typed(Item i) {
+        if (i.web >= 0) return i.text;
+        if (i.node == null || !i.node.refresh() || i.node.isPassword() || i.node.isShowingHintText() || i.node.getText() == null) return "";
+        return i.node.getText().toString();
     }
     static boolean enter(Item i) {
         if (i.web >= 0) return Web.enter(i);

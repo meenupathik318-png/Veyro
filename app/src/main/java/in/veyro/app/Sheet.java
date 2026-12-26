@@ -392,6 +392,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
     void answered(boolean yes) {
         done.setVisibility(GONE);
         if (talk != null && talk.asking()) { talk.agreed(yes); return; }
+        if (talk != null && talk.stepping()) { talk.went(yes); return; }
         Voice.hush(); voice.cancel(); asking = false; uncard(); orb.setPalette("executing"); controls();
         Job.reply(yes);
     }

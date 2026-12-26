@@ -76,7 +76,10 @@ final class Talk implements Live.Ear {
     private volatile int jobs;
     private long jobsAt;
     private boolean showing, quieted, lost;
-    private volatile Relay asker;
+    private volatile Relay asker, step;                                                    // whose question is open, and whose step you're doing yourself right now
+    private final List<Relay> open = new java.util.concurrent.CopyOnWriteArrayList<>();     // calls that aren't finished yet
+    private String sent = "";                                                              // the last message that really went out, so it can't go twice by mistake
+    private long sentAt;
     private volatile long touched, stopped, spoke, ducked, byeAt;
     private boolean named;
     private String mood = "";
@@ -121,6 +124,7 @@ final class Talk implements Live.Ear {
         given = mic != null ? mic : Talk.mic;
         active = true;
         muted = direct = skip = asking = quieted = lost = showing = false;
+        asker = step = null;
         jobs = 0;
         byeAt = stopped = 0;
         mood = "";
@@ -141,7 +145,7 @@ final class Talk implements Live.Ear {
         Companion.ears();
     }
     /** Another place shows it from now on. */
-    void stage(Stage s) { if (stage == s) return; if (stage != null && stage.unseen()) App.get().getSystemService(AudioManager.class).requestAudioFocus(focus); stage = s; mood = ""; s.working(showing); s.watching(watching); if (line.length() > 0) s.caption(line.toString(), false); Relay r = asker; if (r != null && asking) s.question(r.text, r.yes); }
+    void stage(Stage s) { if (stage == s) return; if (stage != null && stage.unseen()) App.get().getSystemService(AudioManager.class).requestAudioFocus(focus); stage = s; mood = ""; s.working(showing); s.watching(watching); if (line.length() > 0) s.caption(line.toString(), false); Relay r = asker, d = step; if (r != null && asking) s.question(r.text, r.yes); else if (d != null) s.yours(d.text); }
     Stage stage() { return stage; }
 
     private void listen() { if (ears != null) ears.go = false; ears = new Ears(given); ears.start(); }
@@ -162,7 +166,7 @@ final class Talk implements Live.Ear {
         note();
         Relay r = asker;
         if (r != null && asking) Job.reply(false);
-        asker = null; asking = false;
+        asker = step = null; asking = false;
         if (jobs > 0 && kind.isEmpty()) Job.halt();
         if (watching) watch(false);
         synchronized (later) { later.clear(); }
@@ -302,7 +306,7 @@ final class Talk implements Live.Ear {
             if (fresh) { note(); you.setLength(0); her.setLength(0); line.setLength(0); fresh = false; }
             you.append(t);
             if (stage != null) stage.caption(you.toString().trim(), true);
-            if (asking) yesAt = SystemClock.elapsedRealtime() + 450;                       // the words come in pieces
+            if (asking || step != null) yesAt = SystemClock.elapsedRealtime() + 450;       // the words come in pieces
         });
     }
     @Override public void hers(final String t) {
@@ -337,10 +341,17 @@ final class Talk implements Live.Ear {
         touched = SystemClock.elapsedRealtime();
         stopped = 0;
         if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Call " + name + " " + args);
-        final Relay r = new Relay(id, name, args);
-        (AT_ONCE.contains(name) ? App.WORK : order).execute(r);
+        final Relay r = new Relay(id, name, args), q = asker != null ? asker : step;
+        if (AT_ONCE.contains(name) || (name.equals("look") && q != null)) { App.WORK.execute(r); App.MAIN.postDelayed(r::wait_, 3500); return; }      // looking is fine while a question is open
+        if (name.equals("send_message") && r.words().equals(sent) && touched - sentAt < 90_000) { live.answer(id, name, one("result", "That exact message was sent a moment ago. There's nothing more to do.")); return; }
+        if (!AGAIN.contains(name)) for (Relay o : open) if (o.name.equals(name) && !o.silent && (o.args.equals(args) || name.equals("unread_messages"))) { live.answer(id, name, one("status", "That's already under way. The phone will tell you when it's done.")); return; }
+        if (q != null && q.name.startsWith("send_")) q.drop(!q.name.equals(name));           // they want it differently, or something else first
+        open.add(r);
+        order.execute(r);
         App.MAIN.postDelayed(r::wait_, 3500);
     }
+    /** The same call twice means twice. */
+    private static final Set<String> AGAIN = new HashSet<>(java.util.Arrays.asList("tap", "type", "scroll", "key"));
 
     /** One function call on its way through Veyro's usual machinery, and its result on the way back to the voice. */
     private final class Relay implements Runnable, Brain.Screen, Job.Watcher {
@@ -348,14 +359,27 @@ final class Talk implements Live.Ear {
         private final Map<String, Object> args;
         private final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         private boolean answered, finished, began;
+        volatile boolean silent;
         String text = "", yes = "";
         Relay(String id, String name, Map<String, Object> args) { this.id = id; this.name = name; this.args = args; }
+        String words() { return (str(args, "who") + "|" + str(args, "text")).toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}\\p{M}|]+", ""); }
 
-        private synchronized boolean answer(Object result) { if (answered) return false; answered = true; if (!gone.contains(id)) live.answer(id, name, result); return true; }
+        /** False when the line doesn't wait for an answer to this call any more: then it's told in words. */
+        private synchronized boolean answer(Object result) { if (answered) return false; answered = true; if (gone.contains(id)) return false; live.answer(id, name, result); return true; }
+        /** The question it's asking doesn't count any more. tell: the voice should know that nothing was sent. */
+        void drop(boolean tell) {
+            silent = true;
+            if (tell) phone("Because they went on with something else, this was closed and nothing was sent: " + text.replace('\n', ' '));
+            App.MAIN.post(() -> { if (asker == this || step == this) { settled(this); Job.halt(); } });
+        }
         private synchronized void finish(String t, boolean ok) {
             if (finished) return;
             finished = true;
+            open.remove(this);
+            App.MAIN.post(() -> settled(this));
+            if (silent) { done.countDown(); return; }
             String said = t.isEmpty() ? "Done." : t;
+            if (ok && name.equals("send_message") && said.startsWith("Sent ")) { sent = words(); sentAt = SystemClock.elapsedRealtime(); }
             if (!active) { if (answered) App.MAIN.post(() -> TalkActivity.answer(App.get(), said, ok)); done.countDown(); return; }      // the conversation is over, so it's told the usual way
             if (!answer(one(ok ? "result" : "error", said))) phone((ok ? "Finished " : "Didn't work, ") + name.replace('_', ' ') + ": " + said);
             done.countDown();
@@ -369,13 +393,14 @@ final class Talk implements Live.Ear {
             try {
                 List<Act> acts = LiveTools.acts(name, args);
                 if (acts == null) { finish("That call isn't complete. Check what it needs, or ask the user.", false); return; }
-                if (acts.isEmpty()) { Object o = own(this, name, args); if (o != null) synchronized (this) { finished = true; if (!answer(o)) phone("Result of " + name + ": " + in.veyro.core.Json.write(o) + " Go on with what they asked."); } return; }
+                if (acts.isEmpty()) { Object o = own(this, name, args); if (o != null) synchronized (this) { finished = true; if (!silent && !answer(o)) phone("Result of " + name + ": " + in.veyro.core.Json.write(o) + " Go on with what they asked."); } return; }
                 String words = you.toString().trim();
                 final String what = words.isEmpty() ? name.replace('_', ' ') : words;
                 App.MAIN.post(() -> { try { Brain.live(acts, what, this); } catch (RuntimeException e) { android.util.Log.w("Veyro", "Call failed", e); finish("Something went wrong with that.", false); } });
                 done.await(20, java.util.concurrent.TimeUnit.MINUTES);
             } catch (Refused e) { finish(e.getMessage(), false); } catch (InterruptedException e) { finish("Stopped.", false); }
             catch (RuntimeException e) { android.util.Log.w("Veyro", "Call failed", e); finish("Something went wrong with that.", false); }
+            finally { open.remove(this); App.MAIN.post(() -> settled(this)); }
         }
 
         // Veyro's machinery reports here
@@ -397,6 +422,11 @@ final class Talk implements Live.Ear {
             if (!answer(one("status", "Waiting for their yes. It's on the screen: " + t.replace('\n', ' ') + " Ask them in a few words. The phone does the rest when they agree."))) phone("The user has to agree first. It's on the screen: " + t.replace('\n', ' ') + " Ask them in a few words.");
         }
         @Override public void yours(String t) {
+            text = t;
+            step = this;
+            touched = SystemClock.elapsedRealtime();
+            yesAt = 0;
+            fresh = true;
             if (stage != null) stage.yours(t);
             if (!answer(one("status", "The user has to do one step themselves now: " + t + " Tell them in a few words."))) phone("The user has to do one step themselves: " + t);
         }
@@ -406,11 +436,29 @@ final class Talk implements Live.Ear {
     private void phone(String t) { synchronized (later) { later.add("[phone] " + t); while (later.size() > 6) later.poll(); } }
     private void set(final boolean on) { App.MAIN.post(() -> { if (on && jobs == 0) jobsAt = SystemClock.elapsedRealtime(); jobs = Math.max(0, jobs + (on ? 1 : -1)); if (active) refresh(); }); }
 
-    /** You said something while a question is open. Only a clear yes or no counts; anything else is for the voice. */
+    /** You said something while a question is open, or while you do a step yourself. Only clear words count; anything else is for the voice. */
     private void settle(String said) {
-        if (!asking) return;
-        Boolean yes = in.veyro.core.Say.yes(in.veyro.core.Persona.withoutName(said));
-        if (yes != null) agreed(yes);
+        String t = in.veyro.core.Persona.withoutName(said);
+        if (asking) { Boolean yes = in.veyro.core.Say.yes(t); if (yes != null) agreed(yes); }
+        else if (step != null) { Boolean did = in.veyro.core.Say.did(t); if (did != null) went(did); }
+    }
+    /** This call has nothing open any more. Main thread. */
+    private void settled(Relay r) {
+        if (asker != r && step != r) return;
+        if (step == r) step = null;
+        if (asker == r) { asker = null; asking = false; }
+        yesAt = 0;
+        if (stage != null) stage.settled();
+    }
+    boolean stepping() { return step != null; }
+    /** You did your step, or want to leave it out. Spoken or tapped. */
+    void went(boolean did) {
+        if (step == null) return;
+        step = null;
+        yesAt = 0;
+        touched = SystemClock.elapsedRealtime();
+        if (stage != null) { stage.settled(); if (did) stage.status("Carrying on"); }
+        Job.reply(did);
     }
     /** Your answer to the open question, spoken or tapped. */
     void agreed(boolean yes) {

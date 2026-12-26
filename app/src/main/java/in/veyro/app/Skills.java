@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.accessibility.AccessibilityNodeInfo;
 import in.veyro.core.Agent;
+import in.veyro.core.ChatScreen;
 import in.veyro.core.Cloud;
 import in.veyro.core.Grammar;
 import in.veyro.core.Json;
@@ -11,6 +12,7 @@ import in.veyro.core.Names;
 import in.veyro.core.Refused;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -59,7 +61,7 @@ final class Skills {
             Job.status("Opening " + person[0] + "'s chat");
             go(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + Doer.international(person[1]) + (text == null ? "" : "?text=" + Uri.encode(text)))).setPackage(app));
             Hands.Item box = Hands.await(12_000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return s.app.equals(app) ? entry(s) : null; } });
-            if (box != null) return person[0];
+            if (box != null) { if (text != null) fill(text); return person[0]; }
             if (Hands.look().find("isn.?t on WhatsApp|not on WhatsApp|invalid") != null) { Hands.back(); throw new Refused(person[0] + "'s number isn't on WhatsApp."); }
         }
         halted();
@@ -68,17 +70,13 @@ final class Skills {
         Intent i = App.get().getPackageManager().getLaunchIntentForPackage(app);
         if (i == null) throw new Refused("I couldn't open WhatsApp.");
         go(i);
-        for (int back = 0; back < 3; back++) {                                             // it may reopen inside an old chat
-            Hands.Item s = Hands.await(back == 0 ? 9000 : 2500, SEARCH);
-            if (s != null) break;
-            Hands.back();
-        }
-        Hands.Wanted typing = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item f = s.id("search_src_text", "search_input", "search_view_edit_text"); if (f != null && f.type) return f; for (Hands.Item x : s.items) if (x.type) return x; return null; } };
+        toList(app);
+        Hands.Wanted typing = Hands.in(app, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item f = s.id("search_src_text", "search_input", "search_view_edit_text"); if (f != null && f.type) return f; for (Hands.Item x : s.items) if (x.type) return x; return null; } });
         Hands.Item field = null;
         for (int go = 0; go < 4 && field == null; go++) {                                  // the app may still be sliding in when it's first tapped
             halted();
             Hands.settle(1500);
-            Hands.Item s = Hands.await(1500, SEARCH);
+            Hands.Item s = Hands.await(1500, Hands.in(app, SEARCH));
             if (s != null && !s.type) Hands.tap(s);
             field = Hands.await(2500, typing);
         }
@@ -108,8 +106,20 @@ final class Skills {
             box = Hands.await(3500, chat);
         }
         if (box == null) throw new Refused("I found " + found + " but the chat didn't open.");
-        if (text != null) Hands.write(box, text);
+        if (text != null) { Hands.write(box, text); fill(text); }
         return found;
+    }
+    private static String flat(String t) { return t.trim().replaceAll("[\\s\\u00a0\\u200b-\\u200f\\ufeff]+", " "); }
+    private static boolean alike(String a, String b) { String x = b.replaceAll("[^\\p{L}\\p{N}\\p{M}]+", ""); return flat(a).equals(flat(b)) || (!x.isEmpty() && a.replaceAll("[^\\p{L}\\p{N}\\p{M}]+", "").equals(x)); }
+    /** Makes sure that the open chat's box holds exactly this, whatever an old draft left in it. */
+    private static void fill(String text) {
+        for (int i = 0; ; i++) {
+            halted();
+            Hands.Item b = entry(Hands.look());
+            if (b != null && alike(Hands.typed(b), text)) return;
+            if (i >= 5) throw new Refused("I couldn't get the message into the chat, so I didn't send anything.");
+            if (b == null || i == 0) Hands.rest(450); else Hands.write(b, text);              // the app may still be putting it in
+        }
     }
     static void launch(String app) {
         blockedCheck(app);
@@ -124,13 +134,28 @@ final class Skills {
         Intent i = App.get().getPackageManager().getLaunchIntentForPackage(app);
         if (i == null) throw new Refused("I couldn't open " + App.get().apps.name(app) + ".");
         go(i);
-        for (int back = 0; back < 4; back++) { if (Hands.await(back == 0 ? 9000 : 2500, SEARCH) != null) { Hands.settle(1500); return; } halted(); Hands.back(); }
-        throw new Refused("I couldn't find your list of chats.");
+        if (!toList(app)) throw new Refused("I couldn't find your list of chats.");
+        Hands.settle(1500);
     }
-    /** One line of that list. */
-    static boolean row(Hands.Item x) { android.graphics.Point m = Hands.size(); return x.tap && !x.type && x.box.width() > m.x * .7 && x.box.height() > m.x * .11 && x.box.height() < m.y * .25 && x.text.contains(" · ") && !x.says(Pattern.compile("(?i)^(?:archived|search|ask meta|संग्रहीत)")); }
+    /** The app may come up inside an old chat, or on another of its pages. */
+    private static boolean toList(String app) {
+        for (int k = 0; k < 5; k++) {
+            Hands.Item s = Hands.await(k == 0 ? 9000 : 2500, Hands.in(app, SEARCH));
+            if (s != null) {
+                android.graphics.Point m = Hands.size();
+                Hands.Item tab = null;
+                for (Hands.Item x : Hands.look().items) if (x.tap && x.box.top > m.y * .8 && x.box.width() < m.x * .5 && x.says(Pattern.compile("(?i)^(?:chats?|चैट)(?![\\p{L}])"))) tab = x;
+                if (tab != null && !tab.on) { Hands.tap(tab); Hands.settle(1000); }
+                return true;
+            }
+            halted();
+            if (Hands.look().app.equals(app)) Hands.back(); else { Intent i = App.get().getPackageManager().getLaunchIntentForPackage(app); if (i != null) go(i); }
+        }
+        return false;
+    }
     static final Hands.Wanted CHAT = new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { return entry(s); } };
-    static String read(Hands.Seen s) { return messages(s, Hands.size()); }
+    /** The messages on the screen in the open chat. */
+    static List<ChatScreen.Line> lines() { android.graphics.Point m = Hands.size(); return ChatScreen.lines(Hands.tree(), m.x, m.y); }
     /** The visible part of someone's chat. */
     static String history(String who) {
         String name = openChat(who, null);
@@ -170,7 +195,7 @@ final class Skills {
             else go(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(chat));
             String name = person == null ? Names.latin(who) : person[0], next = person == null ? "Pick " + name + " and press send" : "Press send in WhatsApp";
             if (!more && Overlay.allowed(App.get())) { Hands.rest(900); Job.yours("Your message to " + name + " is typed. " + next + ".", 25); return "Your message to " + name + " was ready to send."; }      // the strip stays clear of the send button
-            if (more && Overlay.allowed(App.get())) { Hands.rest(1200); if (!Job.yours(next + ", then tap Done.")) throw new Refused(Job.stopped() ? "Stopped. The message to " + name + " is typed, but only you can send it." : "I waited for you to send the message to " + name + ", then stopped."); return "Your message to " + name + " was ready to send."; }
+            if (more && Overlay.allowed(App.get())) { Hands.rest(1200); if (!Job.yours(next + ", then tap Done.")) throw new Refused(Job.stopped() ? "Stopped. The message to " + name + " is typed, but only you can send it." : Job.declined() ? "You left this one out. It may still be typed in the chat." : "I waited for you to send the message to " + name + ", then went on."); return "Your message to " + name + " was ready to send."; }
             return "Your message to " + name + " is typed. " + (person == null ? "Pick " + name + " in WhatsApp and press send." : "Press send.");
         } finally { business = false; }
     }
@@ -188,12 +213,16 @@ final class Skills {
     }
     private static String press(String name, String text) {
         Job.status("Sending");
+        Hands.Item at = entry(Hands.look());
+        String there = at == null ? text : Hands.typed(at).trim();                         // you may have changed a word yourself while it asked
+        if (there.isEmpty()) throw new Refused("The box in " + name + "'s chat is empty now, so I had nothing to send. Maybe you've already sent it.");
+        if (alike(there, text)) there = text;
         Hands.Item send = Hands.await(5000, new Hands.Wanted() { @Override public Hands.Item in(Hands.Seen s) { Hands.Item i = s.id("send", "send_container", "conversation_send_button"); return i != null ? i : s.find("^(?:send|भेजें)$"); } });
         if (send == null || !Hands.tap(send)) throw new Refused("The message is typed, but I couldn't press send.");
         boolean gone = false;
-        for (int i = 0; i < 14 && !gone; i++) { Hands.rest(350); Hands.Item box = entry(Hands.look()); gone = box == null || !Hands.again(box).trim().equals(text.trim()); }      // a slow phone takes a moment to clear it
+        for (int i = 0; i < 14 && !gone; i++) { Hands.rest(350); Hands.Item box = entry(Hands.look()); gone = box == null || !alike(Hands.typed(box), there); }      // a slow phone takes a moment to clear it
         if (!gone) throw new Refused("I pressed send, but the message still seems to be in the box. Check the chat before you send it again.");
-        return "Sent \u201c" + text + "\u201d to " + name + ".";
+        return "Sent \u201c" + there + "\u201d to " + name + ".";
     }
 
     /** Reads the open chat, writes an answer the way you'd say it, and sends it after your yes. */
@@ -212,11 +241,12 @@ final class Skills {
         Hands.Item box = entry(Hands.look());
         if (box == null) throw new Refused("I couldn't find where to type.");
         Hands.write(box, text);
+        fill(text);
         return deliver(name, text);
     }
     private static String messages(Hands.Seen s, android.graphics.Point size) {
         StringBuilder chat = new StringBuilder();
-        for (Hands.Item i : s.items) if (i.named("message_text", "quoted_text") || (!i.tap && !i.type && i.text.length() > 1 && i.box.top > size.y / 9)) chat.append(i.box.centerX() > size.x * .56 ? "Me: " : "Them: ").append(i.text).append('\n');
+        for (ChatScreen.Line l : ChatScreen.lines(s.tree != null ? s.tree : Hands.ready() ? Hands.tree() : null, size.x, size.y)) chat.append(l).append('\n');
         return chat.toString();
     }
     private static final String WRITER = "Write the user's next chat message. Match how \"Me\" writes: same language, script, length and tone; casual, no emoji unless they use them. "

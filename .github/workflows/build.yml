@@ -20,8 +20,11 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Shared logic
         run: |
+          set -o pipefail
           mkdir -p /tmp/core out && javac -Xlint:-options -encoding UTF-8 -d /tmp/core $(find core/src core/pretend core/test -name '*.java')
           java -cp /tmp/core AiTest | tee out/ai.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/core LiveTest | tee -a out/ai.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/core ChatScreenTest | tee -a out/ai.txt
           java -cp /tmp/core Score core/test/assets/cases.json | tee out/sentences.txt || true
       - name: Build
         run: |

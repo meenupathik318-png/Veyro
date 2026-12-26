@@ -107,7 +107,7 @@ final class SettingsPage extends MainActivity.Page {
             LinearLayout h = Ui.card(a);
             h.addView(Ui.title(a, "Tapping inside other apps"));
             h.addView(Ui.text(a, "This version can't do that. Android's safety check stops downloaded apps that can, so there's a second version for it. It's put on the phone from a PC with a cable, on top of this one, and keeps everything.", 15, Ui.MUTED, false), Ui.wide(a, 4));
-            h.addView(Ui.button(a, "How to get it", false, new View.OnClickListener() { @Override public void onClick(View x) { new android.app.AlertDialog.Builder(a).setTitle("The version with hands").setMessage(Checkup.HANDS).setPositiveButton("Close", null).show(); } }), Ui.wide(a, 12));
+            h.addView(Ui.button(a, "How to get it", false, new View.OnClickListener() { @Override public void onClick(View x) { Ui.ask(a, "The version with hands", Checkup.HANDS, "Close", null, "", null, false); } }), Ui.wide(a, 12));
             l.addView(h, Ui.wide(a, 14));
         }
         l.addView(Ui.text(a, "Veyro " + version(), 14, Ui.MUTED, false), Ui.wide(a, 16));
@@ -169,27 +169,27 @@ final class SettingsPage extends MainActivity.Page {
     }
     /** Android has no direct question for this, so it says what to pick before Android's own screen. */
     static void assistant(final MainActivity a) {
-        new android.app.AlertDialog.Builder(a).setTitle("Make Veyro your assistant").setMessage("Veyro then opens when you swipe up from a bottom corner, or hold the home button. When you ask about your screen, Android shows it to Veyro. It leaves out passwords and protected screens.\n\nThis replaces Gemini or Google Assistant on that gesture. You can change it back in the same place.\n\nNext: tap Default digital assistant app, then choose Veyro.")
-                .setPositiveButton("Continue", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
-                    try { a.startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); } catch (RuntimeException e) { a.startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); }
-                } }).setNegativeButton("Not now", null).show();
+        Ui.ask(a, "Make Veyro your assistant", "Veyro then opens when you swipe up from a bottom corner, or hold the home button. When you ask about your screen, Android shows it to Veyro. It leaves out passwords and protected screens.\n\nThis replaces Gemini or Google Assistant on that gesture. You can change it back in the same place.\n\nNext: tap Default digital assistant app, then choose Veyro.",
+                "Continue", () -> { try { a.startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); } catch (RuntimeException e) { a.startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); } }, "Not now", null, false);
     }
     static void inbox(final MainActivity a) {
-        new android.app.AlertDialog.Builder(a).setTitle("Read and answer your messages").setMessage("This lets Veyro see your notifications. It only looks at message apps, only when you ask, and leaves out codes. What it reads goes to the AI for that one request and isn't kept.\n\nAnswers go out only after you agree.\n\nNext: find Veyro in the list and switch it on.")
-                .setPositiveButton("Continue", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } }).setNegativeButton("Not now", null).show();
+        Ui.ask(a, "Read and answer your messages", "This lets Veyro see your notifications. It only looks at message apps, only when you ask, and leaves out codes. What it reads goes to the AI for that one request and isn't kept.\n\nAnswers go out only after you agree.\n\nNext: find Veyro in the list and switch it on.",
+                "Continue", () -> a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)), "Not now", null, false);
     }
     /** Says plainly what this permission means before Android's own screen. */
     static void hands(final MainActivity a) {
-        new android.app.AlertDialog.Builder(a).setTitle("Veyro hands and eyes").setMessage("This lets Veyro read what's on your screen and tap, type and scroll in your apps, using Android's accessibility access.\n\nIt does that only while carrying out something you asked. It asks before sending, and never touches passwords, banking or payment apps.\n\n"
-                + "Next: find Veyro in the list and switch it on." + (android.os.Build.VERSION.SDK_INT >= 33 ? "\n\nIf Android says \u201cRestricted setting\u201d, tap App info here, then the three dots at the top, then Allow restricted settings. Then come back." : ""))
-                .setPositiveButton("Continue", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) {
+        android.widget.LinearLayout all = Ui.column(a);
+        android.widget.TextView t = Ui.text(a, "This lets Veyro read what's on your screen and tap, type and scroll in your apps, using Android's accessibility access.\n\nIt does that only while carrying out something you asked. It asks before sending, and never touches passwords, banking or payment apps.\n\n"
+                + "Next: find Veyro in the list and switch it on." + (android.os.Build.VERSION.SDK_INT >= 33 ? "\n\nIf Android says \u201cRestricted setting\u201d, tap App info here, then the three dots at the top, then Allow restricted settings. Then come back." : ""), 16.5f, 0xffd9d6d0, false);
+        t.setLineSpacing(0, 1.14f);
+        all.addView(t);
+        if (android.os.Build.VERSION.SDK_INT >= 33) all.addView(Ui.button(a, "App info", false, v -> a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName())))), Ui.wide(a, 14));
+        Ui.ask(a, "Veyro hands and eyes", all, "Continue", () -> {
                     String me = new android.content.ComponentName(a, VeyroAccess.class).flattenToString();
                     android.os.Bundle b = new android.os.Bundle();
                     b.putString(":settings:fragment_args_key", me);
                     a.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", me).putExtra(":settings:show_fragment_args", b));
-                } })
-                .setNeutralButton("App info", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()))); } })
-                .setNegativeButton("Not now", null).show();
+                }, "Not now", null, false);
     }
     private void ready(boolean on) {
         App.get().prefs.edit().putBoolean("ready", on).apply();

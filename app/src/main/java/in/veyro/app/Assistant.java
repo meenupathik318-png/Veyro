@@ -105,8 +105,21 @@ public final class Assistant extends VoiceInteractionService {
         Hands.Seen s = new Hands.Seen();
         s.app = a.getActivityComponent() == null ? "" : a.getActivityComponent().getPackageName();
         s.name = App.get().apps.name(s.app);
-        for (int i = 0; i < a.getWindowNodeCount(); i++) { AssistStructure.WindowNode w = a.getWindowNodeAt(i); walk(w.getRootViewNode(), s, w.getLeft(), w.getTop(), 0); }
+        for (int i = 0; i < a.getWindowNodeCount(); i++) {
+            AssistStructure.WindowNode w = a.getWindowNodeAt(i);
+            walk(w.getRootViewNode(), s, w.getLeft(), w.getTop(), 0);
+            in.veyro.core.ChatScreen.Part p = s.secret || w.getRootViewNode() == null ? null : part(w.getRootViewNode(), w.getLeft(), w.getTop(), 0, new int[]{1500});
+            if (p != null) if (s.tree == null) s.tree = p; else s.tree.add(p);
+        }
         return s;
+    }
+    private static in.veyro.core.ChatScreen.Part part(AssistStructure.ViewNode n, int x, int y, int depth, int[] left) {
+        in.veyro.core.ChatScreen.Part p = new in.veyro.core.ChatScreen.Part();
+        p.l = x + n.getLeft(); p.t = y + n.getTop(); p.r = p.l + n.getWidth(); p.b = p.t + n.getHeight();
+        p.id = n.getIdEntry() == null ? "" : n.getIdEntry();
+        p.kind = String.valueOf(n.getClassName()); p.text = clean(n.getText()); p.about = clean(n.getContentDescription()); p.tap = n.isClickable(); p.type = p.kind.contains("EditText");
+        for (int k = 0; k < n.getChildCount() && depth < 60; k++) { AssistStructure.ViewNode c = n.getChildAt(k); if (c != null && c.getVisibility() == View.VISIBLE && left[0]-- > 0) p.add(part(c, p.l - n.getScrollX(), p.t - n.getScrollY(), depth + 1, left)); }
+        return p;
     }
     private static void walk(AssistStructure.ViewNode n, Hands.Seen s, int x, int y, int depth) {
         if (n == null || n.getVisibility() != View.VISIBLE || depth > 80 || s.items.size() > 500) return;

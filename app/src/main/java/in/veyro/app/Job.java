@@ -9,7 +9,7 @@ final class Job {
     private static volatile boolean stop;
     private static volatile Watcher watcher;
     private static volatile CountDownLatch waiting;
-    private static volatile boolean answer;
+    private static volatile boolean answer, answered;
     static volatile boolean running;
     /** Working in Veyro's own browser. */
     static volatile boolean web;
@@ -33,7 +33,7 @@ final class Job {
     static boolean mine(Watcher w) { return watcher == w; }
     private static boolean wait(final String text, final String yes, int seconds) {
         final CountDownLatch l = new CountDownLatch(1);
-        answer = false;
+        answer = answered = false;
         waiting = l;
         App.MAIN.post(new Runnable() { @Override public void run() { Watcher w = watcher; if (w == null) reply(false); else if (yes == null) w.yours(part + text); else w.question(text, yes); } });
         try { l.await(seconds, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -41,5 +41,7 @@ final class Job {
         return answer && !stop;
     }
     static boolean asking() { return waiting != null; }
-    static void reply(boolean yes) { CountDownLatch l = waiting; if (l != null) { answer = yes; l.countDown(); } }
+    static void reply(boolean yes) { CountDownLatch l = waiting; if (l != null) { answer = yes; answered = true; l.countDown(); } }
+    /** The last step or question was turned down, and not just left alone. */
+    static boolean declined() { return answered && !answer; }
 }

@@ -26,7 +26,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     private ImageView mic, end;
     private TextView partly, mineLine, hersLine;
     private Talk live_;
-    private android.app.AlertDialog question;
+    private android.app.Dialog question;
     private boolean asking, talked, flat;
     private int top;
 
@@ -299,14 +299,14 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
     @Override public void working(boolean on) { orb.setPalette(on ? "executing" : "idle"); }
     @Override public Job.Watcher watcher() { return this; }
     @Override public void status(String t) { hint.setText(t); }
-    @Override public void yours(String text) { hint.setText(text); new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton("Done", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { settle(true); } })
-            .setNegativeButton("Stop", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { Job.halt(); } }).show(); }
+    @Override public void yours(String text) { hint.setText(text); settled(); question = Ui.ask(a, "", text, "Done", () -> settle(true), "Stop", Job::halt, true); }
     @Override public void question(String text, String yes) {
+        settled();
         asking = true;
-        question = new android.app.AlertDialog.Builder(a).setMessage(text).setCancelable(false).setPositiveButton(yes, new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { settle(true); } })
-                .setNegativeButton("Don't", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { settle(false); } }).show();
+        int n = text.indexOf('\n');
+        question = Ui.ask(a, n > 0 ? text.substring(0, n) : text, n > 0 ? text.substring(n).trim() : "", yes, () -> settle(true), "Don't", () -> settle(false), true);
     }
-    private void settle(boolean yes) { question = null; asking = false; if (live_ != null && live_.asking()) live_.agreed(yes); else Job.reply(yes); }
+    private void settle(boolean yes) { question = null; asking = false; if (live_ != null && live_.asking()) live_.agreed(yes); else if (live_ != null && live_.stepping()) live_.went(yes); else Job.reply(yes); }
     @Override public void veyro(String t, boolean ok) {
         line(t, false, ok);
         idle();

@@ -97,6 +97,46 @@ final class Ui {
         });
     }
 
+    /** A question or an explanation in Veyro's own look, at the bottom where your thumb is. no: "" for none. Only a button closes it when it must be answered. */
+    static android.app.Dialog ask(Context c, String title, View body, String yes, final Runnable go, String no, final Runnable leave, boolean must) {
+        final android.app.Dialog d = new android.app.Dialog(c);
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout l = column(c);
+        int p = dp(c, 22);
+        l.setPadding(p, p, p, dp(c, 18));
+        l.setBackground(round(SHEET, dp(c, 30), EDGE));
+        if (!title.isEmpty()) l.addView(title(c, title));
+        final int tall = c.getResources().getDisplayMetrics().heightPixels * 11 / 20;
+        android.widget.ScrollView s = new android.widget.ScrollView(c) { @Override protected void onMeasure(int w, int h) { super.onMeasure(w, MeasureSpec.makeMeasureSpec(tall, MeasureSpec.AT_MOST)); } };
+        s.setVerticalFadingEdgeEnabled(true);
+        s.addView(body);
+        l.addView(s, wide(c, title.isEmpty() ? 0 : 8));
+        LinearLayout r = row(c);
+        if (!no.isEmpty()) r.addView(button(c, no, false, new View.OnClickListener() { @Override public void onClick(View v) { d.dismiss(); if (leave != null) leave.run(); } }), share());
+        LinearLayout.LayoutParams y = share();
+        y.leftMargin = no.isEmpty() ? 0 : dp(c, 10);
+        r.addView(button(c, yes, true, new View.OnClickListener() { @Override public void onClick(View v) { d.dismiss(); if (go != null) go.run(); } }), y);
+        l.addView(r, wide(c, 18));
+        d.setContentView(l);
+        d.setCancelable(!must);
+        android.view.Window w = d.getWindow();
+        w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        w.setDimAmount(.6f);
+        w.setGravity(Gravity.BOTTOM);
+        w.setWindowAnimations(android.R.style.Animation_InputMethod);
+        android.view.WindowManager.LayoutParams a = w.getAttributes();
+        a.width = Math.min(c.getResources().getDisplayMetrics().widthPixels - dp(c, 20), dp(c, 460));
+        a.y = dp(c, 12);
+        w.setAttributes(a);
+        d.show();
+        return d;
+    }
+    static android.app.Dialog ask(Context c, String title, String body, String yes, Runnable go, String no, Runnable leave, boolean must) {
+        TextView t = text(c, body, 16.5f, title.isEmpty() ? TEXT : 0xffd9d6d0, false);
+        t.setLineSpacing(0, 1.14f);
+        return ask(c, title, t, yes, go, no, leave, must);
+    }
+
     interface OnText { void entered(String text); }
     static EditText field(Context c, String hint, final OnText done) {
         final EditText e = new EditText(c);

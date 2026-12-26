@@ -34,17 +34,14 @@ final class Checkup {
     private Checkup(MainActivity m) {
         a = m;
         LinearLayout all = Ui.column(a);
-        int p = Ui.dp(a, 20);
-        all.setPadding(p, p, p, Ui.dp(a, 8));
         head = Ui.text(a, "Having a look…", 22, Ui.TEXT, true);
         all.addView(head);
         list = Ui.column(a);
         all.addView(list, Ui.wide(a, 8));
-        android.widget.ScrollView s = new android.widget.ScrollView(a);
-        s.addView(all);
-        android.app.AlertDialog d = new android.app.AlertDialog.Builder(a).setView(s).setPositiveButton("Close", null).setNeutralButton("Copy report", null).show();
-        d.setOnDismissListener(x -> over = true);
-        d.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+        final TextView copy = Ui.button(a, "Copy report", false, null);
+        all.addView(copy, Ui.wide(a, 14));
+        Ui.ask(a, "", all, "Close", null, "", null, false).setOnDismissListener(x -> over = true);
+        copy.setOnClickListener(v -> {
             StringBuilder b = new StringBuilder("Veyro " + BuildConfig.VERSION_NAME + (BuildConfig.HANDS ? " with hands" : "") + ", " + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + "\n");
             for (Line l : lines) b.append(l.ok ? "OK   " : "FIX  ").append(l.name).append(": ").append(l.note).append('\n');
             if (!Talk.trouble.isEmpty()) b.append("Last trouble: ").append(Talk.trouble).append('\n');
@@ -124,7 +121,7 @@ final class Checkup {
             l.add(new Line("Hands", h ? "On: Veyro can tap and type for you." : VeyroAccess.enabled(a) ? "Switched on, but Android has stopped it. Switch it off and on again." : "Off, so Veyro can't tap or type.", h, "Switch on", v -> SettingsPage.hands(a)));
             boolean n = Inbox.allowed(a);
             l.add(new Line("Unread messages", n ? "Veyro can read and answer them." : "Off. Without it, Veyro has to open each chat.", n, "Allow", v -> SettingsPage.inbox(a)));
-        } else l.add(new Line("Tapping in other apps", "Not in this version.", false, "How", v -> new android.app.AlertDialog.Builder(a).setTitle("The version with hands").setMessage(HANDS).setPositiveButton("Close", null).show()));
+        } else l.add(new Line("Tapping in other apps", "Not in this version.", false, "How", v -> Ui.ask(a, "The version with hands", HANDS, "Close", null, "", null, false)));
         boolean c = a.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0;
         l.add(new Line("Contacts", c ? "Veyro finds people by name." : "Not allowed, so Veyro doesn't know who is who.", c, "Allow", v -> a.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7)));
         if (!Maker.mayOpen(a)) l.add(new Line("Opening other apps", "Your phone's maker blocks it.", false, "Allow", v -> Maker.openSwitch(a)));

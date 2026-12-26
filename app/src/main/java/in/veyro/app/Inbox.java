@@ -10,6 +10,7 @@ import android.os.Parcelable;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
+import in.veyro.core.ChatScreen;
 import in.veyro.core.Cloud;
 import in.veyro.core.Json;
 import in.veyro.core.Names;
@@ -29,7 +30,7 @@ import java.util.regex.Pattern;
  */
 public final class Inbox extends NotificationListenerService {
     private static volatile Inbox me;
-    static final class Chat { String app = "", name = ""; boolean group; final List<String> said = new ArrayList<>(); String before = ""; Notification.Action reply; }
+    static final class Chat { String app = "", name = ""; boolean group, closed; final List<String> said = new ArrayList<>(); String before = ""; Notification.Action reply; }
     private static final List<String> APPS = Arrays.asList("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.instagram.android", "com.facebook.orca", "com.google.android.apps.messaging", "com.samsung.android.messaging", "org.thoughtcrime.securesms", "in.veyro.standin");
     private static final Pattern CODE = Pattern.compile("(?i)(?=.*\\d{4,8})(?=.*(?:otp|one[- ]time|verification|passcode|password|security code|code is|\\bcvv\\b|पासवर्ड|ओटीपी)).*", Pattern.DOTALL);
     private static volatile List<Chat> found = new ArrayList<>();
@@ -84,19 +85,17 @@ public final class Inbox extends NotificationListenerService {
 
     private static final Pattern ONLY = Pattern.compile("(?i)^(?:unread|अपठित|न पढ़े गए|नहीं पढ़े गए|अनरीड)(?:[ ,·]*\\d+\\+?)?$");
     private static Hands.Item chip(Hands.Seen s) { for (Hands.Item i : s.items) if (i.says(ONLY)) return i; return null; }
-    /** Shows only the unread ones, where the app can do that. */
+    /** Shows only the unread ones, where the app can do that. True when it surely does. */
     private static boolean filter() {
         Hands.Item c = chip(Hands.look());
-        if (c == null) return false;
-        if (c.on) return true;
-        String was = rows(Hands.look());
+        if (c == null || c.on) return c != null;
+        List<ChatScreen.Row> was = rows();
         Hands.tap(c);
         Hands.settle(1500);
-        Hands.Seen s = Hands.look();
-        c = chip(s);
-        return (c != null && c.on) || !rows(s).equals(was);
+        c = chip(Hands.look());
+        return (c != null && c.on) || rows().size() < was.size();
     }
-    private static String rows(Hands.Seen s) { StringBuilder b = new StringBuilder(); for (Hands.Item x : s.items) if (Skills.row(x)) b.append(name(x)).append('|'); return b.toString(); }
+    private static List<ChatScreen.Row> rows() { android.graphics.Point m = Hands.size(); return ChatScreen.rows(Hands.tree(), m.x, m.y); }
     static final int MOST = 12;
 
     /** Goes through WhatsApp's own unread chats, one after another. */
@@ -105,39 +104,53 @@ public final class Inbox extends NotificationListenerService {
         Job.status("Looking through your unread chats");
         Skills.openList(app);
         boolean only = filter();
-        int empty = 0;
-        for (int i = 0; i < 40 && out.size() < MOST && empty < 2; i++) {
+        for (int i = 0, empty = 0; i < 40 && out.size() < MOST && empty < (only ? 2 : 3); i++) {
             if (Job.stopped()) throw new Refused("Stopped.");
-            Hands.Seen s = Hands.look();
+            List<ChatScreen.Row> l = rows();
+            if (i == 0 && !only && l.isEmpty() && Hands.look().app.equals(app)) { Eyes.Sight e = Eyes.look(true); if (e.jpeg != null) return read(e); }      // a list built in a way it doesn't know: look at it instead
             boolean marks = false;                                                         // the little numbers are the surest sign; the filter only counts where there are none
-            for (Hands.Item x : s.items) if (Skills.row(x) && Hands.badge(x)) marks = true;
-            Hands.Item row = null;
-            for (Hands.Item x : s.items) if (Skills.row(x) && !had.contains(name(x)) && (marks ? Hands.badge(x) : only)) { row = x; break; }
-            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Unread: filter " + only + ", marks " + marks + ", next " + (row == null ? "none" : row.text) + " of " + rows(s) + " in " + s.app);
-            if (row == null) { empty++; Hands.swipe("down"); continue; }
+            for (ChatScreen.Row x : l) marks |= x.unread > 0;
+            ChatScreen.Row row = null;
+            for (ChatScreen.Row x : l) if (!had.contains(x.name) && (marks ? x.unread > 0 : only)) { row = x; break; }
+            if (BuildConfig.DEBUG) { StringBuilder b = new StringBuilder(); for (ChatScreen.Row x : l) b.append(x.name).append('=').append(x.unread).append(' '); android.util.Log.i("Veyro", "Unread: filter " + only + ", next " + (row == null ? "none" : row.name) + " of " + b); }
+            if (row == null) { empty++; if (!Hands.swipe("down")) break; continue; }
             empty = 0;
             Chat c = new Chat();
             c.app = app;
-            c.name = name(row);
+            c.name = row.name;
             had.add(c.name);
             Job.status("Reading " + c.name + "'s chat");
-            int n = Hands.unread(row);
-            Hands.tap(row);
-            Hands.Item box = Hands.await(5000, Skills.CHAT);
-            String[] lines = Skills.read(Hands.look()).split("\n");
-            for (int k = lines.length - 1; k >= 0 && lines[k].startsWith("Them: ") && (n == 0 || c.said.size() < n) && c.said.size() < 15; k--) c.said.add(0, clean(lines[k].substring(6)));
+            int n = row.unread;
+            String last = row.last;
+            Hands.Item box = null;
+            for (int go = 0; go < 2 && row != null && box == null; go++) {
+                Hands.tap(Hands.item(row.part));
+                box = Hands.await(4000, Hands.in(app, Skills.CHAT));
+                row = null;
+                if (box == null) for (ChatScreen.Row x : rows()) if (x.name.equals(c.name)) row = x;      // still in the list: the tap came too early
+            }
+            if (row != null) continue;                                                      // it didn't open
+            c.closed = box == null;                                                         // nowhere to type: an announcement, or a group you can only read
+            List<ChatScreen.Line> all = Skills.lines(), fresh = ChatScreen.unread(all, n);
+            for (int k = 0; k < 3 && fresh.size() < n && Hands.swipe("down"); k++) {
+                List<ChatScreen.Line> more = ChatScreen.join(all, Skills.lines());
+                if (more.size() == all.size()) break;
+                all = more; fresh = ChatScreen.unread(all, n);
+            }
+            for (ChatScreen.Line x : fresh.subList(Math.max(0, fresh.size() - 15), fresh.size())) c.said.add((x.who.isEmpty() ? "" : x.who + ": ") + clean(x.text));
+            if (c.said.isEmpty() && !last.isEmpty()) c.said.add(clean(last));
+            for (ChatScreen.Line x : all) c.group |= !x.who.isEmpty();
+            int from = fresh.isEmpty() ? all.size() : all.indexOf(fresh.get(0));
             StringBuilder b = new StringBuilder();
-            for (int k = Math.max(0, lines.length - c.said.size() - 5); k < lines.length - c.said.size(); k++) b.append(clean(lines[k])).append('\n');
+            for (ChatScreen.Line x : all.subList(Math.max(0, from - 5), Math.max(0, from))) b.append(clean(x.toString())).append('\n');
             c.before = b.toString().trim();
-            c.group = box == null;                                                          // no box to type in: an announcement, or a group you can only read
-            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Unread: " + c.name + " " + n + ", read " + lines.length + " lines, new " + c.said);
+            if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Unread: " + c.name + " " + n + (c.closed ? ", nowhere to type" : "") + ", read " + all.size() + " lines, new " + c.said);
             if (!c.said.isEmpty()) out.add(c);
             Hands.back();
-            if (Hands.await(2500, Skills.SEARCH) == null) { Skills.openList(app); only = filter(); }
+            if (Hands.await(2500, Hands.in(app, Skills.SEARCH)) == null) { Skills.openList(app); only = filter(); }
         }
         return out;
     }
-    private static String name(Hands.Item row) { return row.text.split(" · ")[0].trim(); }
 
     /** everywhere: also WhatsApp's own list, for chats whose notification is gone. */
     static List<Chat> unread(String app, boolean everywhere) {
@@ -165,7 +178,7 @@ public final class Inbox extends NotificationListenerService {
         if (l.isEmpty()) throw new Refused("There was nothing to send.");
         StringBuilder q = new StringBuilder(l.size() == 1 ? "Send this to " + l.get(0).who + "?\n\u201c" + l.get(0).text + "\u201d" : "Send these " + l.size() + " replies?");
         if (l.size() > 1) for (Reply r : l) q.append("\n\n").append(r.who).append("\n\u201c").append(r.text).append('\u201d');
-        if (App.get().prefs.getBoolean("ask_send", true) && !Job.ask(q.toString(), l.size() == 1 ? "Send" : "Send all " + l.size())) return Talk.one("result", "The user said no. Nothing was sent.");
+        if (App.get().prefs.getBoolean("ask_send", true) && !Job.ask(q.toString(), l.size() == 1 ? "Send" : "Send all " + l.size())) return Talk.one("result", Job.declined() ? "The user said no. Nothing was sent." : "There was no answer, so nothing was sent.");
         List<Object> sent = new ArrayList<>(), not = new ArrayList<>();
         for (Reply r : l) {
             if (Job.stopped()) { not.add(Talk.one(r.who, "stopped before this one")); continue; }
@@ -233,6 +246,7 @@ public final class Inbox extends NotificationListenerService {
                 Map<String, Object> m = Talk.one("chats", out);
                 if (out.isEmpty()) m.put("note", "There are no unread chats.");
                 else if (out.size() >= MOST) m.put("note", "These are the first " + out.size() + ". There may be more: after these, call it again for the next ones.");
+                else if (!Boolean.TRUE.equals(a.get("everywhere")) && Hands.ready()) m.put("note", "These still have a notification. If they want every unread chat, call it again with everywhere.");
                 return m;
             }
             case "read_chat": {
@@ -257,6 +271,7 @@ public final class Inbox extends NotificationListenerService {
         Map<String, Object> m = Talk.one("who", c.name);
         m.put("app", App.get().apps.name(c.app));
         if (c.group) m.put("group", true);
+        if (c.closed) m.put("can_answer", false);
         m.put("unread", new ArrayList<Object>(c.said));
         if (!c.before.isEmpty()) m.put("before", c.before);
         return m;

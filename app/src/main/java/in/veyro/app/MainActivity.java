@@ -89,8 +89,7 @@ public final class MainActivity extends Activity implements App.OnChange {
         final String link = i.getData().toString();
         i.setData(null);
         show(4);
-        new android.app.AlertDialog.Builder(this).setTitle("Pair with your PC?").setMessage("Only continue if you just scanned the code in Veyro on your own PC, at " + android.net.Uri.parse(link).getQueryParameter("h") + ".")
-                .setPositiveButton("Pair", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { ((SettingsPage) pages[4]).pair(link, ""); } }).setNegativeButton("Cancel", null).show();
+        Ui.ask(this, "Pair with your PC?", "Only continue if you just scanned the code in Veyro on your own PC, at " + android.net.Uri.parse(link).getQueryParameter("h") + ".", "Pair", () -> ((SettingsPage) pages[4]).pair(link, ""), "Cancel", null, false);
     }
     void open(String page) { show(java.util.Arrays.asList(KEYS).indexOf(page)); }
 

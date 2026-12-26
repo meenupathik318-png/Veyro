@@ -481,6 +481,9 @@ public final class SelfTest extends Instrumentation {
     private volatile Live_ part = Live_.VOLUME;
     private enum Live_ { VOLUME, LONG, SEND, UNREAD, LOOK, NOTHING, NAME, BYE }
     private final List<String> results = java.util.Collections.synchronizedList(new ArrayList<String>()), notes = java.util.Collections.synchronizedList(new ArrayList<String>());
+    private final java.util.Set<String> once = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+    /** The pretend model does each thing once. */
+    private boolean first(String what) { return once.add(what); }
     private volatile int pictures, turns;
     private volatile String refuse = "";
     private static byte[] hum(double seconds) { int n = (int) (24000 * seconds); byte[] b = new byte[n * 2]; for (int i = 0; i < n; i++) { int v = (int) (7000 * Math.sin(i * 2 * Math.PI * 190 / 24000) * (.55 + .45 * Math.sin(i * 2 * Math.PI * 3.1 / 24000))); b[i * 2] = (byte) v; b[i * 2 + 1] = (byte) (v >> 8); } return b; }
@@ -530,6 +533,7 @@ public final class SelfTest extends Instrumentation {
         final short[] speech = java.util.Arrays.copyOf(sound("heard-english.wav"), 16000 * 3);
         final byte[] shortly = hum(1.6), long_ = hum(9);
         final boolean hands = Hands.ready();
+        once.clear();
         FakeLive fake = new FakeLive(new FakeLive.Script() {
             @Override public Object[] refuse(String key, Map<String, Object> setup) { return refuse.isEmpty() ? null : new Object[]{1007, refuse}; }
             @Override public void turn(FakeLive.Line l, double seconds) {
@@ -537,8 +541,8 @@ public final class SelfTest extends Instrumentation {
                 switch (part) {
                     case VOLUME: l.heard("Set the volume "); l.heard("to 30"); l.call("c1", "set", "what", "volume", "value", "30"); break;
                     case LONG: l.heard("Tell me a long story"); l.speak("Once upon a time there was a phone that listened. It listened so well that nobody had to say anything twice.", long_); break;
-                    case SEND: l.heard("Amritansh ko hi kya kar raha hai bhejo"); l.call("c2", "send_message", "who", "Amritansh", "text", "hi kya kar raha hai"); break;
-                    case UNREAD: l.heard("Read all my unread messages and answer them"); l.call("c3", "unread_messages", "everywhere", true); break;
+                    case SEND: l.heard("Amritansh ko hi kya kar raha hai bhejo"); if (first("send")) l.call("c2", "send_message", "who", "Amritansh", "text", "hi kya kar raha hai"); break;
+                    case UNREAD: l.heard("Read all my unread messages and answer them"); if (first("unread")) { l.call("c3", "unread_messages", "everywhere", true); l.call("c3b", "unread_messages"); } break;
                     case LOOK: l.heard("What's this?"); l.call("c5", "look"); break;
                     case NAME: l.heard("Vero, set the volume to 20"); l.call("c6", "set", "what", "volume", "value", "20"); break;
                     case BYE: l.heard("That's all, bye"); l.call("c7", "bye"); break;
@@ -549,14 +553,14 @@ public final class SelfTest extends Instrumentation {
                 String t = Json.write(r);
                 results.add(name + " " + t);
                 log.append("      < ").append(name).append(' ').append(t.length() > 300 ? t.substring(0, 300) : t).append('\n');
-                if (name.equals("unread_messages") && t.contains("Papa")) l.call("c4", "send_replies", "replies", java.util.Arrays.asList(reply("Papa", "10 minute mein call karta hoon"), reply("Rahul Test", "Yes, at 6")));
+                if (name.equals("unread_messages") && t.contains("Papa") && first("replies")) l.call("c4", "send_replies", "replies", java.util.Arrays.asList(reply("Papa", "10 minute mein call karta hoon"), reply("Rahul Test", "Yes, at 6")));
                 else if (name.equals("bye")) l.speak("Bye!", hum(.5));
                 else l.speak(name.equals("set") ? "Thirty percent." : "Okay.", shortly);
             }
             @Override public void text(FakeLive.Line l, String t) {
                 notes.add(t);
                 log.append("      < ").append(t).append('\n');
-                if (t.contains("Result of unread_messages") && t.contains("Papa")) l.call("c4", "send_replies", "replies", java.util.Arrays.asList(reply("Papa", "10 minute mein call karta hoon"), reply("Rahul Test", "Yes, at 6")));
+                if (t.contains("Result of unread_messages") && t.contains("Papa") && first("replies")) l.call("c4", "send_replies", "replies", java.util.Arrays.asList(reply("Papa", "10 minute mein call karta hoon"), reply("Rahul Test", "Yes, at 6")));
                 else l.speak("Done.", shortly);
             }
             @Override public void picture(FakeLive.Line l, byte[] j) { pictures++; lastPicture = j.length; }
@@ -580,7 +584,7 @@ public final class SelfTest extends Instrumentation {
         check("and connects", until(9000, () -> fake.line != null && Talk.busy()), "no line, talking " + Talk.busy() + ", " + Talk.trouble);
         log.append("      from tap to line: ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
         check("the key stays out of the address, the setup is whole", !fake.setups.isEmpty() && String.valueOf(fake.setups.get(0)).contains("send_message") == true && fake.keys.get(0).startsWith("live-key"), fake.setups);
-        check("offers hands only when it has them", String.valueOf(fake.setups.get(0)).contains("unread_messages") == hands && String.valueOf(fake.setups.get(0)).contains("full_version") == !hands, hands);
+        check("offers hands only when it has them", String.valueOf(fake.setups.get(0)).contains("unread_messages") && String.valueOf(fake.setups.get(0)).contains("read_chat") == hands && String.valueOf(fake.setups.get(0)).contains("full_version") == !hands, hands);
         picture("live-2-bar");
         part = Live_.VOLUME;
         t = SystemClock.elapsedRealtime();
@@ -624,13 +628,18 @@ public final class SelfTest extends Instrumentation {
             fake.line.heard("hmm let me see what it says");
             rest(1200);
             check("only a clear yes counts", Talk.on().asking(), "it went on");
+            fake.line.heard(" namaste likho pehle"); fake.line.call("c2b", "send_message", "who", "Amritansh", "text", "namaste, kya kar raha hai");
+            check("another text takes the place of the first", until(25000, () -> Talk.on() != null && Talk.on().asking() && (results + "" + notes).contains("\u201cnamaste, kya kar raha hai")), results + " " + notes);
+            picture("live-6-changed");
             fake.line.heard(" "); fake.line.speak("Shall I send it?", hum(.4)); rest(1200);
             fake.line.heard("haan "); fake.line.heard("bhej do");
-            check("a spoken yes sends it", until(20000, () -> notes.toString().contains("Sent") && notes.toString().contains("Amritansh Test")), notes);
+            check("a spoken yes sends it", until(20000, () -> notes.toString().contains("Sent \u201cnamaste, kya kar raha hai\u201d to Amritansh Test")) && !notes.toString().contains("Sent \u201chi "), notes);
+            fake.line.call("c2c", "send_message", "who", "Amritansh", "text", "Namaste, kya kar raha hai?");
+            check("and it can't go twice by mistake", until(4000, () -> results.toString().contains("sent a moment ago")) && !Talk.on().asking(), results);
 
             // unread chats, from the notifications and from the list
             until(6000, () -> !Talk.on().speaking());
-            command("am start -S -n in.veyro.standin/.Chats --es notify yes");
+            command("am start -S -n in.veyro.standin/.Chats --es notify yes --es calls yes");          // left on another of its pages
             rest(1500);
             if (android.os.Build.VERSION.SDK_INT >= 27) command("cmd notification allow_listener in.veyro.app/in.veyro.app.Inbox"); else command("settings put secure enabled_notification_listeners in.veyro.app/in.veyro.app.Inbox");
             until(8000, () -> Inbox.on());
@@ -640,7 +649,9 @@ public final class SelfTest extends Instrumentation {
             results.clear(); notes.clear();
             part = Live_.UNREAD;
             mic.say(speech);
-            check("finds the unread chats", until(60000, () -> (results + "" + notes).contains("Papa") && (results + "" + notes).contains("Rahul Test")), results + " " + notes);
+            check("finds the unread chats", until(60000, () -> (results + "" + notes).contains("\"who\":\"Papa\"") && (results + "" + notes).contains("\"who\":\"Study group\"") && (results + "" + notes).contains("\"who\":\"Rahul Test\"")), results + " " + notes);
+            check("with exactly what's unread, and by whom", (results + "" + notes).contains("\"unread\":[\"Rahul: movie chale kya 6 baje?\",\"Rahul: jaldi batao\",\"Amit: main bhi aaunga\"]") && (results + "" + notes).contains("\"unread\":[\"movie chale kya 6 baje?\"]"), results + " " + notes);
+            check("doesn't start twice", results.toString().contains("already under way"), results);
             check("leaves out codes", !(results + "" + notes).contains("482913") && !(results + "" + notes).contains("SBK-BANK"), results + " " + notes);
             check("and chats without a number on them", !(results + "" + notes).contains("Amit Test"), results + " " + notes);
             check("asks once for all replies", until(30000, () -> Talk.on() != null && Talk.on().asking()), results + " " + notes);
@@ -661,7 +672,13 @@ public final class SelfTest extends Instrumentation {
             boolean one = finger("Done");
             picture("live-7-replies");
             rest(1200);
-            check("puts the replies in, one after the other", one && finger("Done"), "no Done button");
+            check("puts the replies in, one after the other", one && until(8000, () -> Talk.on() != null && Talk.on().stepping()), results + " " + notes);
+            rest(700);
+            fake.line.heard("kaunsa button"); rest(900);
+            check("other words don't count as done", Talk.on().stepping(), "it went on");
+            fake.line.heard(" "); fake.line.speak("The one on the right.", hum(.3)); rest(900);
+            fake.line.heard("haan ho "); fake.line.heard("gaya");
+            check("saying that it's done is enough", until(4000, () -> Talk.on() != null && !Talk.on().stepping()), "still waiting");
             check("and tells the voice", until(15000, () -> (results + "" + notes).contains("Rahul Test") && (results + "" + notes).contains("sent")), results + " " + notes);
             log.append("      replies by hand: ").append(results).append(' ').append(notes).append('\n');
         }

@@ -66,6 +66,9 @@ public class LiveTest {
         // only what was meant
         for (String y : "yes|haan|haan bhej do|send it|ok send|yes, send them all|theek hai bhejo|हाँ भेज दो|जी हाँ|bhej do na|go ahead|sab ko bhej do|okay.|yes please".split("\\|")) check("yes: " + y, Boolean.TRUE.equals(Say.yes(y)), Say.yes(y));
         for (String y : "no|don't send|nahi|mat bhejo|rehne do|नहीं|cancel|wait|not now|ruko|nahi yaar|don’t".replace("’", "'").split("\\|")) check("no: " + y, Boolean.FALSE.equals(Say.yes(y)), Say.yes(y));
+        for (String y : "done|sent|I've sent it|ho gaya|bhej diya|send kar diya|kar diya|next|okay done|haan ho gaya|हो गया|भेज दिया|I pressed it|sent, next|maine bhej diya|yes|go on".split("\\|")) check("did it: " + y, Boolean.TRUE.equals(Say.did(y)), Say.did(y));
+        for (String y : "skip|skip this one|cancel|leave it|rehne do|छोड़ दो".split("\\|")) check("leave it out: " + y, Boolean.FALSE.equals(Say.did(y)), Say.did(y));
+        for (String y : "not yet|wait|ruko|bhej do|send it|you send it|kaunsa button|what does it say|nahi hua|tap done|abhi nahi|bhejo".split("\\|")) check("still at it: " + y, Say.did(y) == null, Say.did(y));
         for (String y : "yes but change hi to hello|what does it say|send it to Rahul instead|bhej do papa ko|umm|make it shorter|send money".split("\\|")) check("neither: " + y, Say.yes(y) == null, Say.yes(y));
 
         // functions to actions
