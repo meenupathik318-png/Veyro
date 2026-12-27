@@ -315,7 +315,7 @@ final class Talk implements Live.Ear {
     }
     @Override public void cut() { final Mouth m = mouth; m.cut(); ducked = 0; App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append("… "); }); }
     @Override public void over() { skip = false; mouth.done(); App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append(' '); note(); }); }
-    @Override public void dropped(List<String> ids) { gone.addAll(ids); }
+    @Override public void dropped(List<String> ids) { gone.addAll(ids); for (Relay o : open) if (!o.began && ids.contains(o.id)) open.remove(o); }      // taken back before it started: it may be asked for again
     @Override public void closed(final String kind, final String why) {
         trouble = why + " (" + live.last + ")";
         android.util.Log.w("Veyro", "Live ended: " + kind + ", " + live.last);
@@ -358,8 +358,8 @@ final class Talk implements Live.Ear {
         private final String id, name;
         private final Map<String, Object> args;
         private final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
-        private boolean answered, finished, began;
-        volatile boolean silent;
+        private boolean answered, finished;
+        volatile boolean silent, began;
         String text = "", yes = "";
         Relay(String id, String name, Map<String, Object> args) { this.id = id; this.name = name; this.args = args; }
         String words() { return (str(args, "who") + "|" + str(args, "text")).toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}\\p{M}|]+", ""); }
@@ -389,7 +389,7 @@ final class Talk implements Live.Ear {
 
         @Override public void run() {
             began = true;
-            if (gone.contains(id) || !active) return;
+            if (gone.contains(id) || !active) { open.remove(this); return; }
             try {
                 List<Act> acts = LiveTools.acts(name, args);
                 if (acts == null) { finish("That call isn't complete. Check what it needs, or ask the user.", false); return; }

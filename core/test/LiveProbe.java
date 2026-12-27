@@ -21,6 +21,8 @@ public class LiveProbe {
         Live.Ear none = new Live.Ear() { public void ready(boolean f) { System.out.println("ready"); } public void voice(byte[] p) { } public void mine(String t) { } public void guess(String t) { } public void hers(String t) { } public void cut() { } public void over() { } public void call(String i, String n, Map<String, Object> x) { } public void dropped(List<String> i) { } public void closed(String k, String w) { System.out.println("== the app would say: " + k + ", " + w); } };
         Live l = new Live(s, none);
         for (int plain = 0; plain < 4; plain++) { l.plain = plain; go("our setup, level " + plain, Collections.singletonMap("x-goog-api-key", fake), m.invoke(l, "gemini-4-live")); }
+        s.functions = LiveTools.functions(false, false, false); s.system = LiveTools.system(false, "", "", "");
+        go("the setup of the version without hands", Collections.singletonMap("x-goog-api-key", fake), m.invoke(new Live(s, none), "gemini-4-live"));
         Map<String, Object> odd = new LinkedHashMap<>(); odd.put("model", "models/gemini-4-live"); odd.put("nonsenseField", 1);
         go("a wrong setting", Collections.singletonMap("x-goog-api-key", fake), odd);
         go("no key", Collections.emptyMap(), odd);
