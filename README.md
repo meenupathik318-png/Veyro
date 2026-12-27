@@ -14,7 +14,7 @@ Talking live needs your own free Google key ([aistudio.google.com/apikey](https:
 
 ### The version with hands
 
-Veyro.apk can't tap inside other apps or read their messages. The version with hands can: it presses send in WhatsApp, taps, types and scrolls in any app, and goes through your unread chats. It uses Android's accessibility and notification access for that. In India and some other countries, Play Protect blocks every *downloaded* app that asks for those, because scam apps misuse them. Leave Play Protect on. It doesn't stop what you put on your own phone from your own PC:
+Veyro.apk can't tap inside other apps. When you ask about unread messages, it opens WhatsApp, reads the list on the screen, writes the answers and puts each one into its chat, and you press send. (For that it has to be your assistant app: Settings, first step.) The version with hands does it all by itself: it goes through your unread chats, reads them, and sends the answers after one yes. It also presses send, taps, types and scrolls in any app. It uses Android's accessibility and notification access for that. In India and some other countries, Play Protect blocks every *downloaded* app that asks for those, because scam apps misuse them. Leave Play Protect on. It doesn't stop what you put on your own phone from your own PC:
 
 1. On a Windows PC, download [Install-Veyro-from-PC.zip](https://github.com/meenupathik318-png/Veyro/raw/main/download/Install-Veyro-from-PC.zip) and double-click the file in it. Windows may ask whether you trust it: it's a short text file, and you can read it here first.
 2. It tells you what to switch on in the phone, and connects over a USB cable or Wi-Fi.

@@ -19,8 +19,8 @@ import java.util.concurrent.TimeUnit;
 
 /** Looks at everything Veyro needs on this phone, really tries the microphone and the live connection, and offers the way to put right what isn't. */
 final class Checkup {
-    static final String HANDS = "This version can't tap in other apps or read their messages, because Android stops downloaded apps that can. The version with hands goes on from your PC, once, and keeps everything:\n\n"
-            + "1. On the PC open github.com/meenupathik318-png/Veyro and download Install-Veyro-from-PC.bat\n\n"
+    static final String HANDS = "This version can't tap in other apps, because Android stops downloaded apps that can. The version with hands goes on from your PC, once, and keeps everything:\n\n"
+            + "1. On the PC open github.com/meenupathik318-png/Veyro, download Install-Veyro-from-PC.zip there and open it\n\n"
             + "2. On the phone open Settings, About phone, and tap Build number seven times. Then in Developer options switch on USB debugging\n\n"
             + "3. Connect the phone with a USB cable, double-click the file and follow it. It switches on everything Veyro needs, after asking you";
     private static final class Line { final String name; String note; final boolean ok; final String fix; final View.OnClickListener go; Line(String n, String t, boolean o, String f, View.OnClickListener g) { name = n; note = t; ok = o; fix = f; go = g; } }

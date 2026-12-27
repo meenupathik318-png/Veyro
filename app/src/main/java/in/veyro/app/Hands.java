@@ -87,6 +87,24 @@ final class Hands {
     // ---------------------------------------------------------------- looking
     static Seen look() {
         if (Web.on()) return Web.look();
+        Seen s = seen();
+        for (int i = 0; i < 3 && broken(s); i++) s = seen();
+        return s;
+    }
+    private static final Pattern STOPPED = Pattern.compile("(?i).*(?:keeps stopping|(?:has|have) stopped|stopped working|रुक गया|बंद हो गया|बार-बार बंद).*"), HANGS = Pattern.compile("(?i).*(?:isn.?t responding|not responding|जवाब नहीं दे).*");
+    /** Android's message that some other app has stopped lies on top of everything, so it's put away first. */
+    private static boolean broken(Seen s) {
+        if (!s.app.equals("android")) return false;
+        boolean stopped = false, hangs = false;
+        for (Item i : s.items) { stopped |= i.says(STOPPED); hangs |= i.says(HANGS); }
+        if (!stopped && !hangs) return false;
+        Item b = s.find(hangs ? "^(?:wait|इंतज़ार करें|इंतजार करें)$" : "^(?:close app|close|ok|ऐप्लिकेशन बंद करें|ऐप बंद करें|बंद करें|ठीक है)$");
+        if (b == null || b.node == null || !b.node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { VeyroAccess a = VeyroAccess.on; if (a == null) return false; a.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); }
+        rest(700);
+        fresh();
+        return true;
+    }
+    private static Seen seen() {
         VeyroAccess a = a();
         Seen s = new Seen();
         AccessibilityNodeInfo root = front(a, s);

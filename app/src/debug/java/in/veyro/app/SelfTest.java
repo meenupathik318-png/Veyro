@@ -667,7 +667,7 @@ public final class SelfTest extends Instrumentation {
             results.clear(); notes.clear(); pictures = 0;
             part = Live_.UNREAD;
             mic.say(speech);
-            check("looks at the list of chats", until(30000, () -> results.toString().contains("chats_on_the_screen") && results.toString().contains("Rahul Test")), results + " " + notes);
+            check("looks at the list of chats", until(30000, () -> (results + "" + notes).contains("chats_on_the_screen") && (results + "" + notes).contains("Rahul Test")), results + " " + notes);
             check("the picture isn't in the words", !results.toString().contains("jpeg") && pictures > 0, pictures);
             boolean one = finger("Done");
             picture("live-7-replies");
