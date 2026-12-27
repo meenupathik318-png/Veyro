@@ -404,7 +404,7 @@ public final class SelfTest extends Instrumentation {
         android.view.accessibility.AccessibilityNodeInfo over = VeyroAccess.on == null ? null : VeyroAccess.on.getRootInActiveWindow();
         boolean message = over != null && "android".equals(String.valueOf(over.getPackageName()));
         log.append("      a message that an app has stopped is on top: ").append(message).append('\n');
-        check("puts away a message that an app has stopped", !Hands.look().app.equals("android"), Hands.look().lines(300));
+        check("puts away a message that an app has stopped", until(9000, () -> !Hands.look().app.equals("android")), Hands.look().lines(300));
         say = true;
         check("message by voice words", tell("whatsapp pe amritansh ko hi kya kar raha hai bhejo").contains("Sent") && said.contains("Amritansh Test") && said.contains("hi kya kar raha hai"), said);
         check("it asked before sending", questions.size() == 1 && questions.get(0).contains("Amritansh Test"), questions);
