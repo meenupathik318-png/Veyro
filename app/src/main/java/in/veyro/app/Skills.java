@@ -42,7 +42,9 @@ final class Skills {
     private static void halted() { if (Job.stopped()) throw new Refused("Stopped."); }
     static void blockedCheck(String pkg) { if (App.get().focus.isAppBlocked(pkg)) throw new Refused(App.get().apps.name(pkg) + " is blocked until this focus block ends."); }
 
-    static boolean hasChat() { if (chatApp != null) return true; for (String p : WHATSAPP) if (App.get().apps.all().containsKey(p)) return true; return false; }
+    static boolean hasChat() { return !chats().isEmpty(); }
+    /** The WhatsApps on this phone. */
+    static List<String> chats() { List<String> l = new java.util.ArrayList<>(); if (chatApp != null) l.add(chatApp); else for (String p : WHATSAPP) if (App.get().apps.all().containsKey(p)) l.add(p); return l; }
     private static volatile boolean business;
     static String chatApp() {
         if (chatApp != null) return chatApp;

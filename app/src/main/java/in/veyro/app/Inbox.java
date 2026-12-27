@@ -48,7 +48,7 @@ public final class Inbox extends NotificationListenerService {
 
     // ---------------------------------------------------------------- reading
     /** What's waiting in the notifications, oldest first. */
-    private static List<Chat> waiting(String app) {
+    private static List<Chat> waiting() {
         Inbox a = me;
         Map<String, Chat> out = new LinkedHashMap<>();
         StatusBarNotification[] all;
@@ -58,7 +58,7 @@ public final class Inbox extends NotificationListenerService {
         for (StatusBarNotification s : all) {
             Notification n = s.getNotification();
             Bundle e = n.extras;
-            if (!APPS.contains(s.getPackageName()) || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0 || (!app.isEmpty() && !s.getPackageName().equals(app))) continue;
+            if (!APPS.contains(s.getPackageName()) || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) continue;
             Chat c = new Chat();
             c.app = s.getPackageName();
             CharSequence title = e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE);
@@ -154,13 +154,21 @@ public final class Inbox extends NotificationListenerService {
 
     /** everywhere: also WhatsApp's own list, for chats whose notification is gone. */
     static List<Chat> unread(String app, boolean everywhere) {
-        String pkg = app.isEmpty() ? "" : app.toLowerCase().contains("business") ? Skills.WHATSAPP[1] : app.equalsIgnoreCase("whatsapp") ? Skills.chatApp() : App.get().apps.find(app);
-        List<Chat> l = waiting(pkg == null ? "" : pkg);
-        if ((l.isEmpty() || everywhere) && Hands.ready() && Skills.hasChat() && (pkg == null || pkg.isEmpty() || pkg.equals(Skills.chatApp()))) {
+        String name = app.toLowerCase(java.util.Locale.ROOT);
+        Set<String> want = new HashSet<>();                                                // empty: every message app
+        if (name.contains("business")) want.add(Skills.WHATSAPP[1]);
+        else if (name.contains("whatsapp")) want.addAll(Skills.chats());                   // both, when there are two on the phone
+        else if (!name.isEmpty()) { String p = App.get().apps.find(app); if (p != null) want.add(p); }
+        List<Chat> l = new ArrayList<>();
+        for (Chat c : waiting()) if (want.isEmpty() || want.contains(c.app)) l.add(c);
+        Refused bad = null;
+        if ((l.isEmpty() || everywhere) && Hands.ready()) for (String p : Skills.chats()) {
+            if (!want.isEmpty() && !want.contains(p)) continue;
             Set<String> had = new HashSet<>();
-            for (Chat c : l) if (c.app.equals(Skills.chatApp())) had.add(c.name);
-            l.addAll(through(Skills.chatApp(), had));
+            for (Chat c : l) if (c.app.equals(p)) had.add(c.name);
+            try { l.addAll(through(p, had)); } catch (Refused e) { if (Job.stopped()) throw e; bad = e; }
         }
+        if (l.isEmpty() && bad != null) throw bad;
         if (l.isEmpty() && me == null && !Hands.ready()) throw new Refused(Doer.NEEDS);
         found = l;
         return l;
@@ -209,9 +217,9 @@ public final class Inbox extends NotificationListenerService {
     // ---------------------------------------------------------------- the main download: no access to other apps, so it looks at the list the way you do
     private static boolean plain() { return !Hands.ready() && me == null; }
     /** WhatsApp's list of chats, looked at once. */
-    private static Eyes.Sight list() {
+    private static Eyes.Sight list(String app) {
         if (!Eyes.able()) throw new Refused("To see your chats, I have to be your phone's assistant app. Open Veyro, then Settings, and choose me there.");
-        Skills.launch(Skills.chatApp());
+        Skills.launch(app.toLowerCase(java.util.Locale.ROOT).contains("business") && Skills.chats().contains(Skills.WHATSAPP[1]) ? Skills.WHATSAPP[1] : Skills.chatApp());
         Hands.rest(1900);
         return Eyes.look(true);
     }
@@ -234,7 +242,7 @@ public final class Inbox extends NotificationListenerService {
     static Object live(String name, Map<String, Object> a) {
         if (plain() && name.equals("unread_messages")) {
             if (!Eyes.able()) { Eyes.ask(); return Talk.one("status", "Android is asking them to allow seeing the screen. Tell them to choose the whole screen, and call this again when the phone says that it's allowed."); }
-            Eyes.Sight e = list();
+            Eyes.Sight e = list(Talk.str(a, "app"));
             Map<String, Object> m = Talk.one("chats_on_the_screen", e.words.isEmpty() ? "Read them off the picture." : e.words);
             if (e.jpeg != null) { m.put("jpeg", e.jpeg); m.put("picture", "It was just sent to you."); }
             return m;
@@ -279,7 +287,7 @@ public final class Inbox extends NotificationListenerService {
 
     /** The same without the live voice: read them all, write the answers, send them after one yes. hint: what you'd like said. */
     static String answerAll(String app, String hint) {
-        List<Chat> l = plain() ? read(list()) : unread(app, true);
+        List<Chat> l = plain() ? read(list(app)) : unread(app, true);
         if (l.isEmpty()) return "You have no unread messages.";
         StringBuilder b = new StringBuilder();
         for (Chat c : l) b.append("CHAT ").append(c.name).append(c.group ? " (group)" : "").append(c.before.isEmpty() ? "" : "\nearlier:\n" + c.before).append("\nunread:\n").append(String.join("\n", c.said)).append("\n\n");
@@ -322,7 +330,7 @@ public final class Inbox extends NotificationListenerService {
     static List<String> names(List<Chat> l) { List<String> n = new ArrayList<>(); for (Chat c : l) n.add(c.name); return n; }
     /** Read out, without answering. */
     static String tell(String app) {
-        List<Chat> l = plain() ? read(list()) : unread(app, true);
+        List<Chat> l = plain() ? read(list(app)) : unread(app, true);
         if (l.isEmpty()) return "You have no unread messages.";
         StringBuilder b = new StringBuilder();
         for (Chat c : l) { List<String> s = c.said.subList(Math.max(0, c.said.size() - 3), c.said.size()); b.append(c.name).append(": ").append(String.join(". ", s)).append(c.said.size() > 3 ? " (and " + (c.said.size() - 3) + " more)" : "").append(". "); if (b.length() > 900) break; }

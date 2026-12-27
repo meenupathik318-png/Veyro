@@ -399,6 +399,12 @@ public final class SelfTest extends Instrumentation {
         if (!Hands.ready()) return;
         limit = 60;
         Skills.chatApp = "in.veyro.standin";
+        command("settings put global show_first_crash_dialog 1");
+        for (int i = 0; i < 2; i++) { command("am start -W -n in.veyro.standin/.Chats"); rest(800); command("am crash in.veyro.standin"); rest(1800); }
+        android.view.accessibility.AccessibilityNodeInfo over = VeyroAccess.on == null ? null : VeyroAccess.on.getRootInActiveWindow();
+        boolean message = over != null && "android".equals(String.valueOf(over.getPackageName()));
+        log.append("      a message that an app has stopped is on top: ").append(message).append('\n');
+        check("puts away a message that an app has stopped", !Hands.look().app.equals("android"), Hands.look().lines(300));
         say = true;
         check("message by voice words", tell("whatsapp pe amritansh ko hi kya kar raha hai bhejo").contains("Sent") && said.contains("Amritansh Test") && said.contains("hi kya kar raha hai"), said);
         check("it asked before sending", questions.size() == 1 && questions.get(0).contains("Amritansh Test"), questions);
