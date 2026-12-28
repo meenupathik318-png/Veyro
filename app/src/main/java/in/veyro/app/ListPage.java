@@ -78,7 +78,7 @@ final class ListPage extends MainActivity.Page {
                 none("Say \u201cI have a doubt: why is the sky blue?\u201d at any time, also in the middle of a focus round. It waits here until you have time.");
                 break;
             case "homework":
-                for (final Study.Homework h : s.homework()) Rows.add(list, Rows.with(a, R.drawable.ic_list, h.due != 0 && h.due <= s.today() + 1 ? Ui.ROSE : Ui.SKY, Learn.line(h), h.due == 0 ? "No day set" : "Due " + s.when(h.due), null, R.drawable.ic_check, "Done: " + h.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didHomework(h.id, true); }));
+                for (final Study.Homework h : s.homework()) Rows.add(list, Rows.with(a, R.drawable.ic_list, h.due != 0 && h.due <= s.today() + 1 ? Ui.ROSE : Ui.SKY, Learn.name(h), h.due == 0 ? "No day set" : "Due " + s.when(h.due), null, R.drawable.ic_check, "Done: " + h.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didHomework(h.id, true); }));
                 none("Say \u201cmaths homework page 42, due tomorrow\u201d. You get a reminder the evening before.");
                 break;
             case "exams": exams(s); break;

@@ -146,7 +146,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
             if (!five.isEmpty()) l.add(new Object[]{R.drawable.ic_cards, Ui.AMBER, five.size() + (five.size() == 1 ? " question" : " questions") + " for today", Doer.join(new java.util.ArrayList<>(decks)) + ", about 2 minutes", (Runnable) () -> StudyPage.quiz(a, "", true)});
         }
         List<in.veyro.core.Study.Homework> h = st.homework();
-        if (!h.isEmpty()) l.add(new Object[]{R.drawable.ic_list, Ui.SKY, Learn.line(h.get(0)), (h.get(0).due == 0 ? "Homework" : "Due " + st.when(h.get(0).due)) + (h.size() > 1 ? ", " + (h.size() - 1) + " more" : ""), (Runnable) () -> a.open("homework")});
+        if (!h.isEmpty()) l.add(new Object[]{R.drawable.ic_list, Ui.SKY, Learn.name(h.get(0)), (h.get(0).due == 0 ? "Homework" : "Due " + st.when(h.get(0).due)) + (h.size() > 1 ? ", " + (h.size() - 1) + " more" : ""), (Runnable) () -> a.open("homework")});
         List<in.veyro.core.Study.Exam> e = st.exams();
         if (!e.isEmpty()) { String today = "Tap to see the plan"; for (in.veyro.core.Study.Step x : st.plan()) if (x.day == st.today()) { today = "Today: " + x.what + ", " + x.minutes + " min"; break; } l.add(new Object[]{R.drawable.ic_calendar, Ui.ROSE, e.get(0).subject + " exam " + st.when(e.get(0).day), today, (Runnable) () -> a.open("exams")}); }
         String[][] more = {{"I want to study", "Start a focus round, and close what distracts you"}, {"Turn my notes into questions", "From a photo, a text or just a topic"}, {"What's on my screen?", "Ask about anything you're looking at"}, {"Message mummy that I'll be late", "Written for you, sent after your yes"}};

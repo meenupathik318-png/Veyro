@@ -56,12 +56,13 @@ final class Learn {
         return Doer.join(n);
     }
     /** "Maths, page 42", but "Maths, NCERT page 42". */
-    static String line(Study.Homework h) {
+    static String name(Study.Homework h) {
         String w = h.what;
         if (h.subject.isEmpty()) return w;
         if (w.length() > 1 && Character.isLowerCase(w.charAt(1))) w = w.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + w.substring(1);
         return h.subject + ", " + w;
     }
+    static String line(Study.Homework h) { return name(h) + (h.due == 0 ? "" : ", due " + App.get().study.when(h.due)); }
 
     // ---------------------------------------------------------------- doing it
     private static String s(Map<String, Object> a, String k) { Object v = a.get(k); return v == null ? "" : v instanceof Double && (Double) v == Math.rint((Double) v) ? String.valueOf(((Double) v).longValue()) : String.valueOf(v).trim(); }
