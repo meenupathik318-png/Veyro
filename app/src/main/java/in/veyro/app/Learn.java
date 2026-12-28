@@ -55,7 +55,13 @@ final class Learn {
         if (n.size() > most + 1) { int more = n.size() - most; n = new ArrayList<>(n.subList(0, most)); n.add(more + " more"); }
         return Doer.join(n);
     }
-    static String line(Study.Homework h) { return (h.subject.isEmpty() ? "" : h.subject + ", ") + (h.subject.isEmpty() ? h.what : h.what.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + h.what.substring(1)) + (h.due == 0 ? "" : ", due " + App.get().study.when(h.due)); }
+    /** "Maths, page 42", but "Maths, NCERT page 42". */
+    static String line(Study.Homework h) {
+        String w = h.what;
+        if (h.subject.isEmpty()) return w;
+        if (w.length() > 1 && Character.isLowerCase(w.charAt(1))) w = w.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + w.substring(1);
+        return h.subject + ", " + w;
+    }
 
     // ---------------------------------------------------------------- doing it
     private static String s(Map<String, Object> a, String k) { Object v = a.get(k); return v == null ? "" : v instanceof Double && (Double) v == Math.rint((Double) v) ? String.valueOf(((Double) v).longValue()) : String.valueOf(v).trim(); }

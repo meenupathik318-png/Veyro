@@ -18,6 +18,7 @@ public class LiveProbe {
         String fake = "AIzaSyD-0000000000000000000000000000000";
         Live.Setup s = new Live.Setup(); s.key = fake; s.system = "You are Veyro"; s.voice = "Fola"; s.words.add("Treatflix"); s.languages.add("en-IN"); s.languages.add("hi-IN"); s.functions = LiveTools.functions(true, true, true);
         java.lang.reflect.Method m = Live.class.getDeclaredMethod("setup", String.class); m.setAccessible(true);
+        System.out.println("functions: " + s.functions.size() + ", " + Json.write(s.functions).length() + " characters");      // 0.6 has many more than 0.5
         Live.Ear none = new Live.Ear() { public void ready(boolean f) { System.out.println("ready"); } public void voice(byte[] p) { } public void mine(String t) { } public void guess(String t) { } public void hers(String t) { } public void cut() { } public void over() { } public void call(String i, String n, Map<String, Object> x) { } public void dropped(List<String> i) { } public void closed(String k, String w) { System.out.println("== the app would say: " + k + ", " + w); } };
         Live l = new Live(s, none);
         for (int plain = 0; plain < 4; plain++) { l.plain = plain; go("our setup, level " + plain, Collections.singletonMap("x-goog-api-key", fake), m.invoke(l, "gemini-4-live")); }

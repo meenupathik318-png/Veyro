@@ -4,6 +4,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import in.veyro.core.Refused;
+import in.veyro.core.Room;
 import in.veyro.core.Study;
 import java.util.Arrays;
 import java.util.List;
@@ -77,12 +78,12 @@ final class ListPage extends MainActivity.Page {
                 none("Say \u201cI have a doubt: why is the sky blue?\u201d at any time, also in the middle of a focus round. It waits here until you have time.");
                 break;
             case "homework":
-                for (final Study.Homework h : s.homework()) Rows.add(list, Rows.with(a, R.drawable.ic_list, h.due != 0 && h.due <= s.today() + 1 ? Ui.ROSE : Ui.SKY, (h.subject.isEmpty() ? "" : h.subject + ", ") + h.what, h.due == 0 ? "No day set" : "Due " + s.when(h.due), null, R.drawable.ic_check, "Done: " + h.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didHomework(h.id, true); }));
+                for (final Study.Homework h : s.homework()) Rows.add(list, Rows.with(a, R.drawable.ic_list, h.due != 0 && h.due <= s.today() + 1 ? Ui.ROSE : Ui.SKY, Learn.line(h), h.due == 0 ? "No day set" : "Due " + s.when(h.due), null, R.drawable.ic_check, "Done: " + h.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didHomework(h.id, true); }));
                 none("Say \u201cmaths homework page 42, due tomorrow\u201d. You get a reminder the evening before.");
                 break;
             case "exams": exams(s); break;
             case "friends":
-                for (final in.veyro.core.Room.Friend f : App.get().room.friends()) Rows.add(list, Rows.with(a, R.drawable.ic_user, f.meToday && f.themToday ? Ui.GREEN : Ui.SKY, f.name.isEmpty() ? "Waiting for " + in.veyro.core.Room.pretty(f.code) : f.name, (f.streak == 0 ? "No streak yet" : f.streak + (f.streak == 1 ? " day" : " days in a row")) + (f.meToday && f.themToday ? ", both done today" : f.themToday ? ", waiting for you today" : f.meToday ? ", you're done today" : ""), v -> together(f.code), R.drawable.ic_close, "Remove " + f.name, v -> { App.get().room.forget(f.code); refresh(); }));
+                for (final Room.Friend f : App.get().room.friends()) Rows.add(list, Rows.with(a, R.drawable.ic_user, f.meToday && f.themToday ? Ui.GREEN : Ui.SKY, f.name.isEmpty() ? "Waiting for " + Room.pretty(f.code) : f.name, (f.streak == 0 ? "No streak yet" : f.streak + (f.streak == 1 ? " day" : " days in a row")) + (f.meToday && f.themToday ? ", both done today" : f.themToday ? ", waiting for you today" : f.meToday ? ", you're done today" : ""), v -> together(f.code), R.drawable.ic_close, "Remove " + f.name, v -> { App.get().room.forget(f.code); refresh(); }));
                 none("Start a round and send the invitation. Your friend says the code to their Veyro, and both phones run the same timer. When both finish, your streak grows.\n\nThe phones leave each other encrypted notes on ntfy.sh, a free public message board. Only the two of you can read them.");
                 break;
             default:
