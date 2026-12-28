@@ -33,7 +33,7 @@ Veyro.apk can't tap inside other apps. When you ask about unread messages, it op
 
 With another computer: `adb install -r Veyro-full.apk`, then `adb push veyro-setup.sh /data/local/tmp/ && adb shell sh /data/local/tmp/veyro-setup.sh`. Both files are in [download](download).
 
-If Android says "Restricted setting" when you switch something on by hand: open App info for Veyro, tap the three dots at the top, then *Allow restricted settings*. That entry appears after you've tried the switch once.
+If Android says "Restricted setting" when you switch something on by hand: open App info for Veyro, tap the three dots at the top, then *Allow restricted settings*. That entry appears after you've tried the switch once. Android 13 and 14 do this for accessibility and notifications, Android 15 and later also for *Display over other apps* and *Usage access*. Veyro notices when you come back without the switch and shows you these steps.
 
 ## What it's allowed to do
 

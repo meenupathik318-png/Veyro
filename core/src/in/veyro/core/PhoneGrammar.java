@@ -19,6 +19,7 @@ final class PhoneGrammar {
             DND = Text.p("^(?:turn|switch) (on|off) (?:do not disturb|dnd|silent mode)$|^(?:do not disturb|dnd)(?: (on|off))?$"),
             NOTIF = Text.p("^(?:read|check|show|what are|any)(?: me)?(?: my| the)?(?: new| latest)? notifications$|^(?:what did i miss|any(?: new)? messages)$"),
             PANEL = Text.p("^(?:turn (?:on|off)|open|switch (?:on|off)|connect(?: to)?)(?: the| my)? (wi-?fi|bluetooth|mobile data|hotspot|location|airplane mode)(?: settings)?$"),
+            REFUSED = Text.p("^(?:it |android |the phone |the switch )?(?:says?|said|shows?|is|it's)?(?: that)?(?: it'?s)?(?: a)? ?restricted settings?.*$|^(?:how (?:do|can) i |please )?allow restricted settings?$"),
             BACK = Text.p("^(?:go |press |tap )?back(?: button)?$|^(?:peeche|piche|pichhe|wapas) (?:jao|jaao|chalo|karo)$"),
             TAP_HI = Text.p("^(.{2,40}?) (?:par|pe|ko|button) (?:tap|click|press|dabao|dabaao)(?: karo| kar do| kardo)?$|^(.{2,40}?) (?:dabao|dabaao|daba do)$"),
             SCROLL_HI = Text.p("^(?:thoda |zara )?(neeche|niche|nichey|upar|up|down)(?: ki taraf)? scroll(?: karo| kar do| kardo)?$|^scroll (neeche|niche|upar)(?: karo| kar do)?$"),
@@ -73,6 +74,7 @@ final class PhoneGrammar {
         }
         if ((m = DND.matcher(t)).matches()) return new Act("do_not_disturb", "on", !"off".equalsIgnoreCase(Rx.first(m)));
         if (NOTIF.matcher(t).matches()) return new Act("read_notifications");
+        if (REFUSED.matcher(t).matches()) return new Act("open_panel", "what", "restricted");
         if ((m = PANEL.matcher(t)).matches()) return new Act("open_panel", "what", m.group(1).toLowerCase().replace("-", ""));
         if (BACK.matcher(t).matches()) return new Act("phone_key", "key", "back");
         if ((m = SHORTS.matcher(t)).matches()) { Integer n = m.group(1) == null ? null : m.group(1).matches("\\d+") ? Integer.valueOf(m.group(1)) : Text.number(m.group(1).toLowerCase().replace("do", "two").replace("teen", "three")); return n == null || n < 1 ? new Act("watch_shorts") : new Act("watch_shorts", "count", Math.min(15, n)); }

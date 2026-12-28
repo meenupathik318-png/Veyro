@@ -16,8 +16,9 @@ final class Klass {
     static final String NAME = "Class";
     static String start(int minutes) {
         FocusEngine.Status s = App.get().focus.start(Math.max(5, Math.min(480, minutes)), null, Arrays.asList(NAME));
-        String closed = Learn.closed();
-        return "Class mode for " + FocusEngine.mins(s.total) + ". Your phone is quiet" + (closed.isEmpty() ? "" : ", and " + closed + (closed.contains(",") || closed.contains(" and ") ? " are" : " is") + " closed") + "." + Doer.blockNote(App.get());
+        String closed = Learn.closed(), quiet = App.get().getSystemService(NotificationManager.class).isNotificationPolicyAccessGranted() ? "Your phone is quiet" : App.get().getSystemService(AudioManager.class).getRingerMode() != AudioManager.RINGER_MODE_NORMAL ? "Your phone won't ring" : "";
+        if (!closed.isEmpty()) quiet += (quiet.isEmpty() ? "" : ", and ") + closed + (closed.contains(",") || closed.contains(" and ") ? " are" : " is") + " closed";
+        return "Class mode for " + FocusEngine.mins(s.total) + "." + (quiet.isEmpty() ? "" : " " + quiet + ".") + Doer.blockNote(App.get());
     }
     /** days like 0,1,2 with Monday 0. */
     static String weekly(String days, String from, String until) {
@@ -37,7 +38,7 @@ final class Klass {
         for (java.util.Map<String, Object> t : a.focus.status().tasks) mine |= NAME.equals(t.get("text"));
         if (event.equals("started") && mine) {
             a.prefs.edit().putInt("class_ringer", m.getRingerMode()).putInt("class_filter", n.getCurrentInterruptionFilter()).apply();
-            try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); else if (m.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) m.setRingerMode(AudioManager.RINGER_MODE_VIBRATE); } catch (SecurityException ignored) { }
+            try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); else if (m.getRingerMode() == AudioManager.RINGER_MODE_NORMAL && c.getSystemService(android.os.Vibrator.class).hasVibrator()) m.setRingerMode(AudioManager.RINGER_MODE_VIBRATE); } catch (SecurityException ignored) { }
         } else if ((event.equals("completed") || event.equals("ended")) && a.prefs.contains("class_ringer")) {
             try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(Math.max(1, a.prefs.getInt("class_filter", 1))); else if (m.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE) m.setRingerMode(a.prefs.getInt("class_ringer", AudioManager.RINGER_MODE_NORMAL)); } catch (SecurityException | IllegalArgumentException ignored) { }
             a.prefs.edit().remove("class_ringer").remove("class_filter").apply();

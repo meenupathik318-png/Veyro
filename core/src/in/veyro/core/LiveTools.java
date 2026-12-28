@@ -15,7 +15,7 @@ public final class LiveTools {
             "*|open_app|name:text|Open an app", "*|open_site|site:text|Open a website by name or address in the user's browser",
             "*|search|query:text,where?:google/youtube/maps/images/amazon/flipkart/wikipedia/spotify|Show search results on the screen. When they only want to know something, answer it yourself instead",
             "*|play|query:text|Play a song or video on YouTube", "*|reels|count?:int|Open YouTube Shorts (reels) and scroll through that many", "*|media|action:play_pause/next/previous|Control what's playing",
-            "*|set|what:volume/brightness/torch/sound/do_not_disturb/wifi/bluetooth/mobile_data/location/airplane_mode,value:text|Change a phone setting. value: 0 to 100, up, down, on or off",
+            "*|set|what:volume/brightness/torch/sound/do_not_disturb/wifi/bluetooth/mobile_data/location/airplane_mode/restricted_setting,value:text|Change a phone setting. value: 0 to 100, up, down, on or off",
             "*|alarm|at:text|Alarm at 24-hour HH:MM", "*|timer|seconds:int,label?:text|Kitchen timer in the phone's clock app, for cooking, sport or waiting. Never for studying, working or a focus timer: that's focus", "*|remind|about:text,at?:text,in_seconds?:int|Reminder. at: a clock time as HH:MM in 24 hours, with the date in front for another day, like 2026-12-28 18:00. in_seconds: for things like in ten minutes",
             "*|call|who:text|Open the dialer for a contact; the user presses call",
             "*|send_message|who:text,text:text,app?:whatsapp/whatsapp business/sms|Message one person. text is exactly what they want said, in their words and language, nothing added. The phone itself shows it and asks them before it goes out",
@@ -145,6 +145,7 @@ public final class LiveTools {
                     case "sound": return act("set_mute", "muted", off);
                     case "do_not_disturb": return act("do_not_disturb", "on", !off);
                     case "wifi": case "bluetooth": case "mobile_data": case "location": case "airplane_mode": return act("open_panel", "what", what.replace('_', ' '));
+                    case "restricted_setting": return act("open_panel", "what", "restricted");
                     default: return null;
                 }
             }

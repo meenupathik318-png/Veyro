@@ -44,6 +44,7 @@ final class Learn {
         if (!e.isEmpty()) b.append("\nNext exam: ").append(e.get(0).subject).append(' ').append(s.when(e.get(0).day)).append('.');
         String c = closed();
         b.append(c.isEmpty() ? "\nNo apps are set to close during focus yet." : "\nClosed during focus: " + c + ".");
+        if (!Permit.blocking(App.get())) b.append("\nBlocking needs switches in Android's settings that are still off. The function that blocks opens the page by itself.").append(Permit.strict(Permit.USAGE) ? " If they say that Android refuses the switch or shows \u201cRestricted setting\u201d, call set with restricted_setting: it opens Veyro's App info. " + Permit.HOW + " Then they come back." : "");
         return b.toString();
     }
     static void mode(String kind, String about) { mode = kind.equals("off") ? "" : kind; topic = about; until = System.currentTimeMillis() + 40 * 60_000L; }

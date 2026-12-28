@@ -64,7 +64,7 @@ final class BlockPage extends MainActivity.Page {
         setup.addView(Ui.title(a, "Allow blocking"));
         if (!see) {
             setup.addView(Ui.text(a, "Usage access lets Veyro see which app is open. That information never leaves this phone.", 15, Ui.MUTED, false), Ui.wide(a, 6));
-            setup.addView(Ui.button(a, "Allow usage access", true, new View.OnClickListener() { @Override public void onClick(View v) { a.startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); } }), Ui.wide(a, 10));
+            setup.addView(Ui.button(a, "Allow usage access", true, new View.OnClickListener() { @Override public void onClick(View v) { Permit.go(a, Permit.USAGE); } }), Ui.wide(a, 10));
         }
         if (!over) {
             setup.addView(Ui.text(a, "Display over other apps lets Veyro cover a blocked app, and show the floating timer.", 15, Ui.MUTED, false), Ui.wide(a, 14));
@@ -89,7 +89,7 @@ final class BlockPage extends MainActivity.Page {
         section("Distracting", order, blocked);
         section("Other apps", rest, blocked);
     }
-    static void overlay(MainActivity a) { a.startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.getPackageName()))); }
+    static void overlay(MainActivity a) { Permit.go(a, Permit.OVERLAY); }
 
     private void section(String name, List<String> apps, List<String> blocked) {
         if (apps.isEmpty()) return;

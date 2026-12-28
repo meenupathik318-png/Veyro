@@ -9,7 +9,7 @@ import java.util.List;
 /** Studying with a friend on another phone: one starts and sends a code, the other joins, and both run the same round. */
 final class Mate {
     private Mate() {}
-    private static long asked;
+    private static long asked, checked;
     private static final java.util.Set<String> told = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
     static String mine() { String n = App.get().name(); return n.isEmpty() ? "Your friend" : n; }
 
@@ -31,10 +31,11 @@ final class Mate {
         App a = App.get();
         String code = Room.find(words);
         if (code.isEmpty()) throw new Refused("I need the code from your friend. It has eight letters and numbers, like K7MP-Q2XA.");
-        List<Room.Note> l;
-        try { l = a.room.hear(code); } catch (IOException e) { throw new Refused("I can't reach the internet right now."); }
         Room.Note round = null;
-        for (Room.Note n : l) if (n.kind.equals("start")) round = n;
+        for (int i = 0; i < 3 && round == null; i++) {
+            if (i > 0) Hands.rest(2500);                                                   // a note takes a moment to show up on the board
+            try { for (Room.Note n : a.room.hear(code)) if (n.kind.equals("start")) round = n; } catch (IOException e) { if (i == 2) throw new Refused("I can't reach the internet right now."); }
+        }
         if (round == null) throw new Refused("I couldn't find a round for " + Room.pretty(code) + ". Check the code, or ask your friend to start again.");
         long left = round.at + round.minutes * 60_000L - System.currentTimeMillis();
         String who = round.name.isEmpty() ? "Your friend" : round.name;
@@ -60,6 +61,17 @@ final class Mate {
             String who = n.name.isEmpty() ? "Your friend" : n.name, t = n.kind.equals("join") ? who + " is studying with you now." : n.kind.equals("done") ? who + " finished " + n.minutes + " minutes." : "";
             if (!t.isEmpty()) App.MAIN.post(() -> { android.widget.Toast.makeText(App.get(), t, android.widget.Toast.LENGTH_LONG).show(); App.get().tell(); });
         }
+    }
+    /** Your friend finished later than you: the day still counts for both. Looked up when you open Veyro, at most every five minutes. */
+    static void late() {
+        final App a = App.get();
+        final long now = System.currentTimeMillis();
+        if (now - checked < 300_000) return;
+        final java.util.ArrayList<String> l = new java.util.ArrayList<>();
+        for (Room.Friend f : a.room.friends()) if (now - f.last < 14 * 3_600_000L && !(f.meToday && f.themToday)) l.add(f.code);
+        if (l.isEmpty()) return;
+        checked = now;
+        App.WORK.execute(() -> { try { for (String c : l) a.room.hear(c); a.tell(); } catch (IOException ignored) { } });
     }
     /** Called for everything that happens to the timer. */
     static void onFocus(String event) {

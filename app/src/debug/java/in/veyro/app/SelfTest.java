@@ -357,6 +357,13 @@ public final class SelfTest extends Instrumentation {
             rest(1500);
             picture("permit");
             runOnMainSync(() -> Companion.shut());
+            if (android.os.Build.VERSION.SDK_INT >= 35) {                                  // you come back without it: new Androids refuse it once
+                App.open(app, "home");
+                check("knows why Android refused the switch", until(8000, () -> Permit.help != null && Permit.help.isShowing()), "no help");
+                rest(800);
+                picture("refused");
+                runOnMainSync(() -> { if (Permit.help != null) Permit.help.dismiss(); });
+            }
             command("appops set in.veyro.app GET_USAGE_STATS allow");
             command("appops set in.veyro.app android:get_usage_stats allow");
             check("and notices that it's on", until(9000, () -> Companion.canSeeApps(app) && Companion.open()), Companion.canSeeApps(app) + " " + Companion.open());
@@ -498,6 +505,7 @@ public final class SelfTest extends Instrumentation {
         // limits
         check("reels have to be earned", tell("earn my reels").contains("25 minutes of study") && app.limits.earns(), said);
         if (app.apps.all().containsKey(Skills.YT) && !Hands.ready()) {
+            command("pm grant " + Skills.YT + " android.permission.POST_NOTIFICATIONS");    // or its own question is in front the first time
             command("input keyevent KEYCODE_HOME");
             rest(800);
             getTargetContext().startActivity(getTargetContext().getPackageManager().getLaunchIntentForPackage(Skills.YT).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -541,8 +549,7 @@ public final class SelfTest extends Instrumentation {
                 t = tell("join " + in.veyro.core.Room.pretty(code));
                 check("joining a friend's round", t.contains("studying with Rahul: 35 minutes") && app.focus.status().active && Math.abs(app.focus.status().left - 2100) < 90, t);
                 app.room.done(code); other.tell(code, "done", "Rahul", 40, System.currentTimeMillis());
-                rest(1500);
-                app.room.hear(code);
+                for (int i = 0; i < 8 && (app.room.friends().isEmpty() || app.room.friends().get(0).streak != 1); i++) { rest(1500); app.room.hear(code); }
                 check("one day together", app.room.friends().get(0).streak == 1 && app.room.friends().get(0).name.equals("Rahul"), app.room.friends().get(0).streak);
                 front(); page("friends");
             } catch (java.io.IOException e) { log.append("      the message board didn't answer: ").append(e).append('\n'); }

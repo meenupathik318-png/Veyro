@@ -137,7 +137,7 @@ final class SettingsPage extends MainActivity.Page {
     static int stepsLeft(android.content.Context c) {
         App app = App.get();
         return (app.cloud.configured() ? 0 : 1) + (Voice.allowed(c) ? 0 : 1) + (VeyroAccess.declared(c) ? VeyroAccess.enabled(c) ? 0 : 1 : Assistant.chosen(c) ? 0 : 1) + (app.ready() && Overlay.allowed(c) ? 0 : 1)
-                + (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0 ? 0 : 1) + (Maker.mayOpen(c) ? 0 : 1) + (!Inbox.declared() || Inbox.allowed(c) ? 0 : 1) + (!app.ready() || Maker.steady(c) ? 0 : 1);
+                + (Companion.canSeeApps(c) ? 0 : 1) + (c.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == 0 ? 0 : 1) + (Maker.mayOpen(c) ? 0 : 1) + (!Inbox.declared() || Inbox.allowed(c) ? 0 : 1) + (!app.ready() || Maker.steady(c) ? 0 : 1);
     }
     private void steps() {
         steps.removeAllViews();
@@ -151,6 +151,7 @@ final class SettingsPage extends MainActivity.Page {
         if (Inbox.declared() && !Inbox.allowed(a)) step(R.drawable.ic_chat, "Unread messages", "To read them to you, and send your answers", new View.OnClickListener() { @Override public void onClick(View v) { inbox(a); } });
         if (!VeyroAccess.declared(a) && !Assistant.chosen(a)) step(R.drawable.ic_eye, "Be my assistant", "Opens with the home gesture, and sees your screen when you ask", "Choose", new View.OnClickListener() { @Override public void onClick(View v) { assistant(a); } });
         if (!app.ready() || !Overlay.allowed(a)) step(R.drawable.ic_cloud, "Stay on my screen", "The orb over other apps, and waking up to \u201cVeyro\u201d", new View.OnClickListener() { @Override public void onClick(View v) { ready(true); } });
+        if (!Companion.canSeeApps(a)) step(R.drawable.ic_block, "Close apps for you", "To see which app is open. That stays on this phone", new View.OnClickListener() { @Override public void onClick(View v) { Permit.go(a, Permit.USAGE); } });
         if (a.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != 0) step(R.drawable.ic_chat, "Contacts", "To find people by name. They stay on this phone", new View.OnClickListener() { @Override public void onClick(View v) { a.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7); } });
         if (!Maker.mayOpen(a)) step(R.drawable.ic_pc, "Open other apps", "In the list, allow \u201cOpen new windows while running in the background\u201d", new View.OnClickListener() { @Override public void onClick(View v) { Maker.openSwitch(a); } });
         if (app.ready() && !Maker.steady(a)) step(R.drawable.ic_timer, "Keep running", Maker.xiaomi() ? "Or the battery saver closes the orb. Also allow Autostart in App info" : "Or the battery saver closes the orb after a while", new View.OnClickListener() { @Override public void onClick(View v) { Maker.askSteady(a); } });
@@ -178,22 +179,12 @@ final class SettingsPage extends MainActivity.Page {
     }
     static void inbox(final MainActivity a) {
         Ui.ask(a, "Read and answer your messages", "This lets Veyro see your notifications. It only looks at message apps, only when you ask, and leaves out codes. What it reads goes to the AI for that one request and isn't kept.\n\nAnswers go out only after you agree.\n\nNext: find Veyro in the list and switch it on.",
-                "Continue", () -> a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)), "Not now", null, false);
+                "Continue", () -> Permit.go(a, Permit.NOTES), "Not now", null, false);
     }
     /** Says plainly what this permission means before Android's own screen. */
     static void hands(final MainActivity a) {
-        android.widget.LinearLayout all = Ui.column(a);
-        android.widget.TextView t = Ui.text(a, "This lets Veyro read what's on your screen and tap, type and scroll in your apps, using Android's accessibility access.\n\nIt does that only while carrying out something you asked. It asks before sending, and never touches passwords, banking or payment apps.\n\n"
-                + "Next: find Veyro in the list and switch it on." + (android.os.Build.VERSION.SDK_INT >= 33 ? "\n\nIf Android says \u201cRestricted setting\u201d, tap App info here, then the three dots at the top, then Allow restricted settings. Then come back." : ""), 16.5f, 0xffd9d6d0, false);
-        t.setLineSpacing(0, 1.14f);
-        all.addView(t);
-        if (android.os.Build.VERSION.SDK_INT >= 33) all.addView(Ui.button(a, "App info", false, v -> a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName())))), Ui.wide(a, 14));
-        Ui.ask(a, "Veyro hands and eyes", all, "Continue", () -> {
-                    String me = new android.content.ComponentName(a, VeyroAccess.class).flattenToString();
-                    android.os.Bundle b = new android.os.Bundle();
-                    b.putString(":settings:fragment_args_key", me);
-                    a.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(":settings:fragment_args_key", me).putExtra(":settings:show_fragment_args", b));
-                }, "Not now", null, false);
+        Ui.ask(a, "Veyro hands and eyes", "This lets Veyro read what's on your screen and tap, type and scroll in your apps, using Android's accessibility access.\n\nIt does that only while carrying out something you asked. It asks before sending, and never touches passwords, banking or payment apps.\n\nNext: find Veyro in the list and switch it on."
+                + (Permit.strict(Permit.HANDS) ? "\n\nIf Android refuses, come back here and I'll show you how to allow it." : ""), "Continue", () -> Permit.go(a, Permit.HANDS), "Not now", null, false);
     }
     private void ready(boolean on) {
         App.get().prefs.edit().putBoolean("ready", on).apply();

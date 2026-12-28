@@ -310,6 +310,7 @@ final class Doer {
             case "bluetooth": i = Settings.ACTION_BLUETOOTH_SETTINGS; break;
             case "location": i = Settings.ACTION_LOCATION_SOURCE_SETTINGS; break;
             case "airplane mode": i = Settings.ACTION_AIRPLANE_MODE_SETTINGS; break;
+            case "restricted": Permit.info(c); return "This is Veyro's page in the settings. " + Permit.HOW + " Then come back, and I'll open the switch again.";
             default: i = Settings.ACTION_WIRELESS_SETTINGS;
         }
         go(c, new Intent(i));
