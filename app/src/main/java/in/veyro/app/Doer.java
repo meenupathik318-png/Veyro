@@ -123,6 +123,12 @@ final class Doer {
             case "set_mute": sound.adjustStreamVolume(music, Boolean.TRUE.equals(a.args.get("muted")) ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0); return Boolean.TRUE.equals(a.args.get("muted")) ? "Muted." : "Sound is back on.";
             case "media_control": {
                 String w = a.str("action");
+                FocusEngine.Status now = f.status();
+                if (now.active && Boolean.TRUE.equals(a.args.get("timer")) && !sound.isMusicActive()) {      // just "pause" or "continue": it's about the round that's running
+                    if (now.paused) { f.resume(); return "Back on. " + FocusEngine.mins(f.status().left) + " left."; }
+                    f.pause();
+                    return "Paused. Say continue when you're ready.";
+                }
                 media(c, w.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT : w.equals("previous") ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
                 return w.equals("next") ? "Next." : w.equals("previous") ? "Previous." : "Okay.";
             }

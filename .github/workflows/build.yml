@@ -28,6 +28,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp /tmp/core StudyTest | tail -1 | tee -a out/ai.txt
           java -Dfile.encoding=UTF-8 -cp /tmp/core LimitsTest | tee -a out/ai.txt
           java -Dfile.encoding=UTF-8 -cp /tmp/core RoomTest | tee -a out/ai.txt
+          java -Dfile.encoding=UTF-8 -cp /tmp/core EverydayTest | tee -a out/ai.txt
           java -cp /tmp/core Score core/test/assets/cases.json | tee out/sentences.txt || true
       - name: Build
         run: |

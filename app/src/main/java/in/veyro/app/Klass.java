@@ -42,6 +42,7 @@ final class Klass {
         } else if ((event.equals("completed") || event.equals("ended")) && a.prefs.contains("class_ringer")) {
             try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(Math.max(1, a.prefs.getInt("class_filter", 1))); else if (m.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE) m.setRingerMode(a.prefs.getInt("class_ringer", AudioManager.RINGER_MODE_NORMAL)); } catch (SecurityException | IllegalArgumentException ignored) { }
             a.prefs.edit().remove("class_ringer").remove("class_filter").apply();
+            a.focus.dropTask(NAME);
             Alarms.channels(c);
             Learn.mode("off", "");
             PendingIntent talk = PendingIntent.getForegroundService(c, 23, new Intent(c, Companion.class).setAction("talk"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

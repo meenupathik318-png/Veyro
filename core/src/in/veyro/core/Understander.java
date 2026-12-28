@@ -68,6 +68,8 @@ public final class Understander {
         if (follow != null) return follow;
         Act spoken = PhoneGrammar.spoken(Hinglish.romanise(said));
         if (spoken != null) return one(spoken);
+        List<Act> day = Everyday.parse(said, clock.now());
+        if (day != null) return day;
         String hindi = Hinglish.translate(Hinglish.DEVA.matcher(said).find() ? said : text);
         if (Hinglish.NEGATED.equals(hindi) || Rx.at("u._NEG", said) != null) return one(new Act("reply", "text", "Okay, I won't."));
         if (hindi != null) {

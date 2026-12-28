@@ -75,8 +75,12 @@ public final class Persona {
     }
 
     /** What was handled without the AI still belongs to the conversation. */
+    private String answer = "";
+    /** What Veyro said last, in full: "copy that". */
+    public synchronized String last() { return answer; }
     public synchronized void note(String said, String did) {
         long now = System.currentTimeMillis();
+        answer = did;
         if (now - last > 30 * 60_000) history.clear();                                    // half an hour later it's a new conversation
         last = now;
         history.add(Cloud.message("user", said));

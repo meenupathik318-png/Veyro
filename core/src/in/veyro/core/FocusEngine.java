@@ -473,6 +473,13 @@ public final class FocusEngine {
         commit("tasks");
         return text;
     }
+    /** Takes out what was never a task of yours, like the name of a class, so the next round doesn't pick it up. */
+    public synchronized void dropTask(String text) {
+        boolean hit = false;
+        for (Object x : new ArrayList<>(list("next_tasks"))) if (text.equals(x)) hit |= list("next_tasks").remove(x);
+        if (session() != null) for (Object x : new ArrayList<>(Json.list(session().get("tasks")))) if (text.equals(Json.map(x).get("text"))) hit |= Json.list(session().get("tasks")).remove(x);
+        if (hit) commit("tasks");
+    }
     public synchronized void clearTasks() { if (session() != null) session().put("tasks", new ArrayList<Object>()); state.put("next_tasks", new ArrayList<Object>()); commit("tasks"); }
     synchronized void setNextTask(String text, boolean there) {
         List<Object> l = list("next_tasks");

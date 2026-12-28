@@ -405,7 +405,8 @@ final class Learn {
     // ---------------------------------------------------------------- copy and paste
     private static Map<String, Object> clipboard(String action, String text, String into) {
         if (action.equals("read")) { String t = Clip.get(); if (t.isEmpty()) throw new Refused("Nothing is copied, or Android doesn't let me read it right now."); return with(say("Copied: " + (t.length() > 300 ? t.substring(0, 300) + "…" : t)), "text", t.length() > 4000 ? t.substring(0, 4000) : t); }
-        if (action.equals("copy")) { if (text.isEmpty()) throw new Refused("What should I copy?"); Clip.put(text); return say("Copied. Hold your finger on any text box and tap Paste."); }
+        if (action.equals("copy") && text.isEmpty() && Clip.selected()) return say("Copied.");
+        if (action.equals("copy")) { if (text.isEmpty()) text = App.get().persona.last(); if (text.isEmpty()) throw new Refused("What should I copy?"); Clip.put(text); return say("Copied. Hold your finger on any text box and tap Paste."); }
         return say(Clip.paste(text, into));
     }
     static void share(Context c, String text) { c.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }

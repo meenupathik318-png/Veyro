@@ -29,6 +29,12 @@ final class Clip {
         return got[0].trim();
     }
 
+    /** With hands: the words that are marked on the screen. */
+    static boolean selected() {
+        if (!Hands.ready()) return false;
+        AccessibilityNodeInfo n = VeyroAccess.on.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        return n != null && !n.isPassword() && !String.valueOf(n.getPackageName()).equals(App.get().getPackageName()) && n.getTextSelectionStart() >= 0 && n.getTextSelectionStart() != n.getTextSelectionEnd() && n.performAction(AccessibilityNodeInfo.ACTION_COPY);
+    }
     private static Intent send(String pkg, String t) { Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); return App.get().getPackageManager().resolveActivity(i, 0) == null ? null : i; }
 
     /** Worker thread. text "": whatever is copied. into "": the box that's open. */

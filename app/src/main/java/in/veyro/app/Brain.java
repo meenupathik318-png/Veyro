@@ -156,6 +156,7 @@ final class Brain {
         List<Act> out = new ArrayList<>();
         for (Act x : acts) {
             if (x.is("close_tabs") && a.apps.find(x.str("match")) != null) out.add(new Act("close_application", "name", x.str("match")));
+            else if (x.is("press_shortcut") && (x.str("shortcut").equals("copy") || x.str("shortcut").equals("paste"))) out.add(new Act("clipboard", "action", x.str("shortcut")));
             else if (x.is("run_routine") && depth < 2 && a.store.routine(x.str("name")) != null) {
                 List<Act> steps;
                 try { steps = new in.veyro.core.Understander(a.store, new in.veyro.core.Understander.Clock() { @Override public long now() { return System.currentTimeMillis(); } }).read(a.store.routine(x.str("name"))); } catch (Refused e) { steps = new ArrayList<>(); }

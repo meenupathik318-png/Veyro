@@ -1,0 +1,306 @@
+package in.veyro.core;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What people say to a phone all day long: calls, alarms, "remind me", "block Instagram", unread chats, exams. English, Hinglish and Hindi. It's asked first and only
+ * takes a sentence that it understands from the first word to the last, so none of these ever turns into something else, with or without the AI.
+ */
+final class Everyday {
+    private Everyday() {}
+
+    // ---------------------------------------------------------------- Hindi letters into the Latin ones people type
+    private static final Map<String, String> SPELT = new HashMap<>();
+    static {
+        for (String r : ("call=kol,kaul|phone=phon|whatsapp=vhaatsep,vaatsep,vhaatsaep,vhaatsaip,vatsep,vhatsep|message=maisej,mesej|messages=maisejes,maisejej|chat=chait|chats=chaits|unread=anareed,anrid|reply=riplaaee,riplai|alarm=alaarm,alaram|instagram=instaagraam,instaa|"
+                + "games=gems,gaims|game=gem,gaim|block=blok|unblock=anablok,anblok|focus=phokas|timer=taaimar|time=taaim|maths=maiths,gaint|exam=egjaam,igjaam,ekjaam|homework=homavark,homvark|page=pej|questions=kveshchan,kveshchans|quiz=kvij|minute=minat|silent=saailent|mode=mod|"
+                + "productive=prodaktiv|creative=kriyetiv,krietiv|video=veediyo|notes=nots|schedule=shedyool,shedyul|calendar=kailendar,kelendar|battery=baitaree,baitree|youtube=yootyoob,yootyub|study=stadee|school=skool|class=klaas|break=brek|science=saains|physics=phijiks,phijeeks|"
+                + "chemistry=kemistree|biology=baayolojee|history=histree|english=inglish|hindi=hindee|january=janavaree|february=pharavaree|march=maarch|april=aprail|may=maee|june=joon|july=julaaee|august=agast|september=sitambar|october=aktoobar|november=navambar|"
+                + "december=disambar|padhai=paraaee|padho=paro|padhna=paranaa|padhni=paranee|karni=karanee|karna=karanaa|kitna=kitanaa|kitni=kitanee|kitne=kitane|mujhse=mujhase|milte=milate|pucho=poochho|sawaal=savaal|somvar=somavaar|mangalvar=mangalavaar|"
+                + "budhvar=budhavaar|guruvar=guruvaar|shukravar=shukravaar|shanivar=shanivaar|ravivar=ravivaar|yaad=yaad|raat=raat|saat=saat|aath=aath|aaj=aaj|baad=baad|shaam=shaam|paanch=paanch|aadhe=aadhe|reels=reels|reel=reel|mummy=mammee,mammi|papa=paapaa|bhai=bhaaee|didi=deedee|naam=naam|kaam=kaam|baat=baat|naye=naye|saare=saare").split("\\|")) { int at = r.indexOf('='); for (String w : r.substring(at + 1).split(",")) SPELT.put(w, r.substring(0, at)); }
+    }
+    static String latin(String said) {
+        if (!Hinglish.DEVA.matcher(said).find()) return said;
+        StringBuilder b = new StringBuilder();
+        for (String w : Hinglish.romanise(said).split("\\s+")) { String k = w.toLowerCase(Locale.ROOT), s = SPELT.get(k); b.append(b.length() > 0 ? " " : "").append(s != null ? s : k.replace("aa", "a").replace("ee", "i").replace("oo", "u")); }
+        return b.toString();
+    }
+
+    // ---------------------------------------------------------------- clock times and days
+    private static final String PART = "subah|savere|sawere|sabere|morning|dopahar|dopeher|dopehar|afternoon|sham|shaam|evening|raat|rat|night|tonight",
+            HOUR = "\\d{1,2}|ek|do|teen|tin|char|chaar|paanch|panch|chhe|chhah|che|saat|aath|nau|das|gyarah|gyara|barah|bara|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve",
+            DO = "(?:karo|kar do|kardo|kar dena|kar de|karna hai|karna|karni hai|kar lo|kar|kijiye|kar dijiye|karwa do|karke rakho)", PUT = "(?:lagao|laga do|lagado|laga dena|laga de|lagana|laga|set " + DO + "|rakho|rakh do|" + DO + ")";
+    private static final Pattern AT = Text.p("\\b(?:(?<p>" + PART + ")(?: ko| ke| me| mein)? )?(?:(?<f>sadhe|saadhe|saade|sare|sava|savaa|sawa|paune|half past|quarter past|quarter to) )?(?<h>" + HOUR + ")(?:[:.](?<m>\\d{2}))? ?(?:(?<u>baje|bje|am|pm|a\\.m\\.?|p\\.m\\.?|o'?clock)(?: (?:ke |in the |at )?(?<q>" + PART + "))?|(?:in the |at )(?<r>" + PART + "))(?![a-z])"
+            + "|\\b(?:at|by|around) (?<k>\\d{1,2})(?:[:.](?<n>\\d{2}))?(?![\\d:]|(?:[:.]\\d\\d)? ?(?:am|pm|a\\.m|p\\.m|baje|bje|o'?clock|(?:in the|at) (?:" + PART + "))\\b)"
+            + "|\\b(?<v>\\d{1,2}):(?<w>\\d{2})(?!\\d)");
+    /** from, to: where it stands. minute: of the day. sure: morning or evening was said, or is plain. */
+    static final class At { int from, to, minute; boolean sure; }
+    static At at(String t) {
+        Matcher m = AT.matcher(t);
+        if (!m.find()) return null;
+        At a = new At();
+        a.from = m.start(); a.to = m.end();
+        String hour = m.group("h") != null ? m.group("h") : m.group("k") != null ? m.group("k") : m.group("v"), min = m.group("m") != null ? m.group("m") : m.group("n") != null ? m.group("n") : m.group("w");
+        int h = count(hour), extra = min == null ? 0 : Integer.parseInt(min);
+        String part = m.group("p") != null ? m.group("p") : m.group("q") != null ? m.group("q") : m.group("r"), u = m.group("u") == null ? "" : m.group("u").toLowerCase(Locale.ROOT).replace(".", ""), f = m.group("f") == null ? "" : m.group("f").toLowerCase(Locale.ROOT);
+        if (h < 0 || h > 23 || extra > 59) return null;
+        if (h > 12 || h == 0) a.sure = true;
+        else if (u.equals("am") || u.equals("pm")) { a.sure = true; h = h % 12 + (u.equals("pm") ? 12 : 0); }
+        else if (part != null) {
+            part = part.toLowerCase(Locale.ROOT); a.sure = true;
+            if (part.matches("subah|savere|sawere|sabere|morning")) h %= 12;
+            else if (part.matches("dop.*|afternoon")) h = h >= 11 ? h : h + 12;
+            else if (part.matches("shaa?m|evening")) h = h % 12 + 12;
+            else h = h == 12 ? 0 : h >= 6 ? h + 12 : h;
+        }
+        a.minute = h * 60 + extra + (f.startsWith("sa") && !f.startsWith("sav") && !f.startsWith("saw") || f.equals("half past") ? 30 : f.startsWith("sav") || f.startsWith("saw") || f.equals("quarter past") ? 15 : f.equals("paune") || f.equals("quarter to") ? -15 : 0);
+        a.minute = (a.minute + 1440) % 1440;
+        return a;
+    }
+    private static final List<String> HINDI = Arrays.asList("zero", "ek", "do", "teen", "char", "paanch", "chhe", "saat", "aath", "nau", "das", "gyarah", "barah");
+    private static int count(String w) {
+        w = w.toLowerCase(Locale.ROOT);
+        if (w.matches("\\d{1,4}")) return Integer.parseInt(w);
+        w = w.equals("tin") ? "teen" : w.equals("chaar") ? "char" : w.equals("panch") ? "paanch" : w.equals("chhah") || w.equals("che") ? "chhe" : w.equals("gyara") ? "gyarah" : w.equals("bara") ? "barah" : w;
+        int i = HINDI.indexOf(w);
+        Integer n = i >= 0 ? Integer.valueOf(i) : Text.number(w);
+        return n == null ? -1 : n;
+    }
+
+    private static final String[] WEEK = {"sun(?:day)?|ravivar|itvar", "mon(?:day)?|somvar", "tue(?:s|sday)?|mangalvar", "wed(?:nesday)?|budhvar", "thu(?:rs|rsday)?|guruvar|brihaspativar", "fri(?:day)?|shukravar", "sat(?:urday)?|shanivar"};
+    private static final Pattern DAY = Text.p("\\b(?:(?<x>parso|parson|day after tomorrow)|(?<t>kal|tomorrow)|(?<o>aaj|today|tonight|this evening)|(?:(?:on|next|this|agle|coming) )?(?<w>" + String.join("|", WEEK) + "))(?: ko)?(?![a-z])");
+    /** How many days from today, or -1. */
+    private static int days(Matcher m, Calendar now) {
+        if (m.group("x") != null) return 2;
+        if (m.group("t") != null) return 1;
+        if (m.group("o") != null) return 0;
+        for (int i = 0; i < 7; i++) if (Text.p(WEEK[i]).matcher(m.group("w")).matches()) { int d = (i + 1 - now.get(Calendar.DAY_OF_WEEK) + 7) % 7; return d == 0 ? 7 : d; }
+        return -1;
+    }
+    private static final String MONTHS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
+    private static final Pattern DATE = Text.p("(?:(?<d>\\d{1,2})(?:st|nd|rd|th)?(?: of)? (?<m>" + MONTHS + ")|(?<n>" + MONTHS + ") (?<e>\\d{1,2})(?:st|nd|rd|th)?)(?:,? (?<y>20\\d{2}))?|(?<a>\\d{1,2})[/.-](?<b>\\d{1,2})(?:[/.-](?<c>(?:20)?\\d{2}))?|(?<t>\\d{1,2}) (?:tarikh|tareekh)|(?:in )?(?<f>" + HOUR + ") (?:days?|din)(?: baad| me| mein| ke baad| from now)?");
+    /** "10 january", "10/1", "monday", "kal", "in 5 days" as 2027-01-10. "" when it's no day. */
+    static String date(String t, long now) {
+        t = t.trim();
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        Matcher m = DAY.matcher(t);
+        if (m.matches()) { c.add(Calendar.DATE, days(m, c)); return iso(c); }
+        m = DATE.matcher(t);
+        if (!m.matches()) return "";
+        if (m.group("f") != null) { int n = count(m.group("f")); if (n < 1) return ""; c.add(Calendar.DATE, n); return iso(c); }
+        int d, month, y = m.group("y") != null ? Integer.parseInt(m.group("y")) : m.group("c") != null ? Integer.parseInt(m.group("c")) % 100 + 2000 : 0;
+        if (m.group("t") != null) { d = Integer.parseInt(m.group("t")); month = c.get(Calendar.MONTH) + (d < c.get(Calendar.DATE) ? 1 : 0); if (month > 11) { month = 0; y = c.get(Calendar.YEAR) + 1; } }
+        else if (m.group("a") != null) { d = Integer.parseInt(m.group("a")); month = Integer.parseInt(m.group("b")) - 1; }
+        else { d = Integer.parseInt(m.group("d") != null ? m.group("d") : m.group("e")); month = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf((m.group("m") != null ? m.group("m") : m.group("n")).toLowerCase(Locale.ROOT).substring(0, 3)) / 3; }
+        if (d < 1 || d > 31 || month < 0 || month > 11) return "";
+        Calendar g = (Calendar) c.clone();
+        g.set(y == 0 ? c.get(Calendar.YEAR) : y, month, 1);
+        if (d > g.getActualMaximum(Calendar.DATE)) return "";
+        g.set(Calendar.DATE, d);
+        if (y == 0 && iso(g).compareTo(iso(c)) < 0) g.add(Calendar.YEAR, 1);
+        return iso(g);
+    }
+    private static String iso(Calendar c) { return String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DATE)); }
+    private static String hhmm(int minute) { return String.format(Locale.US, "%02d:%02d", minute / 60, minute % 60); }
+
+    // ---------------------------------------------------------------- the sentences
+    private static final String NAMES = "(?!(?:it|this|that|them|him|her|isko|usko|ise|use|inko|unko|yeh?|woh?|sab|mujhe)\\b)";
+    private static final Pattern
+            CALL = Text.p("^(?<x>" + NAMES + ".{2,40}?) ko (?:(?<w>whatsapp) (?:pe |par |se )?)?(?:call|phone|fone|ring|dial)(?: (?:lagao|laga do|laga|lagana|milao|mila do|" + DO + "))?$"),
+            BLOCK = Text.p("^(?:(?:jab (?:main|mai|mein) padh.{0,30} (?:tab|to|toh)|padh(?:te|ne) (?:time|waqt|samay)|padhai ke (?:time|waqt|samay|dauran)|focus (?:me|mein)|while (?:i(?:'m| am) )?studying) )?(?<x>" + NAMES + ".+?)(?: ko)?(?: (?:apps?|wale))? (?<u>un ?)?block(?:ed)? " + DO + "$"),
+            CLOSE = Text.p("^(?:(?:jab (?:main|mai|mein) padh.{0,30} (?:tab|to|toh)|padh(?:te|ne) (?:time|waqt|samay)|padhai ke (?:time|waqt|samay|dauran)) )?(?<x>.+?)(?: ko)? (?:band|bandh) (?:rakho|rakhna|rakh do|" + DO + ")$"),
+            LEFT = Text.p("^(?:timer (?:me|mein|pe|par) )?(?:aur )?kitn[aei] (?:time|minutes?|min|der|samay|waqt)(?: aur)?(?: (?:bacha|bache|bachi|baki|baaki|baqi|reh gaya|rah gaya|left|raha))+(?: hai| hain)?$|^(?:time|timer) kitna (?:bacha|baki|baaki)(?: hai)?$"),
+            REELS = Text.p("^(?:(?:din|ek din|roz|daily) (?:me |mein |ke |ki |ka )?)?(?:sirf |bas )?(?:reels?|shorts?|instagram|insta)(?: (?:ki|ka|ke|ko|pe|par))?(?: (?:daily )?(?:limit|time))?(?: ko)?(?: sirf| bas)? (?<n>\\d{1,3}) ?min\\w*(?: (?:ki|ka) limit| tak| (?:per|a) day| daily| roz)?(?: (?:limit )?" + PUT + "| (?:hi )?dekhne do)?$"
+                    + "|^(?:sirf |bas )?(?<o>\\d{1,3}) ?min\\w* (?:hi )?(?:ki |ka )?(?:reels?|shorts?|instagram|insta)(?: (?:ki|ka) limit)?(?: " + PUT + "| (?:hi )?dekhne do| dekhunga| dekhungi)$"
+                    + "|^(?:din|ek din|roz|daily) (?:me |mein )?(?:sirf |bas )?(?<r>\\d{1,3}) ?min\\w* (?:hi )?(?:ki |ka )?(?:reels?|shorts?|instagram|insta)$"),
+            NIGHT = Text.p("^(?<a>.+?) se (?<b>.+?) tak (?:mera |meri |mere )?(?:sab(?:hi)?(?: kuch)?|saa?re?(?: apps?)?|apps?|phone|instagram|insta|reels?|shorts?|games?|social media|(?:instagram|insta|reels?|games?|youtube|social media)(?: (?:aur|and) (?:instagram|insta|reels?|games?|youtube|social media))+|youtube)?(?: ko)? ?(?:band|bandh|block|lock) (?:rakho|rakhna|rakh do|" + DO + ")$"),
+            DND = Text.p("^(?:(?:turn|switch|put) (?<a>on|off) )?(?:the |my )?(?:phone (?:on |to |ko )?)?(?:do not disturb|don'?t disturb|dnd|silent)(?: mode)?(?: (?<b>on|off|chalu|band|hatao|hata do|lagao|laga do|pe rakho|par rakho|pe daalo|par daalo|pe daal do))?(?: " + DO + ")?$|^(?:turn|switch|put) (?:the |my )?phone (?:on|to) (?:silent|do not disturb|dnd)(?: mode)?$|^mujhe disturb mat kar\\w*$"),
+            MODE = Text.p("^(?:(?:(?:turn|switch) (?:on|to|into)|start|go (?:in)?to|enable|open|activate|change to|use|enter|chalo) )?(?:the |my )?(?<m>creative|productive|productivity) mode(?: on| chalu| start| lagao)?(?: " + DO + ")?$"),
+            NOMODE = Text.p("^(?:turn off|switch off|stop|end|exit|leave|disable) (?:the |my )?product(?:ive|ivity) mode$|^product(?:ive|ivity) mode (?:off|band|hatao)(?: " + DO + ")?$"),
+            HOLD = Text.p("^(?:pause|pause it|pause " + DO + "|ruko|roko|(?:ek|1) (?:minute|min) ruko|hold on|wait a (?:minute|moment|second)|resume|resume it|resume " + DO + "|continue|carry on|continue " + DO + "|unpause|(?:phir se|wapas|dobara) (?:shuru|start|chalu) " + DO + ")$"),
+            BREAK = Text.p("^(?:(?:let me |let'?s |i want to |i need to |can i )?take a (?:short |little )?break|i need a break|break (?:lo|lena hai|chahiye|time)|(?:mujhe |ek )*(?:chota |chhota )?break (?:chahiye|do|de do|lena hai))$"),
+            DONE = Text.p("^(?:(?:mera |my |all |saara |sara )?homework (?:is )?(?:all )?(?:ho gaya|ho gya|hogaya|khatam(?: ho gaya)?|done|finished|completed?|kar liya|over)(?: hai)?|(?:i(?:'?ve| have)? |i'?m )?(?:done with|finished|completed|did) (?:all )?(?:my |the )?homework)$|^(?<s>\\p{L}+) (?:ka|ki) homework (?:ho gaya|ho gya|hogaya|khatam(?: ho gaya)?|done|kar liya|complete)(?: hai)?$"),
+            WORK = Text.p("^(?:(?<d>kal|parso|aaj|tomorrow|" + String.join("|", WEEK) + ")(?: tak| ke liye| ko)? )?(?:mujhe |mera |hamara )?(?<s>\\p{L}+) (?:ka|ki) homework(?: mila hai| mila| hai| likho| add " + DO + ")?[ :,-]+(?<x>.+)$"),
+            EXAM = Text.p("^(?:my |the |our |i have (?:a |an |my )?|i'?ve got (?:a |an |my )?|there(?:'?s| is) (?:a |an |my )?|add (?:a |an |my )?)?(?<s>\\p{L}[\\p{L} ]{1,30}?) (?:exam|test|paper|board exam) (?:is |will be |starts )?(?:on |in |at |due )?(?:the )?(?<d>.+)$"),
+            EXAM_HI = Text.p("^(?:mera |meri |mere |hamara |mujhe )?(?<s>\\p{L}[\\p{L} ]{1,30}?) (?:ka |ki |ke )?(?:exam|test|paper|pariksha|exams) (?<d>.+?)(?: ko)?(?: hai| hain| hoga| h)$"),
+            CARDS = Text.p("^(?:make|create|generate|give me|write|build|prepare)(?: me)?(?: some| a few| a| an| \\d{1,2})? (?:revision |study |practice )*(?:questions?|quiz|flash ?cards?|cards|q&a)(?: and answers)? (?<w>from|of|out of|about|on|for|using|with) (?:this |a |an |my |the |these )?(?<x>.+)$|^(?:(?:is|meri|mere|ek|iss) )?(?<y>photo|picture|image|notes?|page|screen|book|copy)(?: ke| ki)? (?:se|ke) (?:questions?|sawaal|sawal|quiz|cards)(?: aur jawaab)? (?:banao|bana do|bana de|banana)$|^(?<z>.+?) (?:par|pe|ke|se) (?:kuch )?(?:questions?|sawaal|sawal|quiz) (?:banao|bana do|bana de)$"),
+            QUIZ = Text.p("^(?<x>.+?) (?:pe|par|ka|ki|ke|se) (?:quiz|test|revision|sawaal|sawal) (?:lo|le lo|karo|karao|karwao|shuru karo|pucho|puchho)$|^quiz(?: me)? (?:from|on|about|with) (?:this |a |my |the |these )?(?<p>photo|picture|image|notes?|page|book)$"),
+            TO = Text.p("^(?:send|share|forward) (?:my |the )?(?:exam |study )?(?:schedule|plan|time ?table) to (?<x>.+?)(?: (?:on|over|via|in) whats ?app)?$"),
+            SHARE = Text.p("^(?:mera |meri |my |ye |yeh |is )?(?:exam |study )?(?:schedule|plan|time ?table)(?: ko)? (?:(?:google )?(?<c>calendar)|whatsapp) (?:pe|par|me|mein) (?:bhejo|bhej do|daalo|dalo|daal do|dal do|share " + DO + "|copy " + DO + "|paste " + DO + "|send " + DO + "|add " + DO + "|save " + DO + "|" + PUT + ")$"),
+            PLAN = Text.p("^(?:(?:mera |mere |meri )?(?:exam |padhai |study )(?:ka |ki |ke )?(?:liye )?|mera |ek )?(?:schedule|plan|time ?table) (?:banao|bana do|bana de|banana hai|dikhao|dikha do)$"),
+            TEACH = Text.p("^(?:main|mai|mein) (?:tumhe|tujhe|tumko|aapko) (?<x>.+?) (?:samjhat[ai]|padhat[ai]|sikhat[ai]|batat[ai]|samjhaung[ai]|samjhau|samjhaun)(?: hoon| hu| hun| hai)?$"),
+            SPEAK = Text.p("^(?<x>english|hindi|sanskrit|french|german|spanish|japanese|korean)(?: ki| me| mein| ka)? (?:practice|practise|baat|speaking practice)(?: (?:karte hain|karte he|karni hai|karna hai|karao|karwao|karate hain|" + DO + "))?$"),
+            DAILY = Text.p("^(?:ask me |start |do |give me |what are )?(?:today'?s|aaj ke|the daily|my daily|daily) (?:five |5 )?(?:questions?|sawaal|sawal|quiz|revision)(?: (?:pucho|puchho|poocho|do|shuru karo))?$"),
+            WITH_ME = Text.p("^(?:study|focus|work|padhai)(?: karo)? with me(?: for (?<n>.+))?$"),
+            SEND = Text.p("^(?:send|write|message|msg) (?!(?:a |the |my |this |that |it\\b|message|msg|photo|picture|file|video))[\"']?(?<x>.+?)[\"']? to (?<w>" + NAMES + ".{2,40}?) (?:on|via|over|through|in|using) (?<a>whatsapp|sms)$"),
+            SEND_HI = Text.p("^(?:whatsapp (?:pe |par |me |mein )?)?(?<w>" + NAMES + ".{2,30}?) ko (?!(?:message|msg|whatsapp|photo|file|video|call|yaad|schedule|plan|block|unblock|ye|yeh|isko)\\b)(?<x>.+?) (?:bhejo|bhej do|bhej dena|bhej|send " + DO + "|likh do|likho|likh ke bhejo|bol do|bolo|bol dena|keh do|bata do|batao)(?: whatsapp (?:pe|par|me|mein))?$"),
+            THINGS = Text.p("(?:.* )?(?:paise|paisa|rupaye|rupees?|rs\\.?|money|location|contact|number|link|screenshot|photos?|pictures?|video|pdf|file|sticker|gif|song|gaana|status|otp|code|password|pin|notes)(?: .*)?|.*\u20b9.*|\\d+"),
+            NOTE = Text.p("^(?:write|make|take|save|add|create)(?: me)?(?: a| this| down)? note(?: that| saying| about|:|,| -)* (?<x>.+)$|^note (?:down|" + DO + ")[ :,-]+(?<y>.+)$|^(?<z>.+?) note " + DO + "$"),
+            PASTE = Text.p("^(?:paste|write|put) (?:it|this|that) (?:in|into|to|on) (?:the |my )?(?<x>.+)$|^open (?:the |my )?(?<z>.+?) and paste (?:it|this|that)(?: there| in it)?$|^(?:ise |isko |ye |yeh )?(?<y>notes?|notepad|whatsapp|keep) (?:me|mein|par|pe) (?:paste|copy|daal|likh)(?: (?:karo|kar do|do|dena))?$"),
+            CAMERA = Text.p("^(?:take|click) (?:a |my |the |one )?(?:photo|picture|pic|selfie)$|^(?:meri |ek )?(?:photo|selfie|pic) (?:lo|le lo|khicho|khich do|kheecho|khincho|click " + DO + ")$|^(?:open (?:the |my )?camera|camera (?:kholo|khol do|open " + DO + "|chalu " + DO + "))$"),
+            TODAY = Text.p("^(?:aaj )?(?:(?:kya|kaun ?si|kon ?si|konsi) )?(?:date|tarikh|tareekh|tarik)(?: kya| kaun si)?(?: hai| he| h)?(?: aaj)?$|^aaj ki (?:date|tarikh|tareekh|tarik)(?: kya hai| batao)?$|^aaj (?:kaun ?sa |kon ?sa |konsa |kya )din(?: hai)?$"),
+            POWER = Text.p("^(?:(?:phone|mobile) (?:ki |ka )?)?battery (?:kitn[iae])(?: percent| %)?(?: bachi| baki| baaki| charge)?(?: hai| he| h)?$|^(?:what'?s |how much |how'?s )?(?:is )?(?:my |the )?battery(?: level| percentage| status)?(?: is)?(?: left| do i have)*$"),
+            WAY = Text.p("^(?:navigate|(?:give me |show me |get )?(?:the )?directions?|take me|(?:show me |tell me |what'?s )?(?:the )?way) to (?:the )?(?<x>.+)$|^(?<y>.+?) (?:ka|ki|tak ka) (?:rasta|raasta|route|direction)(?: (?:dikhao|batao|dikha do|bata do|kya hai))?$"),
+            BYE = Text.p("^(?:bye|bye ?bye|goodbye|good bye|see you(?: later)?|alvida|phir milte hain|chalo bye)$"), GN = Text.p("^(?:good ?night|gn|shubh ratri)$"),
+            RING = Text.p("\\balarm\\b|\\b(?:utha|jaga) (?:dena|do|dijiye|de|na)\\b|^wake me\\b"), REMIND = Text.p("\\b(?:yaad (?:dilana|dila do|dila dena|dilao|dila dijiye|dila|karana|kara do|kara dena|karwana)|(?:please )?remind(?: me)?|(?:set |add |make )?(?:a |an |the )?reminder(?: (?:laga do|lagao|set " + DO + "|" + DO + "|for|to))*)(?![a-z])"),
+            IN = Text.p("\\b(?:(?:in|after) )?(?<n>\\d{1,3}|aadhe|adhe|half an|an|a|" + HOUR + ") ?(?<u>min(?:ute)?s?|mins?|hours?|hrs?|ghante?|ghanta)(?: (?:me|mein|baad|ke baad|later|from now|ke andar))?(?![a-z])");
+    private static final Set<String> ALARM_WORDS = Text.set("alarm|ka|ke|ki|ko|liye|lagao|laga|lagado|lagana|do|dena|de|dijiye|na|set|karo|kar|kardo|mujhe|mereko|please|for|at|an|the|a|me|up|wake|utha|jaga|hai|on|put|make|rakho|rakh|karna|se|pe|par|tak|ek|kal|aaj|tomorrow|today|zara|every|day"),
+            CHAT_WORDS = Text.set("open|whatsapp|and|then|read|check|show|see|me|all|of|the|my|unread|unseen|pending|new|messages|message|msgs|msg|chats|chat|one|by|after|before|asking|approval|permission|yes|say|with|answer|answering|them|it|reply|replies|replying|replied|respond|to|every|each|please|can|you|for|on|in|from|out|loud|aloud|"
+                    + "tell|what|whats|are|is|any|do|does|i|have|got|send|sending|write|form|give|also|first|get|go|through|ok|okay|ask|i've|what's|ke|ka|ki|ko|mere|meri|mera|sab|sabhi|saare|sare|sabka|sabko|sabke|naye|nayi|naya|padho|padh|padhkar|padhke|kar|karke|sunao|suna|batao|bata|dikhao|jawab|jawaab|javab|javaab|de|karo|kardo|ek|lekar|leke|se|pehle|puchh|puchho|poochh|poochkar|puchkar|"
+                    + "baad|hai|hain|kholo|khol|kholkar|aur|phir|unka|unko|uska|unhe|unke|un|jo|bhi|wale|wala|par|pe|mein|jitne|dekho|dekh|aaye|aaya|kya|koi|mujhse|mujhe|mujh|main|puch|pucho|poochho");
+    private static final Pattern READS = Text.p("\\b(?:read|check|show|see|tell|what|what's|whats|any|sunao|suna|padho|padh|batao|bata|dikhao|dekho|dekh|kya|koi)\\b"), ANSWERS = Text.p("\\b(?:reply|replies|replying|answer|answering|respond|jawaa?b|javaa?b)\\b"), CHATS = Text.p("\\b(?:messages?|msgs?|chats?)\\b"), UNREAD = Text.p("\\b(?:unread|unseen|pending|new|naye|nayi|naya)\\b"), EVERY = Text.p("\\b(?:all|every|each|sab|sabhi|saa?re|sabka|sabko|sabke|jitne)\\b");
+
+    static List<Act> parse(String said, long now) {
+        String t = latin(said).replaceAll("[.!?।]+$", "").replaceAll("\\s+", " ").trim(), low = t.toLowerCase(Locale.ROOT);
+        if (low.length() != t.length()) t = low;
+        if (low.isEmpty() || low.length() > 260) return null;
+        Matcher m;
+
+        // unread chats, all of them. A person's name in it makes it something else.
+        List<Act> chats = chats(low);
+        if (chats != null) return chats;
+
+        // alarms and reminders
+        if (REMIND.matcher(low).find()) return remind(low, now);
+        if (RING.matcher(low).find()) { At a = at(low); if (a == null) return null; for (String w : (low.substring(0, a.from) + " " + low.substring(a.to)).trim().split("[ ,]+")) if (!w.isEmpty() && !ALARM_WORDS.contains(w)) return null; int h = a.minute; if (!a.sure && h < 240) h += 720; return one("set_alarm", "at", hhmm(h)); }
+
+        // focus, blocking, limits
+        if ((m = WITH_ME.matcher(low)).matches()) { Integer n = m.group("n") == null ? null : Text.minutes(m.group("n")); return m.group("n") != null && n == null ? null : one("start_focus", "minutes", n); }
+        if (LEFT.matcher(low).matches()) return one("focus_status");
+        if ((m = MODE.matcher(low)).matches()) return one("set_mode", "mode", m.group("m").startsWith("p") ? "productive" : "creative");
+        if (NOMODE.matcher(low).matches()) return one("set_mode", "mode", "creative");
+        if (HOLD.matcher(low).matches()) return one("media_control", "action", "play_pause", "timer", true);
+        if (BREAK.matcher(low).matches()) return one("pause_focus");
+        if ((m = NIGHT.matcher(low)).matches()) { Integer a = whole(m.group("a"), true), b = whole(m.group("b"), false); return a == null || b == null ? null : one("limits", "what", "sleep", "on", true, "from", hhmm(a), "to", hhmm(b)); }
+        if ((m = REELS.matcher(low)).matches()) return one("limits", "what", "reels_a_day", "minutes", Integer.valueOf(m.group("n") != null ? m.group("n") : m.group("o") != null ? m.group("o") : m.group("r")));
+        if ((m = DND.matcher(low)).matches()) return one("do_not_disturb", "on", !("off".equals(m.group("a")) || (m.group("b") != null && m.group("b").matches("off|band|hata.*"))));
+        if ((m = BLOCK.matcher(t)).matches()) { List<Act> l = new ArrayList<>(); for (String p : Kinds.parts(m.group("x"))) l.add(new Act(m.group("u") == null ? "block" : "unblock", "name", p)); return l.isEmpty() || l.size() > 8 ? null : l; }
+        if ((m = CLOSE.matcher(t)).matches()) { List<Act> l = new ArrayList<>(); for (String p : Kinds.parts(m.group("x"))) { if (Kinds.of(p).isEmpty() || (Kinds.of(p).equals(Kinds.ALL) && low.startsWith(m.group("x").toLowerCase(Locale.ROOT)))) return null; l.add(new Act("block", "name", p)); } return l.isEmpty() ? null : l; }
+
+        // people
+        if ((m = CALL.matcher(t)).matches()) return one("call", "who", m.group("x"), "app", m.group("w") == null ? null : "whatsapp");
+        if ((m = SHARE.matcher(low)).matches()) return one("exam", "action", m.group("c") != null ? "calendar" : "whatsapp");
+        if ((m = TO.matcher(t)).matches()) return one("exam", "action", "whatsapp", "who", m.group("x"));
+        if ((m = SEND.matcher(t)).matches() && !THINGS.matcher(m.group("x")).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", m.group("a").toLowerCase(Locale.ROOT));
+        if ((m = SEND_HI.matcher(t)).matches() && !THINGS.matcher(m.group("x")).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", "whatsapp");
+
+        // studying
+        if ((m = DONE.matcher(low)).matches()) return one("homework", "action", "done", "what", m.group("s"));
+        if ((m = WORK.matcher(t)).matches() && !m.group("x").matches("(?i)(?:kya|batao|bata|dikhao|karna|karni|karo|hai|help|me|mein|with|do)\\b.*")) {
+            Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
+            String[] d = StudyGrammar.due(m.group("x") + (m.group("d") == null ? "" : " " + m.group("d")), c);
+            return d[0].length() < 2 ? null : one("homework", "action", "add", "what", d[0], "subject", m.group("s"), "due", d[1]);
+        }
+        for (Pattern p : new Pattern[]{EXAM_HI, EXAM}) if ((m = p.matcher(t)).matches()) {
+            String d = date(m.group("d"), now);
+            if (!d.isEmpty() && !m.group("s").matches("(?i)(?:my|the|this|next|that|a|an|mock|practice|blood|eye|speed|driving|drug|covid|corona|medical|urine|software|screen|sound|mic(?:rophone)?|internet|pregnancy|sugar|allergy)")) return one("exam", "action", "add", "subject", cap(m.group("s")), "date", d);
+        }
+        if (DAILY.matcher(low).matches()) return one("study", "mode", "daily_5");
+        if ((m = CARDS.matcher(t)).matches()) {
+            String x = m.group("x") != null ? m.group("x") : m.group("y") != null ? m.group("y") : m.group("z");
+            if (x.matches("(?i)(?:photo|picture|image|pic|notes?|page|book|copy|text ?book)s?")) return one("make_questions", "from", "photo");
+            if (x.matches("(?i)(?:screen|what'?s on (?:my |the )?screen)")) return one("make_questions", "from", "screen");
+            if (x.matches("(?i)(?:video|lecture)")) return one("video_notes");
+            return x.matches("(?i)(?:it|this|that|these|me|isse|iss?|us|uss?e?)") || x.length() < 3 ? null : one("make_questions", "from", "text", "topic", x);
+        }
+        if ((m = QUIZ.matcher(t)).matches()) return m.group("p") != null ? one("make_questions", "from", "photo") : m.group("x").matches("(?i)(?:mujh|mera|meri|mere|is|iss|ye|yeh)") ? null : one("study", "mode", "quiz", "topic", m.group("x"));
+        if (PLAN.matcher(low).matches()) return one("exam", "action", "plan");
+        if ((m = TEACH.matcher(t)).matches()) return one("study", "mode", "teach_back", "topic", m.group("x"));
+        if ((m = SPEAK.matcher(low)).matches()) return one("study", "mode", "language", "topic", m.group("x"));
+
+        // the rest of the day
+        if ((m = PASTE.matcher(low)).matches()) return one("clipboard", "action", "paste", "into", m.group("x") != null ? m.group("x") : m.group("y") != null ? m.group("y") : m.group("z"));
+        if ((m = NOTE.matcher(t)).matches()) { String x = m.group("x") != null ? m.group("x") : m.group("y") != null ? m.group("y") : m.group("z"); return x.trim().length() < 2 || x.matches("(?i)(?:it|this|that|ye|yeh|isko|ise|from .*|for (?:this|the) .*)") ? null : one("clipboard", "action", "paste", "into", "notes", "text", cap(x)); }
+        if (CAMERA.matcher(low).matches()) return one("open_application", "name", "camera");
+        if (TODAY.matcher(low).matches()) return one("tell_date");
+        if (POWER.matcher(low).matches()) return one("system_status");
+        if ((m = WAY.matcher(t)).matches()) { String x = m.group("x") != null ? m.group("x") : m.group("y"); return Text.p("(?:sleep|bed|do|study|the point|next .*|my .*notes)").matcher(x).matches() ? null : one("web_search", "query", x, "engine", "maps"); }
+        if (BYE.matcher(low).matches()) return one("reply", "text", "Bye. I'm here when you need me.");
+        if (GN.matcher(low).matches()) return one("reply", "text", "Good night. Sleep well.");
+        return null;
+    }
+
+    private static List<Act> chats(String low) {
+        if (low.matches("(?:please )?(?:check|read|see) (?:my |the )?whatsapp|(?:mera |meri )?whatsapp (?:check|read|dekho|padho|dekh lo)(?: karo| kar do| kar lo)?")) return one("unread_messages", "app", "whatsapp");
+        if (!CHATS.matcher(low).find()) return null;
+        boolean unread = UNREAD.matcher(low).find(), answer = ANSWERS.matcher(low).find();
+        if (!unread && !((answer || READS.matcher(low).find()) && EVERY.matcher(low).find())) return null;
+        String[] words = low.replaceAll("[^a-z' ]", " ").trim().split("\\s+");
+        for (String w : words) if (!CHAT_WORDS.contains(w)) return null;
+        String app = low.contains("whatsapp") ? "whatsapp" : null;
+        return answer ? one("answer_unread", "app", app) : READS.matcher(low).find() || words.length <= 4 ? one("unread_messages", "app", app) : null;
+    }
+
+    private static List<Act> remind(String t, long now) {
+        Act known = t.startsWith("remind") ? SkillsGrammar.parse(t) : null;                 // plain English, the way it always was
+        if (known != null && !DAY.matcher(known.str("about")).find()) return Collections.singletonList(known);
+        String rest = REMIND.matcher(t).replaceFirst(" ");
+        boolean asks = Text.p("^(?:mujhe |mereko |please |zara )*(?:yaad dila|yaad kara|remind me|set a reminder|reminder)").matcher(t).lookingAt();
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        Matcher in = IN.matcher(rest);
+        long seconds = 0;
+        if (in.find() && count1(in.group("n")) > 0) {
+            boolean half = in.group("n").matches("aadhe|adhe|half an"), minutes = in.group("u").startsWith("m");
+            seconds = half ? 1800 : count1(in.group("n")) * (minutes ? 60L : 3600L);
+            rest = rest.substring(0, in.start()) + " " + rest.substring(in.end());
+        } else {
+            At a = at(rest);
+            if (a != null) rest = rest.substring(0, a.from) + " | " + rest.substring(a.to);
+            Matcher d = DAY.matcher(rest);
+            int days = -1;
+            boolean night = false;
+            if (d.find()) { days = days(d, c); night = d.group().startsWith("tonight") || d.group().startsWith("this evening"); rest = rest.substring(0, d.start()) + " | " + rest.substring(d.end()); }
+            if (a == null) {
+                if (days < 1) return asks ? one("reply", "text", tidy(rest).length() < 2 ? "What should I remind you about, and when?" : "When should I remind you?") : null;
+                Matcher p = Text.p("\\b(?:" + PART + ")(?: ko| me| mein)?\\b").matcher(rest);
+                a = new At(); a.sure = true; a.minute = 8 * 60;
+                if (p.find()) { a.minute = p.group().matches("sha.*|even.*") ? 18 * 60 : p.group().matches("ra.*|nig.*|ton.*") ? 21 * 60 : p.group().matches("dop.*|aft.*") ? 14 * 60 : 8 * 60; rest = rest.substring(0, p.start()) + " | " + rest.substring(p.end()); }
+            }
+            int minute = a.minute, today = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+            if (!a.sure) {
+                if (night) minute = minute < 720 ? minute + 720 : minute;
+                else if (days >= 1) minute = minute < 7 * 60 ? minute + 720 : minute;          // "tomorrow at 5" is the afternoon, "at 8" the morning
+                else if (minute <= today && minute + 720 > today && minute < 720) minute += 720;
+            }
+            Calendar g = (Calendar) c.clone();
+            g.set(Calendar.HOUR_OF_DAY, minute / 60); g.set(Calendar.MINUTE, minute % 60); g.set(Calendar.SECOND, 0); g.set(Calendar.MILLISECOND, 0);
+            g.add(Calendar.DATE, Math.max(0, days));
+            if (days < 1 && g.getTimeInMillis() <= now) g.add(Calendar.DATE, 1);
+            seconds = (g.getTimeInMillis() - now) / 1000;
+        }
+        String about = tidy(rest);
+        return seconds < 1 ? null : about.length() < 2 ? one("reply", "text", "What should I remind you about?") : one("remind_me", "about", cap(about), "seconds", (int) seconds);
+    }
+    private static String tidy(String rest) {
+        String about = rest.replaceAll("[|,]", " ").replaceAll("\\s+", " ").trim();
+        for (String was = ""; !was.equals(about); ) { was = about; about = about.replaceAll("^(?:ki|ke|ka|ko|to|about|that|for|and|mujhe|mereko|mere ko|please|liye|ke liye|zara|at|on)\\b ?", "").replaceAll(" ?\\b(?:ki|ke|ka|ko|mujhe|mereko|please|liye|ke liye|at|on|by)$", "").trim(); }
+        return about;
+    }
+    private static int count1(String w) { return w.matches("aadhe|adhe|half an|an|a") ? 1 : count(w); }
+
+    /** The whole text as a time. evening: a bare number means the evening. */
+    private static Integer whole(String t, boolean evening) {
+        t = t.trim();
+        At a = at(t.matches("\\d{1,2}") ? t + " baje" : t);
+        if (a == null || a.from != 0 || a.to < t.length()) return null;
+        return a.sure ? a.minute : evening ? a.minute >= 720 ? 0 : a.minute >= 6 * 60 ? a.minute + 720 : a.minute : a.minute;
+    }
+    private static String cap(String s) { s = s.trim(); return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
+    private static List<Act> one(String tool, Object... pairs) {
+        List<Object> l = new ArrayList<>();
+        for (int i = 0; i + 1 < pairs.length; i += 2) if (pairs[i + 1] != null && !"".equals(pairs[i + 1])) { l.add(pairs[i]); l.add(pairs[i + 1] instanceof String ? ((String) pairs[i + 1]).trim() : pairs[i + 1]); }
+        return Collections.singletonList(new Act(tool, l.toArray()));
+    }
+}

@@ -337,6 +337,7 @@ public final class SelfTest extends Instrumentation {
         app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
         app.keys.put("gemini", "test-key-test-key-test-key");
         app.prefs.edit().putBoolean("live", false).putBoolean("ready", true).putBoolean("quiz_aloud", false).putInt("orb_y", Ui.dp(app, 26)).putInt("orb_dx", 0).apply();
+        app.focus.removeSchedule("all");                                                   // or one of them starts in the middle of this
         for (String p : app.focus.blockedApps()) try { app.focus.unblockApp(p); } catch (in.veyro.core.Refused ignored) { }
         for (String p : app.focus.blockedSites()) try { app.focus.unblockSite(p); } catch (in.veyro.core.Refused ignored) { }
         runOnMainSync(() -> { Companion.shut(); Companion.update(getTargetContext()); });
@@ -529,6 +530,9 @@ public final class SelfTest extends Instrumentation {
         app.focus.stop();
         rest(900);
         check("afterwards it asks for the homework", !app.prefs.contains("class_ringer") && shown("Any homework"), "no question");
+        app.focus.start(10, null, null);
+        check("and the next round isn't a class", !String.valueOf(app.focus.status().tasks).contains("Class") && !app.prefs.contains("class_ringer"), app.focus.status().tasks);
+        app.focus.stop();
 
         rest(700);
         check("and rings again as before", app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() == filter && app.getSystemService(android.media.AudioManager.class).getRingerMode() == ringer, filter + " " + app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() + ", " + ringer + " " + app.getSystemService(android.media.AudioManager.class).getRingerMode());
@@ -575,7 +579,8 @@ public final class SelfTest extends Instrumentation {
             rest(900);
             String t = "";
             try { t = String.valueOf(Learn.run("clipboard", with("action", "paste", "text", "from the clipboard"), true)); } catch (in.veyro.core.Refused e) { t = e.getMessage(); }
-            check("pastes into the box that's open", Hands.look().lines().contains("from the clipboard"), t + " " + Hands.look().lines());
+            android.view.accessibility.AccessibilityNodeInfo at = VeyroAccess.on.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);
+            check("pastes into the box that's open", String.valueOf(at == null ? "" : at.getText()).contains("from the clipboard") || Hands.look().lines().contains("from the clipboard"), t + " " + Hands.look().lines());
             command("input keyevent KEYCODE_HOME");
         }
         s.close();
