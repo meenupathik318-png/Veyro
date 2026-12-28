@@ -40,8 +40,8 @@ final class Everyday {
     private static final String PART = "subah|savere|sawere|sabere|morning|dopahar|dopeher|dopehar|afternoon|sham|shaam|evening|raat|rat|night|tonight",
             HOUR = "\\d{1,2}|ek|do|teen|tin|char|chaar|paanch|panch|chhe|chhah|che|saat|aath|nau|das|gyarah|gyara|barah|bara|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve",
             DO = "(?:karo|kar do|kardo|kar dena|kar de|karna hai|karna|karni hai|kar lo|kar|kijiye|kar dijiye|karwa do|karke rakho)", PUT = "(?:lagao|laga do|lagado|laga dena|laga de|lagana|laga|set " + DO + "|rakho|rakh do|" + DO + ")";
-    private static final Pattern AT = Text.p("\\b(?:(?<p>" + PART + ")(?: ko| ke| me| mein)? )?(?:(?<f>sadhe|saadhe|saade|sare|sava|savaa|sawa|paune|half past|quarter past|quarter to) )?(?<h>" + HOUR + ")(?:[:.](?<m>\\d{2}))? ?(?:(?<u>baje|bje|am|pm|a\\.m\\.?|p\\.m\\.?|o'?clock)(?: (?:ke |in the |at )?(?<q>" + PART + "))?|(?:in the |at )(?<r>" + PART + "))(?![a-z])"
-            + "|\\b(?:at|by|around) (?<k>\\d{1,2})(?:[:.](?<n>\\d{2}))?(?![\\d:]|(?:[:.]\\d\\d)? ?(?:am|pm|a\\.m|p\\.m|baje|bje|o'?clock|(?:in the|at) (?:" + PART + "))\\b)"
+    private static final Pattern AT = Text.p("\\b(?:(?<p>" + PART + ")(?: ko| ke| me| mein)? )?(?:(?<f>sadhe|saadhe|saade|sare|sava|savaa|sawa|paune|half past|quarter past|quarter to) )?(?<h>" + HOUR + ")(?:[.:](?<m>\\d{2}))? ?(?:(?<u>baje|bje|am|pm|a\\.m\\.?|p\\.m\\.?|o'?clock)(?: (?:ke |in the |at )?(?<q>" + PART + "))?|(?:in the |at )(?<r>" + PART + "))(?![a-z])"
+            + "|\\b(?:at|by|around) (?<k>\\d{1,2})(?:[.:](?<n>\\d{2}))?(?!\\d|:|(?:[.:]\\d\\d)? ?(?:am|pm|a\\.m|p\\.m|baje|bje|o'?clock|(?:in the|at) (?:" + PART + "))\\b)"
             + "|\\b(?<v>\\d{1,2}):(?<w>\\d{2})(?!\\d)");
     /** from, to: where it stands. minute: of the day. sure: morning or evening was said, or is plain. */
     static final class At { int from, to, minute; boolean sure; }
@@ -120,7 +120,7 @@ final class Everyday {
             CALL = Text.p("^(?<x>" + NAMES + ".{2,40}?) ko (?:(?<w>whatsapp) (?:pe |par |se )?)?(?:call|phone|fone|ring|dial)(?: (?:lagao|laga do|laga|lagana|milao|mila do|" + DO + "))?$"),
             BLOCK = Text.p("^(?:(?:jab (?:main|mai|mein) padh.{0,30} (?:tab|to|toh)|padh(?:te|ne) (?:time|waqt|samay)|padhai ke (?:time|waqt|samay|dauran)|focus (?:me|mein)|while (?:i(?:'m| am) )?studying) )?(?<x>" + NAMES + ".+?)(?: ko)?(?: (?:apps?|wale))? (?<u>un ?)?block(?:ed)? " + DO + "$"),
             CLOSE = Text.p("^(?:(?:jab (?:main|mai|mein) padh.{0,30} (?:tab|to|toh)|padh(?:te|ne) (?:time|waqt|samay)|padhai ke (?:time|waqt|samay|dauran)) )?(?<x>.+?)(?: ko)? (?:band|bandh) (?:rakho|rakhna|rakh do|" + DO + ")$"),
-            LEFT = Text.p("^(?:timer (?:me|mein|pe|par) )?(?:aur )?kitn[aei] (?:time|minutes?|min|der|samay|waqt)(?: aur)?(?: (?:bacha|bache|bachi|baki|baaki|baqi|reh gaya|rah gaya|left|raha))+(?: hai| hain)?$|^(?:time|timer) kitna (?:bacha|baki|baaki)(?: hai)?$"),
+            LEFT = Text.p("^(?:timer (?:me|mein|pe|par) )?(?:aur )?kitn[aei](?: (?:time|minutes?|min|der|samay|waqt))?(?: aur)?(?: (?:bacha|bache|bachi|baki|baaki|baqi|reh gaya|rah gaya|left|raha))+(?: hai| hain)?$|^(?:time|timer) kitna (?:bacha|baki|baaki)(?: hai)?$|^timer (?:dikhao|dikha do|kahan hai|batao)$|^show (?:me )?(?:the |my )?timer$|^is (?:the |my )?(?:timer|focus) (?:running|on)$"),
             REELS = Text.p("^(?:(?:din|ek din|roz|daily) (?:me |mein |ke |ki |ka )?)?(?:sirf |bas )?(?:reels?|shorts?|instagram|insta)(?: (?:ki|ka|ke|ko|pe|par))?(?: (?:daily )?(?:limit|time))?(?: ko)?(?: sirf| bas)? (?<n>\\d{1,3}) ?min\\w*(?: (?:ki|ka) limit| tak| (?:per|a) day| daily| roz)?(?: (?:limit )?" + PUT + "| (?:hi )?dekhne do)?$"
                     + "|^(?:sirf |bas )?(?<o>\\d{1,3}) ?min\\w* (?:hi )?(?:ki |ka )?(?:reels?|shorts?|instagram|insta)(?: (?:ki|ka) limit)?(?: " + PUT + "| (?:hi )?dekhne do| dekhunga| dekhungi)$"
                     + "|^(?:din|ek din|roz|daily) (?:me |mein )?(?:sirf |bas )?(?<r>\\d{1,3}) ?min\\w* (?:hi )?(?:ki |ka )?(?:reels?|shorts?|instagram|insta)$"),
@@ -134,6 +134,8 @@ final class Everyday {
             WORK = Text.p("^(?:(?<d>kal|parso|aaj|tomorrow|" + String.join("|", WEEK) + ")(?: tak| ke liye| ko)? )?(?:mujhe |mera |hamara )?(?<s>\\p{L}+) (?:ka|ki) homework(?: mila hai| mila| hai| likho| add " + DO + ")?[ :,-]+(?<x>.+)$"),
             EXAM = Text.p("^(?:my |the |our |i have (?:a |an |my )?|i'?ve got (?:a |an |my )?|there(?:'?s| is) (?:a |an |my )?|add (?:a |an |my )?)?(?<s>\\p{L}[\\p{L} ]{1,30}?) (?:exam|test|paper|board exam) (?:is |will be |starts )?(?:on |in |at |due )?(?:the )?(?<d>.+)$"),
             EXAM_HI = Text.p("^(?:mera |meri |mere |hamara |mujhe )?(?<s>\\p{L}[\\p{L} ]{1,30}?) (?:ka |ki |ke )?(?:exam|test|paper|pariksha|exams) (?<d>.+?)(?: ko)?(?: hai| hain| hoga| h)$"),
+            EXAM_DAY = Text.p("^(?<d>(?:kal|parso|aaj|tomorrow|" + String.join("|", WEEK) + "|\\d{1,2}(?:st|nd|rd|th)? (?:" + MONTHS + ")|\\d{1,2} tarikh|(?:" + HOUR + ") din (?:baad|me|mein)))(?: ko)? (?:mera |meri |mujhe |hamara )?(?<s>\\p{L}[\\p{L} ]{1,30}?) (?:ka |ki )?(?:exam|test|paper)(?: hai| hoga| h)?$"),
+            NO_EXAM = Text.p("(?:my|the|this|next|that|a|an|mock|practice|blood|eye|speed|driving|drug|covid|corona|medical|urine|software|screen|sound|mic(?:rophone)?|internet|pregnancy|sugar|allergy)"),
             CARDS = Text.p("^(?:make|create|generate|give me|write|build|prepare)(?: me)?(?: some| a few| a| an| \\d{1,2})? (?:revision |study |practice )*(?:questions?|quiz|flash ?cards?|cards|q&a)(?: and answers)? (?<w>from|of|out of|about|on|for|using|with) (?:this |a |an |my |the |these )?(?<x>.+)$|^(?:(?:is|meri|mere|ek|iss) )?(?<y>photo|picture|image|notes?|page|screen|book|copy)(?: ke| ki)? (?:se|ke) (?:questions?|sawaal|sawal|quiz|cards)(?: aur jawaab)? (?:banao|bana do|bana de|banana)$|^(?<z>.+?) (?:par|pe|ke|se) (?:kuch )?(?:questions?|sawaal|sawal|quiz) (?:banao|bana do|bana de)$"),
             QUIZ = Text.p("^(?<x>.+?) (?:pe|par|ka|ki|ke|se) (?:quiz|test|revision|sawaal|sawal) (?:lo|le lo|karo|karao|karwao|shuru karo|pucho|puchho)$|^quiz(?: me)? (?:from|on|about|with) (?:this |a |my |the |these )?(?<p>photo|picture|image|notes?|page|book)$"),
             TO = Text.p("^(?:send|share|forward) (?:my |the )?(?:exam |study )?(?:schedule|plan|time ?table) to (?<x>.+?)(?: (?:on|over|via|in) whats ?app)?$"),
@@ -155,14 +157,40 @@ final class Everyday {
             BYE = Text.p("^(?:bye|bye ?bye|goodbye|good bye|see you(?: later)?|alvida|phir milte hain|chalo bye)$"), GN = Text.p("^(?:good ?night|gn|shubh ratri)$"),
             RING = Text.p("\\balarm\\b|\\b(?:utha|jaga) (?:dena|do|dijiye|de|na)\\b|\\b(?:uthana|jagana)$|^wake me\\b"), REMIND = Text.p("\\b(?:yaad (?:dilana|dila do|dila dena|dilao|dila dijiye|dila|karana|kara do|kara dena|karwana)|(?:please )?remind(?: me)?|(?:set |add |make )?(?:a |an |the )?reminder(?: (?:laga do|lagao|set " + DO + "|" + DO + "|for|to))*)(?![a-z])"),
             IN = Text.p("\\b(?:(?:in|after) )?(?<n>\\d{1,3}|aadhe|adhe|half an|an|a|" + HOUR + ") ?(?<u>min(?:ute)?s?|mins?|hours?|hrs?|ghante?|ghanta)(?: (?:me|mein|baad|ke baad|later|from now|ke andar))?(?![a-z])");
+    private static final String LONG = "(?:\\d{1,3}|" + HOUR + "|aadh[ae]|half an?|an?|dedh|dhai|dhaai) ?(?:min(?:ute)?s?|mins?|minat|hours?|hrs?|ghant[aeo]n?|ghante?)", STUDY = "study|padhai|padhna|padhne|focus", WHEN = "roz|rozana|har roz|har din|daily|every ?day|each day";
+    private static final Pattern
+            END = Text.p("^(?:the |my )?(?:focus|padhai|session|study(?: session)?|timer|round|class)(?: ko| mode)? (?:khatam|khatm|finish|end|stop|over|is over)(?: (?:ho gay[ai]|ho g[ay]yi|hai|" + DO + "))?$|^(?:padhai|study|padh) (?:ho|kar) (?:gay[ai]|li|liya|chuka|chuki)(?: hai)?$|^(?:i'?m |i am )?done (?:studying|with (?:studying|my studies))(?: for (?:today|now))?$"),
+            MORE = Text.p("^(?:(?:timer|focus|session)(?: ko| me| mein)? )?(?<n>\\d{1,3}) ?min\\w* (?:aur )?(?:badha do|badhao|badha dena|extend " + DO + "|aur (?:do|de do|add " + DO + "|badhao|badha do)|add " + DO + "|zyada " + DO + ")$|^(?:timer|focus|session)(?: ko)? (?:badhao|badha do|extend " + DO + ")$"),
+            HARD = Text.p("^(?:hard|strict) mode (?:me |mein |ke saath |with |on )?(?:" + STUDY + "|timer)(?: (?:session|timer))?(?: (?:start|shuru|on|chalu))?(?: " + DO + "| karte hain)?(?: (?<n>" + LONG + ")(?: ke liye)?)?$|^(?:(?<m>" + LONG + ") )?(?:ka |ke liye )?(?:" + STUDY + "|timer)(?: (?:start|shuru|on))?(?: " + DO + ")? (?:in )?(?:hard|strict) mode(?: me| mein)?(?: " + DO + ")?$"),
+            LEARN = Text.p("^(?:mujhe |mereko |main |mai |ab |chalo |hum |humein )*(?:(?<d>" + LONG + ") (?:ke liye |tak )?)?(?:study|padhai|padhna|padhne|focus) ?(?:(?:karni|karna|karne|shuru|start) ?)?(?:hai|he|h|" + DO + "|karte hain|baithna hai|baith raha hu\\w*|baith rahi hu\\w*)(?: (?<e>" + LONG + ")(?: ke liye| tak)?)?$|^(?:main |mai )?(?<f>" + LONG + ") (?:padhunga|padhungi|study karunga|study karungi|padhte hain)$"),
+            NOT_OPEN = Text.p("^(?:jab tak .{0,40}? (?:tab tak )?)?(?:mujhe |mereko )?(?<x>" + NAMES + ".+?)(?: ko)? (?:mat|nahi) (?:kholne|chalane|dekhne|use karne|khulne|chalne|open karne) (?:dena|do)(?: jab .*)?$|^don'?t let me (?:open|use|watch|play|see|go on|scroll) (?<y>.+?)(?: (?:while|when|until|till|during) .*)?$|^keep me (?:away from|off) (?<z>.+?)(?: (?:while|when|until|till|during) .*)?$"),
+            MINE = Text.p("^(?:mere |meri |mera |my |saa?re |sab |all (?:the |my )?)*distract\\w*(?: apps?)?(?: ko)? (?:band|block|close) " + DO + "$|^(?:block|close) (?:all )?(?:the |my )?distract\\w*(?: apps?)?$"),
+            TUBE = Text.p("^study (?:youtube|yt) (?:pe|par|me|mein) (?<x>.+?)(?: (?:search|dhundo|dhoondo|chalao|dikhao|lagao|khojo|find))?(?: " + DO + ")?$|^(?:youtube|yt) (?:pe|par|me|mein) (?:sirf |only )?(?:padhai|study)(?: (?:wali|wale|ki|ke))? videos?(?: .*)?$|^(?:sirf|only) (?:padhai|study)(?: (?:wali|wale|ki|ke))? videos?(?: .*)?$"),
+            CHANNEL = Text.p("^(?:ye|yeh|this|is) channel (?:ek )?(?:study|padhai) (?:wala|ka|ke liye)(?: channel)?(?: hai| h)?$|^(?<x>.+?) (?:ek )?(?:study|padhai) (?:wala|ka) channel(?: hai| h)$"),
+            VIDEO = Text.p("^(?:is |iss |ye |iska |this )?video (?:ke|ka|se|ki) notes?(?: (?:aur questions? )?(?:banao|bana do|bana ke do|bana de|chahiye))?$|^notes? (?:banao|bana do|bana de) (?:is |iss )?video (?:ke|ka|se)$"),
+            ASKME = Text.p("^mujhse (?:(?:\\d{1,2}|kuch) )?(?:questions?|sawaal|sawal) (?:pucho|puchho|poocho)(?: (?<x>.+?) (?:se|ke|ka|ki|pe|par))?$|^mujhse (?<y>.+?) (?:ke|ka|ki|se|pe|par) (?:questions?|sawaal|sawal) (?:pucho|puchho|poocho)$|^(?:mera |meri |chalo |mujhe )?(?:quiz|revision|revise)(?: (?:lo|le lo|karao|karwao|" + DO + "|karte hain))$"),
+            MOCK = Text.p("^(?:mera |meri |ek |mujhe )?(?:(?<x>.+?) (?:ka|ki|pe|par) )?mock test (?:lo|le|le lo|banao|bana do|do|de do|dena hai|karao)(?: (?<y>.+?)(?: (?:ka|ki|pe|par|se|ke))?)?$|^take (?:my |a )?mock test (?:on|of|in|about) (?<z>.+)$"),
+            DOUBT = Text.p("^(?:mera |ek |mera ek )?doubt(?: ko)? (?:note|likh|add|save)(?: " + DO + "| lo|o)?[ ,:]*(?:ki )?(?<x>.{4,})$"),
+            ANY_WORK = Text.p("^(?:(?:kal|aaj|parso|abhi)(?: ka| ke liye)? )?(?:mera |koi )?homework (?:kya (?:hai|mila hai|tha|diya hai|kya hai)|hai kya|mila hai kya|batao|bata do|dikhao)$|^(?:is|have i done|did i do|did i finish|have i finished) (?:all )?(?:of )?my homework(?: done| finished| complete)?(?: yet)?$|^kya (?:mera |koi )?homework (?:hai|baki hai|bacha hai)$"),
+            HELP = Text.p("^(?:mujhe |mere |meri |mera )?(?:homework|sum|question|sawaal|sawal|problem) (?:me|mein|ke liye) (?:help|madad)(?: (?:chahiye|" + DO + "))?$|^(?:is )?(?:photo|picture) (?:se|ka|wala) (?:homework|question|sum|sawaal|sawal) (?:solve|hal) " + DO + "$"),
+            CLASS = Text.p("^(?:meri |mera |my )?(?:class|school|lecture) (?:shuru|start|started|chalu|has started|is starting)(?: (?:ho gay[ai]|ho rah[ai]|hai|hui))*$|^(?:main |mai |i'?m |i am )?(?:class|school|lecture) (?:me|mein) (?:hu|hoon|hun|jaa? raha hu\\w*|jaa? rahi hu\\w*)$"),
+            CLASS_TILL = Text.p("^(?:class|school|college) mode (?:(?:on|start|shuru|laga|lagao)? ?(?:" + DO + "|do)? ?)?(?:(?<a>.+?) se )?(?<b>.+?) tak(?: (?:on |laga )?(?:" + DO + "|do))?$"),
+            FRIENDS = Text.p("^(?:mujhe |main |chalo )?(?:mere |ek )?(?:dost|friend|bhai)(?: (?<x>\\p{L}+))? (?:ke saath|ke sath|ke saath me) (?:padhna hai|padhai karni hai|study karni hai|study karna hai|padhte hain|padhunga|padhungi)$|^(?:i want to |let'?s )?study with (?:my |a )?friend (?<y>\\p{L}+)$"),
+            TEACH_LANG = Text.p("^(?:mujhe )?(?<x>english|french|german|spanish|sanskrit|japanese|korean) (?:bolna |me bolna |mein bolna )?(?:sikhao|sikha do|sikhni hai|sikhna hai|seekhni hai|seekhna hai|improve karni hai)$|^(?:talk to me|teach me|help me) (?:to speak |speak |in |with |with my )?(?<y>english|french|german|spanish|sanskrit|japanese|korean)$"),
+            STREAK = Text.p("^(?:mera |meri |my |what(?:'?s| is) my )?streak(?: kitn[aei])?(?: hai| batao| kya hai| dikhao)?$"), TODAY_DONE = Text.p("^(?:aaj |today )?(?:maine |mai ne )?kitn[aei] (?:padha|padhai (?:ki|kiya|hui|kar li)|study (?:ki|kiya|hui)|der padha)(?: aaj)?(?: hai| h)?$"),
+            WEEKLY = Text.p("^(?:how was|show|what about) my week$|^(?:is (?:hafte|week)|this week) (?:maine )?(?:kitn[aei] (?:padha|padhai ki|study ki)|how much did i study)$|^weekly (?:report|stats)$"),
+            GOAL = Text.p("^(?:mera |my )?(?:daily )?(?:goal|target)(?: ko)?(?: set)?(?: " + DO + ")? (?<n>" + LONG + ")(?: ka| ke liye)?(?: (?:set )?(?:" + DO + "|rakho|rakh do|hai))?$|^(?:" + WHEN + ")(?: mujhe)? (?<m>" + LONG + ") (?:padhna hai|padhai karni hai|padhunga|padhungi|study karni hai|study karna hai|padhne ka (?:goal|target)(?: .*)?)$"),
+            DAILY_ROUND = Text.p("^(?:" + WHEN + ")(?: mujhe)?(?: ko| at)? (?<a>.+?)(?: ko| se)? (?:(?<n>" + LONG + ") (?:ka |ke liye |tak )?)?(?:" + STUDY + ")(?: (?:session|timer|mode))?(?: (?:lagao|laga do|start|shuru|chalu))?(?: ?(?:hai|karni hai|karna hai|" + DO + "))?(?: (?:for )?(?<m>" + LONG + ")(?: ke liye| tak| ka)?)?$");
     /** The words a message often starts with: they show where the name ends. */
     private static final String STARTS = "hi+|hello|hey+|i|i'?m|i'?ll|i'?ve|we|we'?re|are|is|can|could|will|where|when|what|why|who|how|do|did|don'?t|does|let'?s|please|good|happy|congrat\\w*|call|come|ok|okay|yes|no|thanks?|sorry|kya|kab|kahan|kaha|kaise|kyun?|kal|aaj|main|mai|mein|hum|tum|aap|bhai|yaar|haan|nahi|mujhe|mera|meri|namaste|reached|pahunch\\w*|ghar|jaldi|abhi";
     private static final Pattern
-            FREE = Text.p("^.+ (?:par|pe|ke liye|about|on|ke baare me|ka|ki) (?:ek |chhota |chota |lamba |short )*(?:essay|nibandh|paragraph|letter|patra|application|poem|kavita|speech|bhashan|story|kahani|summary|article)(?: (?:likho|likh do|likh ke do|banao|bana do|sunao|suna do|batao|chahiye))?$|^(?:check|correct|see|look at|review) (?:my|this|the) (?:answers?|homework|essay|work|solution|spelling|grammar|sum)$|^show (?:me )?the (?:answer|solution)$"),
+            FREE = Text.p("^.+ (?:par|pe|ke liye|about|on|ke baare me|ka|ki) (?:ek |chhota |chota |lamba |short )*(?:essay|nibandh|paragraph|letter|patra|application|poem|kavita|speech|bhashan|story|kahani|summary|article)(?: (?:likho|likh do|likh ke do|banao|bana do|sunao|suna do|batao|chahiye))?$|^(?:(?:i want to|i wanna|i need to|let me) )?sleep$|^mujhe sona hai$|^(?:how to|kaise) .+$|^.+ kaise (?:bana\\w*|kar\\w*|ho\\w*|sikh\\w*|likh\\w*|yaad|solve|ke|kiya|rakh\\w*)(?: .*)?$|^i(?:'?ve| have)? (?:finished|done|completed) .+ (?:what|now what|ab kya)\\b.*$"
+                    + "|^(?:start|do it|do that|try|once) again$|^(?:search|open|play|download|delete|save|send|share|forward) (?:this|it|that|the)(?: (?:link|video|photo|message|number|file))?(?: .+ (?:sent|sends))?(?: (?:to|with) .+)?$|^(?:hindi|english) (?:me|mein) (?:baat|bolo|bol|batao|jawab)(?: .*)?$|^(?:speak|talk|answer|reply) in (?:hindi|english|hinglish)$|^(?:play|show) the (?:video|photo|picture) .+$"
+                    + "|^(?:check|correct|see|look at|review) (?:my|this|the) (?:answers?|homework|essay|work|solution|spelling|grammar|sum)$|^show (?:me )?the (?:answer|solution)$"),
             TIMER = Text.p("^(?:start|begin|set|on) (?:a |the |my )?timer$|^timer (?:start|shuru|chalu|on|lagao|laga do|chalao)(?: " + DO + ")?$"),
-            TEXT = Text.p("^(?:open whats ?app (?:and|then|aur) )?(?:message|msg|text|whats ?app) (?!(?:my|the|a|an|to|me|him|her|them|it|all|every\\w*|about|in|on|from|app|back|group|this|that|is|not|for|pe|par|mein|ko|web|business|status)\\b)(?<w>\\p{L}+(?: \\p{L}+){0,2}?)(?: (?:that|saying|ki))?[:,]? (?<x>(?:" + STARTS + ")\\b.*)$"),
-            TELL = Text.p("^(?:whats ?app (?:pe|par|me|mein) )?(?<w>" + NAMES + ".{2,30}?) ko (?:whatsapp (?:pe |par )?)?(?:bol do|bolo|bol dena|bata do|bata dena|batao|keh do|keh dena|likh do|likho|message (?:karo|kar do|kar dena|bhejo|bhej do)|msg (?:karo|kar do|bhejo|bhej do))(?: ki| ke| that)?[:,]? (?<x>.{2,})$"),
-            ASK = Text.p("^(?:whats ?app (?:pe|par|me|mein) )?(?<w>" + NAMES + ".{2,30}?) se (?:whatsapp (?:pe |par )?)?(?:pucho|puchho|poocho|puch lo|puchh lo|puch ke batao)(?: ki| ke)?[:,]? (?<x>.{3,})$"),
+            TEXT = Text.p("^(?:open whats ?app (?:and|then|aur) )?(?:message|msg|text|whats ?app) (?!(?:my|the|a|an|to|me|him|her|them|it|all|every\\w*|about|in|on|from|app|back|group|this|that|is|not|for|pe|par|mein|ko|web|business|status)\\b)(?<w>\\p{L}+(?: \\p{L}+){0,2}?)(?: (?:that|saying|ki))?[,:]? (?<x>(?:" + STARTS + ")\\b.*)$"),
+            TELL = Text.p("^(?:whats ?app (?:pe|par|me|mein) )?(?<w>" + NAMES + ".{2,30}?) ko (?:whatsapp (?:pe |par )?)?(?:bol do|bolo|bol dena|bata do|bata dena|batao|keh do|keh dena|likh do|likho|message (?:karo|kar do|kar dena|bhejo|bhej do)|msg (?:karo|kar do|bhejo|bhej do))(?: ki| ke| that)?[,:]? (?<x>.{2,})$"),
+            ASK = Text.p("^(?:whats ?app (?:pe|par|me|mein) )?(?<w>" + NAMES + ".{2,30}?) se (?:whatsapp (?:pe |par )?)?(?:pucho|puchho|poocho|puch lo|puchh lo|puch ke batao)(?: ki| ke)?[,:]? (?<x>.{3,})$"),
             REPLY = Text.p("^(?:reply|answer|respond)(?: to)? (?:this|it)(?: chat| message| msg)?$|^(?:iska|isko|is (?:chat|message|msg) ka) (?:reply|jawaa?b|answer) (?:do|de do|karo|kar do|likho|likh do)$"
                     + "|^(?:reply|respond) to (?!(?:every\\w*|all|sab|the|my|them|messages?|whats ?app|unread|new)\\b)(?<x>" + NAMES + ".{2,30}?)(?:'s)?(?: (?:message|msg|chat|text)s?)?(?: (?:on|in) whats ?app)?(?: (?:saying|that|with) (?<h>.+))?$"
                     + "|^(?!(?:sab|sabhi|sabka|sabko|unread|naye)\\b)(?<y>" + NAMES + ".{2,30}?) (?:ko|ke (?:message|messages|msg|chat) ka|ka) (?:reply|jawaa?b) (?:do|de do|karo|kar do|likho|likh do|bhejo|bhej do)(?: (?:ki|that|ke) (?<i>.+))?$"),
@@ -177,7 +205,7 @@ final class Everyday {
             SONG = Text.p("^(?:(?:youtube|yt) (?:pe|par) )?(?!(?:mujhe|mera|meri|koi|kaunsa|kis|kiska|ye|yeh|us|is|spotify|youtube)\\b)(?<x>.{3,40}?) (?:ka|ke|ki) (?:naya |naye |best |purane )?(?:(?<k>gaan[ae]|gan[ae]|songs?|bhajan)(?: (?:chalao|chala do|bajao|baja do|sunao|suna do|lagao|laga do|play " + DO + "))?|(?<v>lectures?|videos?) (?:chalao|chala do|lagao|laga do|play " + DO + "|dikhao|dikha do))$"),
             BACK = Text.p("^(?:back|peeche|piche|wapas) (?:jao|jaao|chalo|karo|kar do)$"),
             NAME = Text.p("^(?:my name is|call me|i am called|mera naam) (?<x>\\p{L}+(?: \\p{L}+)??)(?: hai| h)?$|^mujhe (?<y>\\p{L}+) (?:bulao|bulana|bolo|kaho)$"),
-            KEEP = Text.p("^yaad rakh(?:na|o|iye|)(?: ki)?[:,]? (?<x>.{4,})$|^(?<y>.{4,}?),? (?:ye |yeh |ise |isko )?yaad rakh(?:na|o|iye|)$"),
+            KEEP = Text.p("^yaad rakh(?:na|o|iye|)(?: ki)?[,:]? (?<x>.{4,})$|^(?<y>.{4,}?),? (?:ye |yeh |ise |isko )?yaad rakh(?:na|o|iye|)$"),
             TABLE = Text.p("^(?:make|create|prepare|build)(?: me)? (?:a |an |my |the )?(?:study |exam |revision )?(?:time ?table|schedule|plan)(?: for (?:my |the )?(?:exams?|studies|studying|revision|boards?))$");
     private static final Set<String> ALARM_WORDS = Text.set("alarm|ka|ke|ki|ko|liye|lagao|laga|lagado|lagana|do|dena|de|dijiye|na|set|karo|kar|kardo|mujhe|mereko|please|for|at|an|the|a|me|up|wake|utha|jaga|jagana|uthana|hai|on|put|make|rakho|rakh|karna|se|pe|par|tak|ek|kal|aaj|tomorrow|today|zara|every|day"),
             CHAT_WORDS = Text.set("open|whatsapp|and|then|read|check|show|see|me|all|of|the|my|unread|unseen|pending|new|messages|message|msgs|msg|chats|chat|one|by|after|before|asking|approval|permission|yes|say|with|answer|answering|them|it|reply|replies|replying|replied|respond|to|every|each|please|can|you|for|on|in|from|out|loud|aloud|"
@@ -207,6 +235,19 @@ final class Everyday {
 
         // focus, blocking, limits
         if (TIMER.matcher(low).matches()) return one("start_focus");
+        if (END.matcher(low).matches()) return one("end_focus");
+        if ((m = MORE.matcher(low)).matches()) return one("extend_focus", "minutes", m.group("n") == null ? 5 : Math.max(1, Math.min(120, Integer.parseInt(m.group("n")))));
+        if ((m = GOAL.matcher(low)).matches()) { int n = length(m.group("n") != null ? m.group("n") : m.group("m")); return n < 1 ? null : one("focus_goal", "minutes", n); }
+        if ((m = DAILY_ROUND.matcher(low)).matches()) { Integer a = whole(m.group("a"), true); int n = m.group("n") != null ? length(m.group("n")) : m.group("m") != null ? length(m.group("m")) : 60; if (a != null && n > 0) return one("add_schedule", "days", "0,1,2,3,4,5,6", "at", hhmm(a), "minutes", n, "kind", "focus"); }
+        if ((m = HARD.matcher(low)).matches()) { String l = m.group("n") != null ? m.group("n") : m.group("m"); return one("start_focus", "minutes", l == null ? null : Integer.valueOf(length(l)), "strict", "hard"); }
+        if ((m = LEARN.matcher(low)).matches()) { String l = m.group("d") != null ? m.group("d") : m.group("e") != null ? m.group("e") : m.group("f"); return one("start_focus", "minutes", l == null ? null : Integer.valueOf(length(l))); }
+        if (MINE.matcher(low).matches()) return one("block", "name", "everything");
+        if ((m = NOT_OPEN.matcher(t)).matches()) return all("block", m.group("x") != null ? m.group("x") : m.group("y") != null ? m.group("y") : m.group("z"));
+        if ((m = CLASS_TILL.matcher(low)).matches()) { Integer b = whole(m.group("b"), false), a = m.group("a") == null ? null : whole(m.group("a"), false); if (b != null && b < 7 * 60 && !Text.p(".*(?:" + PART + "|am|pm).*").matcher(m.group("b")).matches()) b += 720; Calendar c = Calendar.getInstance(); c.setTimeInMillis(now); return b == null || (a != null && a > c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE) + 10) ? Collections.<Act>emptyList() : one("class_mode", "until", hhmm(b)); }
+        if (CLASS.matcher(low).matches()) return one("class_mode");
+        if (STREAK.matcher(low).matches()) return one("focus_stats", "period", "streak");
+        if (TODAY_DONE.matcher(low).matches()) return one("focus_stats", "period", "today");
+        if (WEEKLY.matcher(low).matches()) return one("focus_stats", "period", "week");
         if (NAP.matcher(low).matches()) return one("limits", "what", "sleep", "on", true, "from", "22:30", "to", "06:00");
         if ((m = ALL_BLOCK.matcher(low)).matches()) {
             List<Act> l = new ArrayList<>(one("block", "name", "everything"));
@@ -245,15 +286,26 @@ final class Everyday {
         if ((m = SEND_HI.matcher(t)).matches() && !THINGS.matcher(m.group("x")).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", "whatsapp");
 
         // studying
+        if ((m = TUBE.matcher(t)).matches()) return one("study_youtube", "action", "search", "text", m.group("x"));
+        if ((m = CHANNEL.matcher(t)).matches()) return one("study_youtube", "action", "allow_channel", "text", m.group("x"));
+        if (VIDEO.matcher(low).matches()) return one("video_notes");
+        if ((m = ASKME.matcher(t)).matches()) return one("study", "mode", "quiz", "topic", m.group("x") != null ? m.group("x") : m.group("y"));
+        if ((m = MOCK.matcher(t)).matches()) { String x = m.group("x") != null ? m.group("x") : m.group("y") != null ? m.group("y") : m.group("z"); return x == null ? one("reply", "text", "A test about what? Name the subject and the chapter.") : one("mock_test", "topic", x); }
+        if ((m = DOUBT.matcher(t)).matches()) return one("doubt", "action", "add", "text", m.group("x"));
+        if (ANY_WORK.matcher(low).matches()) return one("homework", "action", "list");
+        if (HELP.matcher(low).matches()) return one("study", "mode", "homework");
+        if ((m = FRIENDS.matcher(t)).matches()) { String x = m.group("x") != null ? m.group("x") : m.group("y"); return one("friend", "action", "start", "who", x == null ? null : cap(x)); }
+        if ((m = TEACH_LANG.matcher(low)).matches()) return one("study", "mode", "language", "topic", m.group("x") != null ? m.group("x") : m.group("y"));
         if ((m = DONE.matcher(low)).matches()) return one("homework", "action", "done", "what", m.group("s"));
         if ((m = WORK.matcher(t)).matches() && !m.group("x").matches("(?i)(?:kya|batao|bata|dikhao|karna|karni|karo|hai|help|me|mein|with|do)\\b.*")) {
             Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
             String[] d = StudyGrammar.due(m.group("x") + (m.group("d") == null ? "" : " " + m.group("d")), c);
             return d[0].length() < 2 ? null : one("homework", "action", "add", "what", d[0], "subject", m.group("s"), "due", d[1]);
         }
+        if ((m = EXAM_DAY.matcher(t)).matches()) { String d = date(m.group("d"), now); if (!d.isEmpty() && !NO_EXAM.matcher(m.group("s")).matches()) return one("exam", "action", "add", "subject", cap(m.group("s")), "date", d); }
         for (Pattern p : new Pattern[]{EXAM_HI, EXAM}) if ((m = p.matcher(t)).matches()) {
             String d = date(m.group("d"), now);
-            if (!d.isEmpty() && !m.group("s").matches("(?i)(?:my|the|this|next|that|a|an|mock|practice|blood|eye|speed|driving|drug|covid|corona|medical|urine|software|screen|sound|mic(?:rophone)?|internet|pregnancy|sugar|allergy)")) return one("exam", "action", "add", "subject", cap(m.group("s")), "date", d);
+            if (!d.isEmpty() && !NO_EXAM.matcher(m.group("s")).matches()) return one("exam", "action", "add", "subject", cap(m.group("s")), "date", d);
         }
         if (DAILY.matcher(low).matches()) return one("study", "mode", "daily_5");
         if ((m = CARDS.matcher(t)).matches()) {
@@ -285,6 +337,7 @@ final class Everyday {
         if (POWER.matcher(low).matches()) return one("system_status");
         if ((m = SONG.matcher(t)).matches()) return one("play_youtube", "query", m.group("x") + (m.group("k") == null ? " " + m.group("v") : m.group("k").equalsIgnoreCase("bhajan") ? " bhajan" : " songs"));
         if ((m = WAY.matcher(t)).matches()) { String x = m.group("x") != null ? m.group("x") : m.group("y"); return Text.p("(?:sleep|bed|do|study|the point|next .*|my .*notes)").matcher(x).matches() ? null : one("web_search", "query", x, "engine", "maps"); }
+        if (low.matches("(?:(?:can|do) you )?hear me|are you (?:listening|there)|(?:kya )?(?:tum |tu |aap )?(?:mujhe )?sun (?:rahe|raha|rahi|sakte|sakti) (?:ho|hai|hain)")) return one("reply", "text", "Yes, I hear you.");
         if (BYE.matcher(low).matches()) return one("reply", "text", "Bye. I'm here when you need me.");
         if (GN.matcher(low).matches()) return one("reply", "text", "Good night. Sleep well.");
         return null;
@@ -302,7 +355,10 @@ final class Everyday {
     }
 
     private static List<Act> remind(String t, long now) {
-        Act known = t.startsWith("remind") ? SkillsGrammar.parse(t) : null;                 // plain English, the way it always was
+        String on = "";
+        Matcher every = REPEAT.matcher(t);
+        if (every.find()) { on = every.group("d") == null ? "0,1,2,3,4,5,6" : every.group("d").matches("(?:every )?weekdays?") ? "0,1,2,3,4" : weekdays(every.group("d")); t = (t.substring(0, every.start()) + " " + t.substring(every.end())).replaceAll("\\s+", " ").trim(); }
+        Act known = on.isEmpty() && t.startsWith("remind") ? SkillsGrammar.parse(t) : null;      // plain English, the way it always was
         if (known != null && !DAY.matcher(known.str("about")).find()) return Collections.singletonList(known);
         String rest = REMIND.matcher(t).replaceFirst(" ");
         boolean asks = Text.p("^(?:mujhe |mereko |please |zara )*(?:yaad dila|yaad kara|remind me|set a reminder|reminder)").matcher(t).lookingAt();
@@ -310,7 +366,16 @@ final class Everyday {
         c.setTimeInMillis(now);
         Matcher in = IN.matcher(rest);
         long seconds = 0;
-        if (in.find() && count1(in.group("n")) > 0) {
+        if (!on.isEmpty()) {
+            At a = at(rest);
+            if (a == null) return one("reply", "text", "At what time?");
+            rest = rest.substring(0, a.from) + " | " + rest.substring(a.to);
+            int minute = !a.sure && a.minute < 7 * 60 ? a.minute + 720 : a.minute;
+            Calendar g = (Calendar) c.clone();
+            g.set(Calendar.HOUR_OF_DAY, minute / 60); g.set(Calendar.MINUTE, minute % 60); g.set(Calendar.SECOND, 0); g.set(Calendar.MILLISECOND, 0);
+            while (g.getTimeInMillis() <= now || !on.contains(String.valueOf((g.get(Calendar.DAY_OF_WEEK) + 5) % 7))) g.add(Calendar.DATE, 1);
+            seconds = (g.getTimeInMillis() - now) / 1000;
+        } else if (in.find() && count1(in.group("n")) > 0) {
             boolean half = in.group("n").matches("aadhe|adhe|half an"), minutes = in.group("u").startsWith("m");
             seconds = half ? 1800 : count1(in.group("n")) * (minutes ? 60L : 3600L);
             rest = rest.substring(0, in.start()) + " " + rest.substring(in.end());
@@ -340,8 +405,26 @@ final class Everyday {
             seconds = (g.getTimeInMillis() - now) / 1000;
         }
         String about = tidy(rest);
-        return seconds < 1 ? null : about.length() < 2 ? one("reply", "text", "What should I remind you about?") : one("remind_me", "about", cap(about), "seconds", (int) seconds);
+        return seconds < 1 ? null : about.length() < 2 ? one("reply", "text", "What should I remind you about?") : one("remind_me", "about", cap(about), "seconds", (int) seconds, "days", on);
     }
+    private static final Pattern REPEAT = Text.p("\\b(?:roz|rozana|har roz|har din|daily|every ?day|each day)(?: ko)?\\b|\\b(?:every |har |each |on (?=weekdays|(?:sun|mon|tues|wednes|thurs|fri|satur)days))(?<d>weekdays?|(?:(?:" + String.join("|", WEEK) + ")s?)(?:(?:,? and |,? aur |, ?)(?:every )?(?:" + String.join("|", WEEK) + ")s?)*)(?: ko)?(?![a-z])");
+    private static String weekdays(String t) {
+        java.util.TreeSet<Integer> d = new java.util.TreeSet<>();
+        for (String w : t.split("(?i),? and |,? aur |, ?")) for (int i = 0; i < 7; i++) if (Text.p("(?:every )?(?:" + WEEK[i] + ")s?").matcher(w.trim()).matches()) d.add((i + 6) % 7);
+        StringBuilder b = new StringBuilder();
+        for (int i : d) b.append(b.length() > 0 ? "," : "").append(i);
+        return b.toString();
+    }
+    /** "dedh ghanta" as 90 minutes; 0 when it's no length. */
+    static int length(String t) {
+        Matcher m = Text.p("(\\d{1,3}|" + HOUR + "|aadh[ae]|half an?|an?|dedh|dhai|dhaai) ?(min\\w*|h\\w*|gh\\w*)").matcher(t.trim());
+        if (!m.matches()) return 0;
+        String n = m.group(1).toLowerCase(Locale.ROOT);
+        double x = n.startsWith("aadh") || n.startsWith("half") ? .5 : n.equals("dedh") ? 1.5 : n.startsWith("dha") ? 2.5 : n.equals("a") || n.equals("an") ? 1 : count(n);
+        return (int) Math.max(0, Math.min(480, Math.round(x * (m.group(2).toLowerCase(Locale.ROOT).startsWith("m") ? 1 : 60))));
+    }
+    /** The same action for each of several names. */
+    private static List<Act> all(String tool, String names) { List<Act> l = new ArrayList<>(); for (String p : Kinds.parts(names)) l.add(new Act(tool, "name", p)); return l.isEmpty() || l.size() > 8 ? null : l; }
     private static String tidy(String rest) {
         String about = rest.replaceAll("[|,]", " ").replaceAll("\\s+", " ").trim();
         for (String was = ""; !was.equals(about); ) { was = about; about = about.replaceAll("^(?:ki|ke|ka|ko|to|about|that|for|and|mujhe|mereko|mere ko|please|liye|ke liye|zara|at|on)\\b ?", "").replaceAll(" ?\\b(?:ki|ke|ka|ko|mujhe|mereko|please|liye|ke liye|at|on|by)$", "").trim(); }

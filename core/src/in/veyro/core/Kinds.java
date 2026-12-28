@@ -43,10 +43,13 @@ public final class Kinds {
         if (pkg.startsWith("com.whatsapp") || pkg.startsWith("org.telegram") || pkg.contains("messaging") || pkg.startsWith("com.google.android.apps") || pkg.startsWith("com.google.android.gm")) return false;      // needed for class groups and calls
         return kind.equals(GAMES) ? game || category == 0 : kind.equals(SOCIAL) ? category == 4 : kind.equals(VIDEO) && category == 2 && !pkg.contains("photos") && !pkg.contains("gallery") && !pkg.contains("camera");
     }
+    /** What people call them. */
+    private static final Map<String, String> SHORT = new LinkedHashMap<>();
+    static { for (String x : "insta=Instagram,ig=Instagram,yt=YouTube,you tube=YouTube,fb=Facebook,snap=Snapchat,free fire=Free Fire,ff=Free Fire,pubg=BGMI,coc=Clash of Clans,wa=WhatsApp".split(",")) SHORT.put(x.substring(0, x.indexOf('=')), x.substring(x.indexOf('=') + 1)); }
     /** "Instagram and games" as its parts. */
     public static List<String> parts(String names) {
         List<String> out = new java.util.ArrayList<>();
-        for (String s : names.split("\\s*[;,\\n]\\s*|\\s+(?:and|aur|or|plus|और|तथा|&)\\s+|\\s*&\\s*")) { s = s.trim().replaceAll("(?i)^(?:and|aur|also|the|my|please)\\s+|[.!?]+$|\\s+(?:please|too|also|bhi)$", "").trim(); if (!s.isEmpty() && !out.contains(s)) out.add(s); }
+        for (String s : names.split("\\s*[;,\\n]\\s*|\\s+(?:and|aur|or|plus|और|तथा|&)\\s+|\\s*&\\s*")) { s = s.trim().replaceAll("(?i)^(?:and|aur|also|the|my|please)\\s+|[.!?]+$|\\s+(?:please|too|also|bhi)$", "").trim(); if (SHORT.containsKey(s.toLowerCase(java.util.Locale.ROOT))) s = SHORT.get(s.toLowerCase(java.util.Locale.ROOT)); if (!s.isEmpty() && !out.contains(s)) out.add(s); }
         return out;
     }
 }

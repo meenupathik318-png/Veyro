@@ -47,7 +47,7 @@ final class MemoryPage extends MainActivity.Page {
     @Override void refresh() {
         final LocalStore s = App.get().store;
         for (LinearLayout x : new LinearLayout[]{facts, phrases, routines, reminders}) x.removeAllViews();
-        for (final Object[] r : s.reminders()) line(reminders, (String) r[1], Doer.when((Long) r[0] * 1000), new Gone() { @Override public void go() { s.deleteReminder((Long) r[0], (String) r[1]); Alarms.next(a); } });
+        for (final Object[] r : s.reminders()) line(reminders, (String) r[1], Doer.when((Long) r[0] * 1000) + (s.repeats((String) r[1]).isEmpty() ? "" : ", " + Doer.days(s.repeats((String) r[1]))), new Gone() { @Override public void go() { s.deleteReminder((Long) r[0], (String) r[1]); Alarms.next(a); } });
         none(reminders, "\u201cRemind me in 20 minutes to call mom\u201d");
         for (final String f : s.facts()) line(facts, f, null, new Gone() { @Override public void go() { s.deleteFact(f); } });
         none(facts, "\u201cRemember my locker is number 12\u201d");

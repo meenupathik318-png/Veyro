@@ -343,6 +343,32 @@ public final class SelfTest extends Instrumentation {
     private void js(final String code) { runOnMainSync(() -> { if (Tube.web() != null) Tube.web().evaluateJavascript(code, null); }); }
     private static Map<String, Object> with(Object... kv) { Map<String, Object> m = new java.util.LinkedHashMap<>(); for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]); return m; }
 
+    /** What people say all day, read by this phone's own pattern engine, which isn't the one on the build server. */
+    private void everyday() throws Exception {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        try (InputStream in = getTargetContext().getAssets().open("everyday.json")) { byte[] b = new byte[8192]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear(); c.set(2026, 11, 28, 21, 30);
+        final long now = c.getTimeInMillis();
+        int good = 0, all = 0;
+        long t = SystemClock.elapsedRealtime();
+        in.veyro.core.LocalStore store = new in.veyro.core.LocalStore(new File(getTargetContext().getCacheDir(), "everyday-memory.json"), () -> now);
+        for (Object x : Json.list(Json.object("{\"all\":" + o.toString("UTF-8") + "}").get("all"))) {
+            List<Object> row = Json.list(x);
+            StringBuilder b = new StringBuilder();
+            for (Act y : new Understander(store, () -> now).read((String) row.get(0))) {
+                if (b.length() > 0) b.append(' ');
+                if (y.is("remind_me")) b.append("remind_me ").append(y.str("about")).append(' ').append(new java.text.SimpleDateFormat("EEE HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date(now + y.num("seconds", 0) * 1000L))).append(y.str("days").isEmpty() ? "" : " days " + y.str("days"));
+                else b.append(y);
+            }
+            all++;
+            String got = b.length() == 0 ? "ai" : b.toString();
+            if (got.equals(row.get(1))) good++; else log.append("      miss ").append(row.get(0)).append(" got ").append(got).append('\n');
+        }
+        log.append("      ").append(all).append(" everyday sentences in ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
+        check("everyday sentences", good == all, good + " of " + all);
+    }
+
     /** Studying: the timer in the orb's place, questions, exams, study YouTube, limits, copy and paste. */
     private void learn(final App app) throws Exception {
         log.append("      --- study\n");
@@ -425,6 +451,8 @@ public final class SelfTest extends Instrumentation {
         check("a doubt is kept", tell("I have a doubt about why ice floats on water").contains("doubt box") && app.study.doubts(true).size() == 1, said);
         long day = app.study.today() + 9;
         Map<String, Object> plan = Learn.run("exam", with("action", "add", "subject", "Chemistry", "date", in.veyro.core.Study.date(day, "yyyy-MM-dd"), "chapters", "Chemical bonding; Acids and bases; Metals; Carbon compounds"), true);
+        check("a reminder for every day", tell("roz subah 7 baje yaad dilana revision").contains("every day at 7:00") && app.store.repeats("Revision").length() == 13, said);
+        for (Object[] r : app.store.reminders()) if (r[1].equals("Revision")) app.store.deleteReminder((Long) r[0], (String) r[1]);
         check("an exam by one sentence, and it asks for the chapters", tell("my biology exam is on " + in.veyro.core.Study.date(day + 3, "d MMMM")).contains("Which chapters"), said);
         check("a plain list is the answer", tell("cells, tissues and plants").contains("Your Biology exam is") && fine, said);
         for (in.veyro.core.Study.Exam x : app.study.exams()) if (x.subject.equals("Biology")) { check("three chapters", x.chapters.size() == 3, x.chapters); app.study.remove("exams", x.id); }
@@ -1234,6 +1262,7 @@ tell(BIG);
         if (args.containsKey("only")) { front(); switchOn(); real(App.get()); return; }
         long t = SystemClock.elapsedRealtime();
         int total = 0;
+        everyday();
         for (Map.Entry<String, Object> set : Json.object(o.toString("UTF-8")).entrySet()) {
             int good = 0;
             List<Object> cases = Json.list(set.getValue());

@@ -21,6 +21,8 @@ public final class LocalStore implements Memory {
     private final File file;
     private final Understander.Clock clock;
     final Map<String, Object> facts, phrases, routines, reminders, talk;
+    /** Text of a reminder -> the days it comes back on, like 0,1,2 with Monday 0. Stays on this phone; the PC sees the next one only. */
+    private final Map<String, Object> repeats;
     /** Called after every change, so sync can note when it happened. */
     public Runnable changed = new Runnable() { @Override public void run() {} };
 
@@ -33,11 +35,12 @@ public final class LocalStore implements Memory {
         routines = new LinkedHashMap<>(Json.map(all.get("routines")));
         reminders = new LinkedHashMap<>(Json.map(all.get("reminders")));
         talk = new LinkedHashMap<>(Json.map(all.get("talk")));
+        repeats = new LinkedHashMap<>(Json.map(all.get("repeats")));
     }
 
     synchronized void save() {
         Map<String, Object> all = new LinkedHashMap<>();
-        all.put("facts", facts); all.put("phrases", phrases); all.put("routines", routines); all.put("reminders", reminders); all.put("talk", talk);
+        all.put("facts", facts); all.put("phrases", phrases); all.put("routines", routines); all.put("reminders", reminders); all.put("talk", talk); all.put("repeats", repeats);
         Files.write(file, all);
     }
     private void commit() { save(); changed.run(); }
@@ -127,7 +130,7 @@ public final class LocalStore implements Memory {
         return l;
     }
     public synchronized void deleteFact(String text) { if (facts.remove(norm(text)) != null) commit(); }
-    public synchronized void deleteReminder(long due, String text) { if (reminders.remove(due + " " + text) != null) commit(); }
+    public synchronized void deleteReminder(long due, String text) { if (reminders.remove(due + " " + text) != null) { repeats.remove(text); commit(); } }
 
     // ---- routines
     public synchronized void saveRoutine(String name, String steps) { refuseSecrets(steps); routines.put(norm(name), steps.trim()); commit(); }
@@ -136,7 +139,30 @@ public final class LocalStore implements Memory {
     public synchronized boolean deleteRoutine(String name) { boolean had = routines.remove(norm(name)) != null; if (had) commit(); return had; }
 
     // ---- reminders: "due text" -> true, due in seconds
-    public synchronized void addReminder(String text, long dueSeconds) { refuseSecrets(text); reminders.put(dueSeconds + " " + text.trim(), true); commit(); }
+    public synchronized void addReminder(String text, long dueSeconds) { addReminder(text, dueSeconds, ""); }
+    /** days: like 0,1,2 with Monday 0, for one that comes back at the same time; "" for once. */
+    public synchronized void addReminder(String text, long dueSeconds, String days) {
+        refuseSecrets(text);
+        text = text.trim();
+        if (days.matches("[0-6](?:,[0-6])*")) {
+            for (Object[] r : reminders()) if (text.equals(r[1]) && repeats.containsKey(text)) reminders.remove(r[0] + " " + r[1]);      // a new time replaces the old one
+            repeats.put(text, days);
+        } else repeats.remove(text);
+        reminders.put(dueSeconds + " " + text, true);
+        commit();
+    }
+    /** The days it comes back on, "" when it doesn't. */
+    public synchronized String repeats(String text) { Object d = repeats.get(text); return d == null ? "" : String.valueOf(d); }
+    /** The same time on the next of these days. */
+    static long next(long dueSeconds, String days, long nowMs) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(dueSeconds * 1000);
+        for (int i = 0; i < 800; i++) {
+            c.add(java.util.Calendar.DATE, 1);
+            if (c.getTimeInMillis() > nowMs && days.contains(String.valueOf((c.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7))) break;
+        }
+        return c.getTimeInMillis() / 1000;
+    }
     /** Soonest first: {due in seconds, text}. */
     public synchronized List<Object[]> reminders() {
         List<Object[]> l = new ArrayList<>();
@@ -146,7 +172,7 @@ public final class LocalStore implements Memory {
     }
     public synchronized List<String> takeDue() {
         List<String> due = new ArrayList<>();
-        for (Object[] r : reminders()) if ((Long) r[0] <= clock.now() / 1000) { due.add((String) r[1]); reminders.remove(r[0] + " " + r[1]); }
+        for (Object[] r : reminders()) if ((Long) r[0] <= clock.now() / 1000) { due.add((String) r[1]); reminders.remove(r[0] + " " + r[1]); if (repeats.containsKey(r[1])) reminders.put(next((Long) r[0], repeats((String) r[1]), clock.now()) + " " + r[1], true); }
         if (!due.isEmpty()) commit();
         return due;
     }
@@ -154,6 +180,7 @@ public final class LocalStore implements Memory {
         Map<String, Object> m = what.equals("facts") ? facts : what.equals("phrases") ? phrases : what.equals("routines") ? routines : what.equals("reminders") ? reminders : what.equals("talk") ? talk : null;
         if (m == null) throw new IllegalArgumentException(what);
         m.clear();
+        if (m == reminders) repeats.clear();
         commit();
     }
 

@@ -16,7 +16,7 @@ public final class LiveTools {
             "*|search|query:text,where?:google/youtube/maps/images/amazon/flipkart/wikipedia/spotify|Show search results on the screen. When they only want to know something, answer it yourself instead",
             "*|play|query:text|Play a song or video on YouTube", "*|reels|count?:int|Open YouTube Shorts (reels) and scroll through that many", "*|media|action:play_pause/next/previous|Control what's playing",
             "*|set|what:volume/brightness/torch/sound/do_not_disturb/wifi/bluetooth/mobile_data/location/airplane_mode/restricted_setting,value:text|Change a phone setting. value: 0 to 100, up, down, on or off",
-            "*|alarm|at:text|Alarm at 24-hour HH:MM", "*|timer|seconds:int,label?:text|Kitchen timer in the phone's clock app, for cooking, sport or waiting. Never for studying, working or a focus timer: that's focus", "*|remind|about:text,at?:text,in_seconds?:int|Reminder. at: a clock time as HH:MM in 24 hours, with the date in front for another day, like 2026-12-28 18:00. in_seconds: for things like in ten minutes",
+            "*|alarm|at:text|Alarm at 24-hour HH:MM", "*|timer|seconds:int,label?:text|Kitchen timer in the phone's clock app, for cooking, sport or waiting. Never for studying, working or a focus timer: that's focus", "*|remind|about:text,at?:text,in_seconds?:int,days?:text|Reminder. days: only for one that repeats, like 0,1,2 with Monday 0, or 0,1,2,3,4,5,6 for every day. at: a clock time as HH:MM in 24 hours, with the date in front for another day, like 2026-12-28 18:00. in_seconds: for things like in ten minutes",
             "*|call|who:text|Open the dialer for a contact; the user presses call",
             "*|send_message|who:text,text:text,app?:whatsapp/whatsapp business/sms|Message one person. text is exactly what they want said, in their words and language, nothing added. The phone itself shows it and asks them before it goes out",
             "h|read_chat|who:text|The last messages of someone's WhatsApp chat, to tell them about it or to answer it with send_message",
@@ -151,7 +151,7 @@ public final class LiveTools {
             }
             case "alarm": return act("set_alarm", "at", text(a, "at").matches("\\d:\\d\\d") ? "0" + text(a, "at") : text(a, "at"));
             case "timer": return act("set_timer", "seconds", a.get("seconds"), "label", text(a, "label"));
-            case "remind": return act("remind_me", "about", text(a, "about"), "seconds", text(a, "at").isEmpty() ? a.get("in_seconds") : until(text(a, "at"), System.currentTimeMillis()));
+            case "remind": return act("remind_me", "about", text(a, "about"), "seconds", text(a, "at").isEmpty() ? a.get("in_seconds") : until(text(a, "at"), System.currentTimeMillis()), "days", text(a, "days").matches("[0-6](?:,[0-6])*") ? text(a, "days") : null);
             case "call": return act("call", "who", text(a, "who"));
             case "send_message": return act("send_text", "who", text(a, "who"), "text", text(a, "text"), "app", text(a, "app").isEmpty() ? "whatsapp" : text(a, "app"));
             case "job": return act("do_on_phone", "goal", text(a, "goal"));

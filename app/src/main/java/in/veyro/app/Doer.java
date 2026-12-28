@@ -191,13 +191,13 @@ final class Doer {
             case "run_routine": return routine(c, a.str("name"));
             case "remind_me": {
                 long due = System.currentTimeMillis() / 1000 + a.num("seconds", 600);
-                store.addReminder(a.str("about"), due);
+                store.addReminder(a.str("about"), due, a.str("days"));
                 Alarms.next(c);
-                return "I'll remind you at " + when(due * 1000) + ": " + a.str("about") + ".";
+                return "I'll remind you " + (store.repeats(a.str("about").trim()).isEmpty() ? "at " + when(due * 1000) : days(store.repeats(a.str("about").trim())) + " at " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(due * 1000))) + ": " + a.str("about") + ".";
             }
             case "list_reminders": {
                 List<String> l = new ArrayList<>();
-                for (Object[] r : store.reminders()) l.add(r[1] + " at " + when((Long) r[0] * 1000));
+                for (Object[] r : store.reminders()) l.add(r[1] + " at " + when((Long) r[0] * 1000) + (store.repeats((String) r[1]).isEmpty() ? "" : ", " + days(store.repeats((String) r[1]))));
                 return l.isEmpty() ? "You have no reminders." : "Reminders: " + join(l) + ".";
             }
             case "clear_reminders": store.clear("reminders"); Alarms.next(c); return "All reminders are deleted.";
@@ -338,6 +338,16 @@ final class Doer {
         x.set(java.util.Calendar.HOUR_OF_DAY, Integer.parseInt(hhmm.substring(0, 2)));
         x.set(java.util.Calendar.MINUTE, Integer.parseInt(hhmm.substring(3)));
         return DateFormat.getTimeInstance(DateFormat.SHORT).format(x.getTime());
+    }
+    /** "0,1,2,3,4" as "on weekdays". */
+    static String days(String d) {
+        String[] names = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+        String[] all = d.split(",");
+        if (all.length == 7) return "every day";
+        if (d.equals("0,1,2,3,4")) return "on weekdays";
+        List<String> l = new ArrayList<>();
+        for (String x : all) l.add(names[Integer.parseInt(x)]);
+        return "every " + join(l);
     }
     static String schedule(Map<String, Object> s) {
         String[] names = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
