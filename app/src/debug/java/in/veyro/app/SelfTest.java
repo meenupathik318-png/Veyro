@@ -513,6 +513,7 @@ public final class SelfTest extends Instrumentation {
         tell("turn off sleep mode");
 
         // a class
+        final int filter = app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter(), ringer = app.getSystemService(android.media.AudioManager.class).getRingerMode();
         check("class mode", tell("class mode for 40 minutes").contains("Class mode for 40 minutes") && app.focus.status().active && app.prefs.contains("class_ringer"), said);
         runOnMainSync(() -> Companion.shut());
         rest(1500);
@@ -520,6 +521,14 @@ public final class SelfTest extends Instrumentation {
         app.focus.stop();
         rest(900);
         check("afterwards it asks for the homework", !app.prefs.contains("class_ringer") && shown("Any homework"), "no question");
+
+        rest(700);
+        check("and rings again as before", app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() == filter && app.getSystemService(android.media.AudioManager.class).getRingerMode() == ringer, filter + " " + app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() + ", " + ringer + " " + app.getSystemService(android.media.AudioManager.class).getRingerMode());
+
+        // the other hours of the day
+        front();
+        for (int i : new int[]{0, 1, 3}) { SkyView.pretend = i; page("study"); page("home"); rest(900); quick("hour-" + i); }
+        SkyView.pretend = -1;
 
         // together with a friend: this phone twice, over the real message board when there's internet
         if (resolves("ntfy.sh")) {

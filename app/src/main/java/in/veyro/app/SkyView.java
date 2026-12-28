@@ -32,8 +32,9 @@ final class SkyView extends View {
         for (int i = 0; i < stars.length; i++) stars[i] = r.nextFloat();
         refresh();
     }
+    static int pretend = -1;                                                               // the tests look at every hour
     /** 0 night, 1 dawn, 2 day, 3 dusk. */
-    static int part() { int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h < 5 || h >= 20 ? 0 : h < 8 ? 1 : h < 17 ? 2 : 3; }
+    static int part() { if (pretend >= 0) return pretend; int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h < 5 || h >= 20 ? 0 : h < 8 ? 1 : h < 17 ? 2 : 3; }
     /** Where the horizon is, in dp from the top. sky: a part of the day, or -1 for now. */
     void show(float horizon, float fade, int sky) { if (line == horizon && this.fade == fade && forced == sky) return; line = horizon; this.fade = fade; forced = sky; refresh(); shade(); invalidate(); }
     void refresh() { int k = forced >= 0 ? forced : part(); if (kind == k) return; kind = k; ask(); shade(); invalidate(); }

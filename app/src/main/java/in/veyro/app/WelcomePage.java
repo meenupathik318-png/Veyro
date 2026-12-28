@@ -88,7 +88,7 @@ final class WelcomePage extends MainActivity.Page {
         l.addView(o, op);
         TextView t = Ui.text(a, s.title, 30, Ui.TEXT, true), d = Ui.text(a, checking ? "I found your key and I'm checking it." : s.text, 17, 0xffd3dcf4, false);
         d.setLineSpacing(0, 1.14f);
-        l.addView(t, Ui.wide(a, 6));
+        l.addView(t, Ui.wide(a, 26));
         l.addView(d, Ui.wide(a, 10));
         if (!wrong.isEmpty()) l.addView(Ui.text(a, wrong, 15.5f, Ui.PEACH, false), Ui.wide(a, 12));
         if (at == 0) {

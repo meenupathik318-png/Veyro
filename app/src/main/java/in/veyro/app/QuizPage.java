@@ -42,7 +42,7 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
         question = Ui.text(a, "", 27, Ui.TEXT, true);
         question.setLineSpacing(0, 1.08f);
         question.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        l.addView(question, Ui.wide(a, 8));
+        l.addView(question, Ui.wide(a, 30));
         said = Ui.text(a, "", 18, 0xffb4c4ec, false);
         l.addView(said, Ui.wide(a, 16));
         card = Ui.column(a);

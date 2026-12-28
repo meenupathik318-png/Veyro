@@ -92,6 +92,8 @@ public final class Tube extends Activity {
     private FrameLayout view;
     private LinearLayout start, note, wait;
     private EditText field;
+    private TextView time;
+    private final Runnable second = new Runnable() { @Override public void run() { if (!front || isDestroyed()) return; in.veyro.core.FocusEngine.Status s = App.get().focus.status(); time.setVisibility(s.active ? View.VISIBLE : View.GONE); if (s.active) { time.setText(Companion.clock(s.left)); time.setTextColor(Island.color(s)); } App.MAIN.postDelayed(this, 1000); } };
     private String query = "", held = "", playing = "";
     private final Set<String> fine = new HashSet<>();
     private final Runnable sift = this::sift;
@@ -104,7 +106,7 @@ public final class Tube extends Activity {
         final LinearLayout all = Ui.column(this);
         FrameLayout root = new FrameLayout(this);
         SkyView sky = new SkyView(this);
-        sky.show(150, 190, -1);
+        sky.show(286, 120, -1);
         root.addView(sky, new FrameLayout.LayoutParams(-1, -1));
         root.addView(all, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout top = Ui.row(this);
@@ -115,6 +117,25 @@ public final class Tube extends Activity {
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         field.setBackground(Ui.round(0xe61e2a50, Ui.dp(this, 25), 0));
         top.addView(field, new LinearLayout.LayoutParams(0, Ui.dp(this, 50), 1));
+        time = Ui.text(this, "", 15.5f, Ui.TEXT, true);                                    // the round goes on while you watch
+        time.setFontFeatureSettings("tnum");
+        time.setGravity(Gravity.CENTER);
+        time.setBackground(Ui.press(0xff1c2b56, Ui.dp(this, 25), 0));
+        time.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
+        time.setContentDescription("Focus timer");
+        time.setOnClickListener(v -> App.open(this, "focus"));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, Ui.dp(this, 50));
+        tp.leftMargin = Ui.dp(this, 8);
+        top.addView(time, tp);
+        OrbView orb = new OrbView(this);
+        orb.still = true;
+        orb.setContentDescription("Talk to Veyro");
+        orb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        orb.setDefaultFocusHighlightEnabled(false);
+        orb.setOnClickListener(v -> { if (Overlay.allowed(this)) Companion.hear(this); else App.open(this, "home"); });
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64));
+        op.setMargins(0, -Ui.dp(this, 7), -Ui.dp(this, 10), -Ui.dp(this, 7));
+        top.addView(orb, op);
         all.addView(top);
         view = new FrameLayout(this);
         all.addView(view, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -172,7 +193,7 @@ public final class Tube extends Activity {
         for (Study.Deck d : App.get().study.decks()) if (ideas.size() < 5) ideas.add(d.name.replace(",", ""));
         if (ideas.isEmpty()) ideas.addAll(Arrays.asList("Laws of motion one shot", "Trigonometry basics", "Human eye and the colourful world", "English grammar tenses"));
         LinearLayout l = Ui.column(this);
-        l.setPadding(0, Ui.dp(this, 110), 0, 0);
+        l.setPadding(0, Ui.dp(this, 128), 0, 0);
         for (final String i : ideas) { LinearLayout r = Rows.row(this, R.drawable.ic_search, Ui.SKY, i, null, v -> { field.setText(i); find(i); }); l.addView(r); }
         android.widget.ScrollView s = new android.widget.ScrollView(this);
         s.setVerticalScrollBarEnabled(false);
@@ -313,8 +334,8 @@ public final class Tube extends Activity {
         else if (!query.isEmpty()) { field.setText(""); home(); }
         else super.onBackPressed();
     }
-    @Override protected void onStart() { super.onStart(); front = true; if (page != null) page.onResume(); if (!wanted.isEmpty()) { String w = wanted; wanted = ""; find(w); } }
-    @Override protected void onStop() { super.onStop(); front = false; if (page != null) page.onPause(); }
+    @Override protected void onStart() { super.onStart(); front = true; App.MAIN.removeCallbacks(second); second.run(); Companion.screens(this); if (page != null) page.onResume(); if (!wanted.isEmpty()) { String w = wanted; wanted = ""; find(w); } }
+    @Override protected void onStop() { super.onStop(); front = false; Companion.screens(this); if (page != null) page.onPause(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (!wanted.isEmpty()) { String w = wanted; wanted = ""; find(w); } }
     @Override protected void onDestroy() { if (me == this) me = null; App.MAIN.removeCallbacks(sift); if (page != null) { view.removeView(page); page.destroy(); page = null; } super.onDestroy(); }
     /** For the tests: what the page shows. */

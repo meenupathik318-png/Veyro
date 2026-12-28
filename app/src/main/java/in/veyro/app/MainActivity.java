@@ -103,8 +103,8 @@ public final class MainActivity extends Activity implements App.OnChange {
         at = n;
         if (pages[n].view == null) pages[n].view = pages[n].build(this);
         foot.setVisibility(n == 13 ? View.GONE : View.VISIBLE);
-        if (n == 13) sky.show(top / getResources().getDisplayMetrics().density + 232, 200, -1);
-        else if (n == 6) sky.show(top / getResources().getDisplayMetrics().density + 206, 150, -1);
+        if (n == 13) sky.show(top / getResources().getDisplayMetrics().density + 226, 118, -1);
+        else if (n == 6) sky.show(top / getResources().getDisplayMetrics().density + 196, 100, -1);
         else if (n > 1) sky.show(top / getResources().getDisplayMetrics().density + 82, 132, -1);      // Talk and Focus decide for themselves
         sky.refresh();
         body.setPadding(body.getPaddingLeft(), n == 0 ? 0 : top, body.getPaddingRight(), body.getPaddingBottom());

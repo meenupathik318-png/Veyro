@@ -39,7 +39,7 @@ final class Klass {
             a.prefs.edit().putInt("class_ringer", m.getRingerMode()).putInt("class_filter", n.getCurrentInterruptionFilter()).apply();
             try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); else if (m.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) m.setRingerMode(AudioManager.RINGER_MODE_VIBRATE); } catch (SecurityException ignored) { }
         } else if ((event.equals("completed") || event.equals("ended")) && a.prefs.contains("class_ringer")) {
-            try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(Math.max(1, a.prefs.getInt("class_filter", 1))); m.setRingerMode(a.prefs.getInt("class_ringer", AudioManager.RINGER_MODE_NORMAL)); } catch (SecurityException | IllegalArgumentException ignored) { }
+            try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(Math.max(1, a.prefs.getInt("class_filter", 1))); else if (m.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE) m.setRingerMode(a.prefs.getInt("class_ringer", AudioManager.RINGER_MODE_NORMAL)); } catch (SecurityException | IllegalArgumentException ignored) { }
             a.prefs.edit().remove("class_ringer").remove("class_filter").apply();
             Alarms.channels(c);
             Learn.mode("off", "");

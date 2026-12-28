@@ -99,7 +99,7 @@ final class Island extends FrameLayout {
     }
 
     static int color(FocusEngine.Status s) { return s.onBreak() ? Ui.GREEN : s.paused ? Ui.AMBER : s.strict.equals(FocusEngine.HARD) ? Ui.PEACH : Ui.SKY; }
-    static String word(FocusEngine.Status s) { return s.paused ? "Paused" : s.onBreak() ? "Break" : s.strict.equals(FocusEngine.HARD) ? "Hard focus" : s.cycles > 1 ? "Round " + s.cycle + " of " + s.cycles : "Focus"; }
+    static String word(FocusEngine.Status s) { return s.task.equals(Klass.NAME) && !s.paused ? "Class" : s.paused ? "Paused" : s.onBreak() ? "Break" : s.strict.equals(FocusEngine.HARD) ? "Hard focus" : s.cycles > 1 ? "Round " + s.cycle + " of " + s.cycles : "Focus"; }
 
     /** The ring that empties, with a bright head. */
     static void ring(Canvas g, Paint p, float x, float y, float r, float w, float part, int color, float a) {

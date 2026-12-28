@@ -470,7 +470,7 @@ public final class Companion extends Service implements Sheet.Host {
 
     // ---------------------------------------------------------------- the focus timer, in the orb's place
     private void island(FocusEngine.Status s) {
-        boolean room = !MainActivity.visible && !TalkActivity.visible && !Web.front && cover == null && sheet == null;
+        boolean room = !MainActivity.visible && !TalkActivity.visible && !Web.front && !Tube.front && cover == null && sheet == null;
         if (island != null && !s.active && !island.leaving && room) { island.leave(finished); finished = false; return; }
         if (!room || (!s.active && (island == null || !island.leaving))) { if (island != null) { Overlay.remove(island); island = null; } if (!s.active) finished = false; return; }
         if (island != null) { if (!island.leaving) island.tick(); return; }
@@ -526,7 +526,7 @@ public final class Companion extends Service implements Sheet.Host {
 
     // ---------------------------------------------------------------- the floating orb
     private void bubble(boolean on) {
-        on = on && !MainActivity.visible && !TalkActivity.visible && !Web.front && cover == null && sheet == null;
+        on = on && !MainActivity.visible && !TalkActivity.visible && !Web.front && !Tube.front && cover == null && sheet == null;
         if (!on) { if (bubble != null) { Overlay.remove(bubble); bubble = null; } return; }
         if (bubble == null) makeBubble();
     }
