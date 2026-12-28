@@ -196,6 +196,8 @@ public final class Companion extends Service implements Sheet.Host {
         if (seen && front.equals(Skills.YT) && Tube.guards()) Tube.watch(this);
     }
     private boolean warned;
+    private OrbView left;
+    private long leftAt;
     /** Told at once by the accessibility service, instead of within a second. */
     static void fronted(String app) { if (me != null && (App.get().focus.status().blocking || App.get().limits.any())) me.refresh(); }
 
@@ -355,6 +357,8 @@ public final class Companion extends Service implements Sheet.Host {
         if (sheet.working()) Job.halt();
         final Sheet s = sheet;
         sheet = null;
+        left = s.orb;                                                                     // the timer grows out of it when a round has begun
+        leftAt = android.os.SystemClock.uptimeMillis();
         s.shut();
         if (words != null) { Overlay.remove(words); words = null; }
         Overlay.remove(s);
@@ -436,15 +440,15 @@ public final class Companion extends Service implements Sheet.Host {
         else { head = app + " is closed"; note = (s.active ? FocusEngine.mins(s.left) + " of focus left." : "Productive mode is on.") + (s.task.isEmpty() ? "" : "\nYou're working on: " + s.task); yes = "Back to work"; if (front.equals(Skills.YT)) more = v -> { leave(); Tube.search(""); }; }
         android.widget.FrameLayout f = new android.widget.FrameLayout(this);
         SkyView sky = new SkyView(this);
-        sky.show(330, 190, rule == Limits.NIGHT ? 0 : -1);
+        sky.show(300, 165, rule == Limits.NIGHT ? 0 : -1);
         f.addView(sky, new android.widget.FrameLayout.LayoutParams(-1, -1));
         LinearLayout l = Ui.column(this);
         l.setGravity(Gravity.CENTER_HORIZONTAL);
-        l.setPadding(Ui.dp(this, 28), Ui.dp(this, 96), Ui.dp(this, 28), Ui.dp(this, 48));
+        l.setPadding(Ui.dp(this, 28), Ui.dp(this, 74), Ui.dp(this, 28), Ui.dp(this, 48));
         l.addView(new OrbView(this), new LinearLayout.LayoutParams(Ui.dp(this, 210), Ui.dp(this, 210)));
         TextView t = Ui.text(this, head, 30, Ui.TEXT, true);
         t.setGravity(Gravity.CENTER);
-        l.addView(t, Ui.wide(this, 84));
+        l.addView(t, Ui.wide(this, 122));
         TextView d = Ui.text(this, note, 17, 0xffc9d3ee, false);
         d.setGravity(Gravity.CENTER);
         l.addView(d, Ui.wide(this, 10));
@@ -483,7 +487,8 @@ public final class Companion extends Service implements Sheet.Host {
                 islandAt.y = Math.max(0, open && low ? screenH() - Ui.dp(Companion.this, 300) : App.get().prefs.getInt("orb_y", Ui.dp(Companion.this, 2)) + (open ? Ui.dp(Companion.this, 14) : 0));
                 Overlay.update(island, islandAt);
             }
-        }, bubble != null ? orb : null);
+        }, bubble != null ? orb : left != null && android.os.SystemClock.uptimeMillis() - leftAt < 2500 ? left : null);
+        left = null;
         islandAt = Overlay.params(w, h, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
         islandAt.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         islandAt.x = Math.max(-half, Math.min(half, dx));

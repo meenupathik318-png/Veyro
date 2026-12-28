@@ -43,7 +43,7 @@ final class OrbView extends View {
     private static final class Film {
         static byte[] data; static int count; static int[] at;
         private static final java.util.concurrent.ExecutorService hand = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run(); }, "film"); t.setDaemon(true); return t; });
-        private static final Map<Integer, Bitmap> kept = new LinkedHashMap<Integer, Bitmap>(16, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Integer, Bitmap> e) { return size() > 9; } };
+        private static final Map<Integer, Bitmap> kept = new LinkedHashMap<Integer, Bitmap>(16, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Integer, Bitmap> e) { return size() > 6; } };
         private static final java.util.Set<Integer> asked = new java.util.HashSet<>();
         static void load(Context c) {
             if (data != null) return;

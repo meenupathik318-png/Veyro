@@ -374,7 +374,9 @@ public final class FocusEngine {
 
     // ---------------------------------------------------------------- schedules
     /** days: "0,1,2" with Monday = 0. at: "17:00". */
-    public synchronized void addSchedule(String days, String at, int minutes, String kind, String strict) {
+    public synchronized void addSchedule(String days, String at, int minutes, String kind, String strict) { addSchedule(days, at, minutes, kind, strict, ""); }
+    /** label: what the time is for; it becomes the task. */
+    public synchronized void addSchedule(String days, String at, int minutes, String kind, String strict, String label) {
         if (!days.matches("[0-6](?:,[0-6])*")) throw new Refused("Which days?");
         if (!at.matches("(?:[01]\\d|2[0-3]):[0-5]\\d")) throw new Refused("What time should it start?");
         if (minutes < 1 || minutes > MAX_MINUTES) throw new Refused("Pick a length between 1 minute and 8 hours.");
@@ -383,7 +385,7 @@ public final class FocusEngine {
         for (Object o : list("schedules")) { Map<String, Object> s = Json.map(o); if (at.equals(s.get("at")) && !java.util.Collections.disjoint(Json.list(s.get("days")), d)) throw new Refused("You already have a schedule at that time on one of those days."); }
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("id", String.format(java.util.Locale.US, "%08x", random.nextInt())); s.put("days", d); s.put("at", at); s.put("minutes", (long) minutes);
-        s.put("kind", POMODORO.equals(kind) ? POMODORO : SINGLE); s.put("strict", HARD.equals(strict) ? HARD : EASY); s.put("label", ""); s.put("enabled", true);
+        s.put("kind", POMODORO.equals(kind) ? POMODORO : SINGLE); s.put("strict", HARD.equals(strict) ? HARD : EASY); s.put("label", label); s.put("enabled", true);
         list("schedules").add(s);
         commit("schedules");
     }
@@ -416,7 +418,7 @@ public final class FocusEngine {
             state.put("fired", fired);
             if (session() != null) { Files.write(file, state); continue; }
             int m = (int) Json.num(s, "minutes", 60);
-            if (POMODORO.equals(s.get("kind"))) pomodoro(null, null, null, Math.max(1, Math.min(12, Math.round(m / 30f))), (String) s.get("strict"), null); else start(m, (String) s.get("strict"), null);
+            if (POMODORO.equals(s.get("kind"))) pomodoro(null, null, null, Math.max(1, Math.min(12, Math.round(m / 30f))), (String) s.get("strict"), null); else start(m, (String) s.get("strict"), Json.str(s, "label", "").isEmpty() ? null : java.util.Collections.singletonList(Json.str(s, "label", "")));
             return true;
         }
         return false;

@@ -33,10 +33,12 @@ public final class LiveTools {
             "*|show|text:text,title?:text|Put text on the screen to read, copy or keep: anything you wrote for them, lists, steps, links. Don't read it out as well",
             "*|focus|action:start/pomodoro/longer/stop/pause/resume/status/stats,minutes?:int,hard?:bool,tasks?:text|Study or work session: a big timer takes your orb's place on the screen and distracting apps stay closed. For: I want to study, start a focus or study session, focus timer, padhai karni hai. Start it at once; without a length it's 25 minutes. pomodoro: rounds with short breaks. longer: add minutes. hard only if they ask for it: it can't be stopped early. tasks: what they'll work on, separated by ;",
             "*|task|action:add/done/list,task?:text|Their to-do list", "*|block|names:text,on:bool|Close or allow apps and websites during focus. names: exactly what they said, separated by ; , also kinds: games, social media, videos, shopping, everything",
+            "*|class_mode|minutes?:int,until?:text,days?:text,from?:text|For a class or lecture: phone quiet, distracting apps closed, and afterwards it asks for the homework. Now: minutes, or until HH:MM. Every week: days like 0,1,2 with Monday 0, from and until",
             "*|limits|what:reels_a_day/earn_reels/sleep,minutes?:int,on?:bool,from?:text,to?:text|Rules for Instagram, YouTube, Snapchat and the like, outside focus. reels_a_day: minutes per day, 0 for no limit. earn_reels: 25 minutes of study earn 5 minutes of reels. sleep: closed from one HH:MM to another, 24 hours",
             "*|study|mode:quiz/daily_5/teach_back/homework/language/doubts/off,topic?:text|Start a way of studying. quiz: ask them their revision questions aloud. daily_5: today's five. teach_back: they explain, you find what's missing. homework: help with a question, hints first. language: a chat to practise. The answer tells you how to go on",
             "*|quiz_answer|right:bool|During a quiz: whether their answer was right. Gives you the next question",
             "*|make_questions|from:text/photo/screen,text?:text,topic?:text|Make revision questions. text: from what they said or what you write. photo: they take or pick a picture of their notes. screen: from what's on the screen now",
+            "*|photo||They take a photo, or pick one: a page, a problem, a diagram. You get to see it",
             "*|doubt|action:add/list/clear,text?:text,id?:int|Their doubt box: things to understand later",
             "*|homework|action:add/list/done,what?:text,subject?:text,due?:text|Homework and its day, as YYYY-MM-DD",
             "*|exam|action:add/chapter_done/plan/calendar/whatsapp/remove,subject?:text,date?:text,chapters?:text,minutes_a_day?:int,at?:text,who?:text|Exams and the study plan. add: subject, date as YYYY-MM-DD and chapters separated by ; . plan: shows it. calendar: puts every step into their calendar with a reminder. whatsapp: writes the plan neatly into a chat. at: when they study, HH:MM",
@@ -177,7 +179,7 @@ public final class LiveTools {
             case "block": return act(Json.bool(a, "on", true) ? "block" : "unblock", "name", text(a, "names"));
             case "quiz_answer": return a.get("right") instanceof Boolean ? Collections.<Act>emptyList() : null;
             case "study_youtube": case "mock_test": return text(a, name.equals("mock_test") ? "topic" : "text").isEmpty() ? null : Collections.<Act>emptyList();
-            case "study": case "make_questions": case "doubt": case "homework": case "exam": case "video_notes": case "clipboard": case "limits": return Collections.emptyList();
+            case "study": case "make_questions": case "doubt": case "homework": case "exam": case "video_notes": case "clipboard": case "limits": case "photo": case "class_mode": return Collections.emptyList();
             case "memory": return action.equals("remember") ? act("remember", "fact", text(a, "text")) : action.equals("recall") ? act("recall", "about", text(a, "text")) : action.equals("forget") && !text(a, "text").isEmpty() ? Collections.singletonList(new Act("forget", "about", text(a, "text"))) : null;
             case "pc": return act("on_pc", "command", text(a, "command"));
             case "video": return act("ask_video", "question", text(a, "question"));

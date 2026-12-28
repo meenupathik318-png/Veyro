@@ -66,6 +66,7 @@ final class StudyPage extends MainActivity.Page {
         add(R.drawable.ic_video, Ui.ROSE, "Study YouTube", "Only search, no Shorts", v -> Tube.search(""));
         add(R.drawable.ic_calendar, Ui.PEACH, "Exams", exams.isEmpty() ? "A plan that moves along with you" : exams.get(0).subject + " " + s.when(exams.get(0).day), v -> a.open("exams"));
         add(R.drawable.ic_list, Ui.SKY, "Homework", work == 0 ? "What's due, and a reminder" : Learn.line(s.homework().get(0)) + (work > 1 ? ", " + (work - 1) + " more" : ""), v -> a.open("homework"));
+        add(R.drawable.ic_moon, Ui.VIOLET, "Class mode", "Quiet phone, then it asks for homework", v -> lesson(a));
         add(R.drawable.ic_pen, Ui.GREEN, "Mock test", "Timed, with marks and weak topics", v -> topic(a, "Mock test", "Which subject and chapter?", "Class 10 Physics, electricity", "Write it", x -> test(a, x)));
         add(R.drawable.ic_play, Ui.AMBER, "Video to notes", s.notes().isEmpty() ? "Short notes and questions from a lecture" : s.notes().size() + (s.notes().size() == 1 ? " note saved" : " notes saved"), v -> a.open("notes"));
         add(R.drawable.ic_globe, Ui.VIOLET, "Practise a language", "A relaxed chat, with gentle corrections", v -> topic(a, "Practise a language", "Which one?", "English", "Start", x -> begin(a, "language", x)));
@@ -114,6 +115,17 @@ final class StudyPage extends MainActivity.Page {
     }
     static void help(final MainActivity a) {
         App.WORK.execute(() -> { final byte[] b = Photo.take(); App.MAIN.post(() -> { if (a.isDestroyed()) return; Learn.mode("homework", ""); if (b != null) HomePage.talk(a, "They took a photo of their homework; you see it now. " + in.veyro.core.Tutor.how("homework", "") + " Say which question you see and give the first small hint.", b); else HomePage.talk(a, in.veyro.core.Tutor.how("homework", "") + " Ask which question it is.", null); }); });
+    }
+    /** How long is the class? */
+    static void lesson(final MainActivity a) {
+        LinearLayout l = Ui.column(a);
+        l.addView(Ui.text(a, "Your phone goes quiet and the distracting apps close. When the time is over, I ask for your homework.\n\nFor every week, just say it: \u201cclass mode Monday to Friday from 8 to 2\u201d.", 16, 0xffd3dcf4, false));
+        final int[] m = {45};
+        final int[] all = {40, 45, 60, 90};
+        final LinearLayout c = Rows.choice(a, new String[]{"40 min", "45 min", "1 hour", "1½ h"}, 1, null);
+        for (int i = 0; i < 4; i++) { final int k = i; c.getChildAt(i).setOnClickListener(v -> { m[0] = all[k]; Rows.choose(c, k); }); }
+        l.addView(c, Ui.wide(a, 16));
+        Ui.ask(a, "Class mode", l, "Start", () -> { try { String t = Klass.start(m[0]); android.widget.Toast.makeText(a, t, android.widget.Toast.LENGTH_LONG).show(); } catch (Refused e) { fail(a, e.getMessage()); } }, "Cancel", null, false);
     }
     static void test(final MainActivity a, final String what) { wait(a, "Writing your test", () -> Learn.typed(new in.veyro.core.Act("mock_test", "topic", what))); }
 }

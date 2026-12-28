@@ -73,7 +73,7 @@ final class ListPage extends MainActivity.Page {
                 none("Paste the link of a lecture, or share it to Veyro. You get short notes and questions for your revision.");
         }
     }
-    private void none(String t) { if (list.getChildCount() > 0) return; TextView v = Ui.text(a, t, 16, Ui.MUTED, false); v.setLineSpacing(0, 1.14f); list.addView(v); }
+    private void none(String t) { if (list.getChildCount() > 0) return; TextView v = Ui.text(a, t, 16, Ui.MUTED, false); v.setLineSpacing(0, 1.14f); list.addView(v, Ui.wide(a, 30)); }
 
     private void explain(final Study.Doubt d) { Learn.mode("doubts", ""); HomePage.talk(a, "They want this doubt cleared (id " + d.id + "): " + d.text + "\n" + in.veyro.core.Tutor.how("doubts", ""), null); }
     private void note(final Study.Note n) {

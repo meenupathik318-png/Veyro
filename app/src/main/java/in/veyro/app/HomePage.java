@@ -47,7 +47,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         head = Ui.column(a);
         head.setGravity(Gravity.CENTER_HORIZONTAL);
         mode = Rows.choice(a, new String[]{"Creative", "Productive"}, App.get().focus.status().blocking ? 1 : 0, this::mode);
-        head.addView(mode, new LinearLayout.LayoutParams(Ui.dp(a, 236), -2));
+        head.addView(mode, new LinearLayout.LayoutParams((int) (Ui.dp(a, 236) * Math.min(1.3f, Math.max(1, a.getResources().getConfiguration().fontScale))), -2));
         up.addView(head, new LinearLayout.LayoutParams(-1, -2));
         room(top);
         orb = new OrbView(a);
@@ -115,7 +115,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         return all;
     }
     /** The orb rests on the horizon, wherever that is on this phone. */
-    private void sky() { if (a == null || a.sky == null || orb == null || orb.getHeight() == 0 || !here) return; float d = a.getResources().getDisplayMetrics().density; a.sky.show((orb.getTop() + orb.getHeight() * .80f) / d, flat ? 150 : 205, -1); }
+    private void sky() { if (a == null || a.sky == null || orb == null || orb.getHeight() == 0 || !here) return; float d = a.getResources().getDisplayMetrics().density; float line = (orb.getTop() + orb.getHeight() * .80f) / d, words = hint.getBottom() / d; a.sky.show(line, flat ? 150 : Math.max(120, (words - line) * 1.75f), -1); }
     private boolean here;
 
     private void mode(int n) {

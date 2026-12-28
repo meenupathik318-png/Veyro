@@ -18,7 +18,10 @@ final class SettingsPage extends MainActivity.Page {
         this.a = a;
         drawn = "";
         LinearLayout l = MainActivity.page(a, App.get().name().isEmpty() ? "You" : App.get().name());
-        l.addView(Rows.row(a, R.drawable.ic_memory, Ui.AMBER, "What Veyro remembers", "Reminders, facts, routines", x -> a.open("memory")), Ui.wide(a, 6));
+        LinearLayout mine = Rows.row(a, R.drawable.ic_memory, Ui.AMBER, "What Veyro remembers", "Reminders, facts, routines", x -> a.open("memory"));
+        mine.setBackground(Ui.press(Ui.CARD, Ui.dp(a, 24), 0));
+        mine.setPadding(Ui.dp(a, 18), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
+        l.addView(mine, Ui.wide(a, 6));
         l.addView(Ui.button(a, "Check that everything works", false, new View.OnClickListener() { @Override public void onClick(View x) { Checkup.open(a); } }), Ui.wide(a, 14));
         steps = Ui.card(a);
         l.addView(steps, Ui.wide(a, 14));

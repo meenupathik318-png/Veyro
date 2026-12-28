@@ -264,7 +264,7 @@ final class Talk implements Live.Ear {
         else if (stage != null) stage.caption("I only hear silence. Is the microphone switched off in quick settings?", false);
     }
     /** You began to say something: with the eye on, it gets a look at what you're looking at. */
-    private void onset() { if (watching) App.WORK.execute(() -> { try { Eyes.Sight e = Eyes.look(false); if (e.jpeg != null && watching) live.picture(e.jpeg); } catch (RuntimeException ignored) { } }); }
+    private void onset() { if (watching) App.WORK.execute(() -> { for (int i = 0; i < 3 && watching; i++) { try { Eyes.Sight e = Eyes.look(false); if (e.jpeg != null) { if (watching) live.picture(e.jpeg); return; } } catch (RuntimeException ignored) { } Hands.rest(500); } }); }
 
     // ---------------------------------------------------------------- once every tenth of a second, while it lasts
     private final Runnable tick = new Runnable() { @Override public void run() { if (!active) return; refresh(); if (active) App.MAIN.postDelayed(this, 90); } };
@@ -339,7 +339,7 @@ final class Talk implements Live.Ear {
     private String noted = "";
 
     // ---------------------------------------------------------------- functions
-    private static final Set<String> AT_ONCE = new HashSet<>(java.util.Arrays.asList("stop", "bye", "show", "full_version", "phone_status", "memory", "set", "media", "timer", "alarm", "remind", "task", "focus", "block", "point", "share_screen", "study", "quiz_answer", "doubt", "homework", "limits", "study_youtube"));
+    private static final Set<String> AT_ONCE = new HashSet<>(java.util.Arrays.asList("stop", "bye", "show", "full_version", "phone_status", "memory", "set", "media", "timer", "alarm", "remind", "task", "focus", "block", "point", "share_screen", "study", "quiz_answer", "doubt", "homework", "limits", "study_youtube", "class_mode"));
     @Override public void call(final String id, final String name, final Map<String, Object> args) {
         touched = SystemClock.elapsedRealtime();
         stopped = 0;

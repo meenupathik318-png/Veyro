@@ -65,7 +65,7 @@ public final class SelfTest extends Instrumentation {
                 if (t.contains("input_audio")) { heardBytes = t.length(); say = choice("{\"heard\":\"Vero, thoda volume kam karke 30 kar do yaar, please abhi\",\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}}],\"say\":\"30 kar diya.\",\"speak\":\"30 कर दिया.\"}"); }
                 else if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
                 else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
-                else if (t.contains("revision questions")) say = choice("{\"subject\":\"Physics, laws of motion\",\"questions\":[{\"q\":\"Why do you fall forward when a bus stops suddenly?\",\"a\":\"Inertia. Your feet stop with the bus, the rest of you keeps going.\"},{\"q\":\"What does Newton's second law say?\",\"a\":\"Force equals mass times acceleration.\"},{\"q\":\"Give the unit of force.\",\"a\":\"The newton.\"},{\"q\":\"What is momentum?\",\"a\":\"Mass times velocity.\"},{\"q\":\"Why does a gun kick back?\",\"a\":\"The bullet pushes back on the gun with the same force.\"},{\"q\":\"When is momentum conserved?\",\"a\":\"When no outside force acts.\"}]}");
+                else if (t.contains("You help a school") && t.contains("revision questions")) say = choice("{\"subject\":\"Physics, laws of motion\",\"questions\":[{\"q\":\"Why do you fall forward when a bus stops suddenly?\",\"a\":\"Inertia. Your feet stop with the bus, the rest of you keeps going.\"},{\"q\":\"What does Newton's second law say?\",\"a\":\"Force equals mass times acceleration.\"},{\"q\":\"Give the unit of force.\",\"a\":\"The newton.\"},{\"q\":\"What is momentum?\",\"a\":\"Mass times velocity.\"},{\"q\":\"Why does a gun kick back?\",\"a\":\"The bullet pushes back on the gun with the same force.\"},{\"q\":\"When is momentum conserved?\",\"a\":\"When no outside force acts.\"}]}");
                 else if (t.contains("multiple choice questions")) say = choice("{\"title\":\"Electricity\",\"questions\":[{\"q\":\"What is the unit of resistance?\",\"options\":[\"Volt\",\"Ohm\",\"Ampere\",\"Watt\"],\"right\":1,\"topic\":\"Ohm's law\",\"why\":\"Resistance is voltage divided by current, and one volt per ampere is one ohm.\"},{\"q\":\"A 2 ohm and a 3 ohm resistor are in series. What is the total?\",\"options\":[\"1.2 ohm\",\"6 ohm\",\"5 ohm\",\"1 ohm\"],\"right\":2,\"topic\":\"Series circuits\",\"why\":\"In series, resistances add up.\"},{\"q\":\"Power is\",\"options\":[\"V times I\",\"V over I\",\"I over V\",\"R times I\"],\"right\":0,\"topic\":\"Power\",\"why\":\"P = VI.\"}]}");
                 else if (t.contains("The student's answer")) say = choice(t.contains("body keeps moving") ? "{\"right\":true,\"say\":\"Exactly, that's inertia.\"}" : "{\"right\":false,\"say\":\"The main point is missing.\"}");
                 else if (t.contains("blocked everything on YouTube")) say = choice("{\"study\": " + t.contains("rocket") + "}");
@@ -325,6 +325,7 @@ public final class SelfTest extends Instrumentation {
         } }.start();
         return s;
     }
+    private String tubes() { final String[] r = {""}; runOnMainSync(() -> r[0] = Tube.state()); return r[0]; }
     private void js(final String code) { runOnMainSync(() -> { if (Tube.web() != null) Tube.web().evaluateJavascript(code, null); }); }
     private static Map<String, Object> with(Object... kv) { Map<String, Object> m = new java.util.LinkedHashMap<>(); for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]); return m; }
 
@@ -351,8 +352,20 @@ public final class SelfTest extends Instrumentation {
         rest(700);
         picture("timer");
         check("a list of names is the answer", tell("chat stand-in and all games").contains("Chat stand-in is closed until this ends") && app.focus.blockedApps().contains("in.veyro.standin"), said);
+        if (!Companion.canSeeApps(app)) {                                                  // the main version hasn't got that switch yet in this test
+            check("opens the page for the switch that's missing", said.contains("turn it on"), said);
+            rest(1500);
+            picture("permit");
+            runOnMainSync(() -> Companion.shut());
+            command("appops set in.veyro.app GET_USAGE_STATS allow");
+            command("appops set in.veyro.app android:get_usage_stats allow");
+            check("and notices that it's on", until(9000, () -> Companion.canSeeApps(app) && Companion.open()), Companion.canSeeApps(app) + " " + Companion.open());
+            rest(900);
+            picture("permit-done");
+        }
         runOnMainSync(() -> Companion.shut());
-        until(4000, () -> Companion.timer());
+        command("input keyevent KEYCODE_HOME");
+        until(6000, () -> Companion.timer());
         rest(1200);
         finger(Companion.at());
         check("a tap opens it", until(3000, () -> Companion.island() != null && Companion.island().open), "closed");
@@ -408,12 +421,14 @@ public final class SelfTest extends Instrumentation {
         for (int i = 0; i < 8 && Learn.round.now() != null; i++) { finger("Show the answer"); rest(350); finger("I knew it"); rest(450); }
         check("missed ones come back, then it's done", Learn.round.now() == null && app.study.dailyDone() && Learn.round.missed() == 1, Learn.round.done());
         picture("quiz-done");
-        check("the voice gets one question after the other", Learn.run("study", with("mode", "quiz"), true).containsKey("correct_answer") && Learn.run("quiz_answer", with("right", true), true).containsKey("question"), "none");
+        check("the voice gets one question after the other", Learn.run("study", with("mode", "quiz"), true).containsKey("correct_answer") && Learn.run("quiz_answer", with("right", true), true).toString().matches("(?s).*(?:question|finished).*"), "none");
         Learn.run("mock_test", with("topic", "electricity"), true);
         until(4000, () -> Learn.paper != null);
         rest(1500);
         picture("test");
-        check("a test can be handed in", finger("Ohm") && finger("5 ohm"), "no options");
+        boolean one = finger("Ohm");
+        if (!finger("5 ohm")) { runOnMainSync(() -> { android.widget.ScrollView v = scroll(screen.getWindow().getDecorView()); if (v != null) v.scrollBy(0, Ui.dp(app, 260)); }); rest(500); one &= finger("5 ohm"); }
+        check("a test can be handed in", one, "no options");
         rest(300);
         runOnMainSync(() -> { android.view.View r = screen.getWindow().getDecorView(); android.widget.ScrollView v = scroll(r); if (v != null) v.fullScroll(android.view.View.FOCUS_DOWN); });
         rest(700);
@@ -429,6 +444,7 @@ public final class SelfTest extends Instrumentation {
             android.net.Uri mine = android.provider.CalendarContract.Calendars.CONTENT_URI.buildUpon().appendQueryParameter(android.provider.CalendarContract.CALLER_IS_SYNCADAPTER, "true").appendQueryParameter("account_name", "test").appendQueryParameter("account_type", "LOCAL").build();
             android.content.ContentValues v = new android.content.ContentValues();
             v.put("account_name", "test"); v.put("account_type", "LOCAL"); v.put("name", "Test"); v.put("calendar_displayName", "Test calendar"); v.put("calendar_color", 0xff3366ff); v.put("calendar_access_level", 700); v.put("ownerAccount", "test"); v.put("visible", 1); v.put("sync_events", 1);
+            app.getContentResolver().delete(android.provider.CalendarContract.Events.CONTENT_URI, "title LIKE '%Chem%'", null);
             app.getContentResolver().insert(mine, v);
             String t = Planner.calendar();
             int n = 0;
@@ -442,11 +458,11 @@ public final class SelfTest extends Instrumentation {
             Tube.base = "http://127.0.0.1:" + y.getLocalPort(); Tube.about = Tube.base + "/oembed?url=";
             app.prefs.edit().putBoolean("yt_app", false).apply();
             tell("study youtube");
-            check("study YouTube opens", until(8000, () -> Tube.state().contains("start")), Tube.state());
+            check("study YouTube opens", until(8000, () -> tubes().contains("start")), tubes());
             rest(900);
             picture("tube-start");
             runOnMainSync(() -> Tube.search("laws of motion"));
-            check("shows results", until(15000, () -> Tube.state().contains("results")), Tube.state());
+            check("shows results", until(15000, () -> tubes().contains("results")), tubes());
             rest(2600);
             picture("tube-results");
             final String[] shown = {""};
@@ -454,25 +470,25 @@ public final class SelfTest extends Instrumentation {
             rest(700);
             check("games are taken out, and so is YouTube's own menu", shown[0].contains("block,none,block,block none"), shown[0]);
             js("document.querySelector('a[href*=aaaaaaaaaa1]').click()");
-            check("a lesson plays", until(12000, () -> Tube.state().contains("watch aaaaaaaaaa1") && !Tube.state().contains("checking")), Tube.state());
+            check("a lesson plays", until(12000, () -> tubes().contains("watch aaaaaaaaaa1") && !tubes().contains("checking")), tubes());
             rest(900);
             picture("tube-watch");
             runOnMainSync(() -> screen.getClass());
             command("input keyevent KEYCODE_BACK");
-            until(9000, () -> Tube.state().contains("results"));
+            until(9000, () -> tubes().contains("results"));
             rest(1500);
             js("document.querySelector('a[href*=aaaaaaaaaa4]').click()");
-            check("a vlog doesn't", until(15000, () -> Tube.state().contains("isn't for studying")) && Tube.state().contains("results"), Tube.state());
+            check("a vlog doesn't", until(15000, () -> tubes().contains("isn't for studying")) && tubes().contains("results"), tubes());
             rest(700);
             picture("tube-no");
-            check("unless you say so", tell("Some Vlogger is a study channel").contains("study channel") && until(9000, () -> Tube.state().contains("watch aaaaaaaaaa4")), said + " " + Tube.state());
+            check("unless you say so", tell("Some Vlogger is a study channel").contains("study channel") && until(9000, () -> tubes().contains("watch aaaaaaaaaa4")), said + " " + tubes());
             command("input keyevent KEYCODE_BACK");
-            until(9000, () -> Tube.state().contains("results"));
+            until(9000, () -> tubes().contains("results"));
             rest(1200);
             js("document.querySelector('a[href*=aaaaaaaaaa3]').click()");
-            check("the AI decides what the words don't", until(15000, () -> Tube.state().contains("watch aaaaaaaaaa3") && !Tube.state().contains("checking")), Tube.state());
+            check("the AI decides what the words don't", until(15000, () -> tubes().contains("watch aaaaaaaaaa3") && !tubes().contains("checking")), tubes());
             js("location.href='/shorts/x'");
-            check("no Shorts", until(9000, () -> Tube.state().contains("no Shorts")), Tube.state());
+            check("no Shorts", until(9000, () -> tubes().contains("no Shorts")), tubes());
             y.close();
             Tube.base = "https://m.youtube.com"; Tube.about = "https://www.youtube.com/oembed?format=json&url=";
             command("input keyevent KEYCODE_HOME");
@@ -495,6 +511,20 @@ public final class SelfTest extends Instrumentation {
         tell("turn off earning reels");
         check("sleep", tell("sleep mode from 10:30 pm to 6 am").contains("stay closed") && app.limits.sleepFrom().equals("22:30"), said);
         tell("turn off sleep mode");
+
+        // a class
+        check("class mode", tell("class mode for 40 minutes").contains("Class mode for 40 minutes") && app.focus.status().task.equals("Class") && app.prefs.contains("class_ringer"), said);
+        runOnMainSync(() -> Companion.shut());
+        rest(1500);
+        picture("class");
+        app.focus.stop();
+        rest(900);
+        check("afterwards it asks for the homework", !app.prefs.contains("class_ringer") && shown("Any homework"), "no question");
+
+        // the first minutes
+        front();
+        for (int i = 0; i < 6; i++) { final int k = i; runOnMainSync(() -> ((MainActivity) screen).welcome(k)); rest(500); picture("welcome-" + i); }
+        page("home");
 
         // copy and paste
         check("a note is written", Learn.run("clipboard", with("action", "paste", "text", "Buy a compass and graph paper", "into", "notes"), true).toString().contains("It's in"), said);

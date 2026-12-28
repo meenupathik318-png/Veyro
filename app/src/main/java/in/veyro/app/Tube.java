@@ -318,7 +318,7 @@ public final class Tube extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (!wanted.isEmpty()) { String w = wanted; wanted = ""; find(w); } }
     @Override protected void onDestroy() { if (me == this) me = null; App.MAIN.removeCallbacks(sift); if (page != null) { view.removeView(page); page.destroy(); page = null; } super.onDestroy(); }
     /** For the tests: what the page shows. */
-    static String state() { Tube t = me; return t == null ? "closed" : (t.start.getVisibility() == View.VISIBLE ? "start " : "") + (t.wait.getVisibility() == View.VISIBLE ? "checking " : "") + (t.note.getVisibility() == View.VISIBLE ? "note:" + ((TextView) t.note.getChildAt(0)).getText() + " " : "") + (t.page == null ? "" : kind(String.valueOf(t.page.getUrl())) + " " + t.playing); }
+    static String state() { Tube t = me; return t == null || t.note == null ? "closed" : (t.start.getVisibility() == View.VISIBLE ? "start " : "") + (t.wait.getVisibility() == View.VISIBLE ? "checking " : "") + (t.note.getVisibility() == View.VISIBLE ? "note:" + ((TextView) t.note.getChildAt(0)).getText() + " " : "") + (t.page == null ? "" : kind(String.valueOf(t.page.getUrl())) + " " + t.playing); }
     static WebView web() { return me == null ? null : me.page; }
 
     // ---------------------------------------------------------------- the same rules inside the YouTube app, with hands

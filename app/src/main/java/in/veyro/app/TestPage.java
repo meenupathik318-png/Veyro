@@ -26,7 +26,7 @@ final class TestPage extends MainActivity.Page {
         drawn = p;
         over = false;
         l.removeAllViews();
-        if (p == null) { l.addView(Ui.text(a, "Mock test", 32, Ui.TEXT, true)); l.addView(Ui.text(a, "Name a subject and a chapter, and you get a timed test about it.", 16, Ui.MUTED, false), Ui.wide(a, 70)); l.addView(Ui.button(a, "Write one", true, v -> StudyPage.topic(a, "Mock test", "Which subject and chapter?", "Class 10 Physics, electricity", "Write it", x -> StudyPage.test(a, x))), Ui.wide(a, 18)); return; }
+        if (p == null) { l.addView(Ui.text(a, "Mock test", 32, Ui.TEXT, true)); l.addView(Ui.text(a, "Name a subject and a chapter, and you get a timed test about it.", 16, Ui.MUTED, false), Ui.wide(a, 120)); l.addView(Ui.button(a, "Write one", true, v -> StudyPage.topic(a, "Mock test", "Which subject and chapter?", "Class 10 Physics, electricity", "Write it", x -> StudyPage.test(a, x))), Ui.wide(a, 18)); return; }
         LinearLayout top = Ui.row(a);
         top.addView(Ui.text(a, p.title, 24, Ui.TEXT, true), Ui.share());
         clock = Ui.text(a, "", 24, Ui.TEXT, true);
@@ -34,7 +34,7 @@ final class TestPage extends MainActivity.Page {
         top.addView(clock);
         l.addView(top, Ui.wide(a, 10));
         LinearLayout all = Ui.column(a);
-        l.addView(all, Ui.wide(a, 70));
+        l.addView(all, Ui.wide(a, 98));
         for (int i = 0; i < p.items.size(); i++) question(all, p.items.get(i), i);
         l.addView(Ui.button(a, "Hand it in", true, v -> { int open = 0; for (Tutor.Item x : p.items) if (x.chosen < 0) open++; if (open == 0) finish(); else Ui.ask(a, "Hand it in?", open + (open == 1 ? " question is" : " questions are") + " still open.", "Hand it in", this::finish, "Go on", null, false); }), Ui.wide(a, 24));
     }
@@ -78,7 +78,7 @@ final class TestPage extends MainActivity.Page {
         final List<String[]> missed = new ArrayList<>();
         for (Tutor.Item x : p.items) if (x.chosen != x.right) missed.add(new String[]{x.q, x.options.get(x.right) + (x.why.isEmpty() ? "" : ". " + x.why)});
         if (!missed.isEmpty()) c.addView(Ui.button(a, "Put the " + (missed.size() == 1 ? "one" : missed.size()) + " I missed into my revision", true, v -> { App.get().study.add(p.title, missed); ((TextView) v).setText("They'll come back"); v.setEnabled(false); }), Ui.wide(a, 16));
-        l.addView(c, 1, Ui.wide(a, 64));
+        l.addView(c, 1, Ui.wide(a, 60));
         for (Tutor.Item x : p.items) { paint(x, (List<TextView>) x.view); if (!x.why.isEmpty()) { TextView last = ((List<TextView>) x.view).get(3); LinearLayout in = (LinearLayout) last.getParent(); TextView w = Ui.text(a, x.why, 15, Ui.MUTED, false); in.addView(w, in.indexOfChild(last) + 1, Ui.wide(a, 8)); } }
         View end = l.getChildAt(l.getChildCount() - 1);
         ((TextView) end).setText("Another test");

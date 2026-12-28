@@ -33,10 +33,9 @@ final class BlockPage extends MainActivity.Page {
     @Override View build(final MainActivity a) {
         this.a = a;
         drawn = "";
-        LinearLayout l = MainActivity.page(a, "Block");
-        l.addView(Ui.text(a, "These apps stay closed during focus. Calls, settings and your home screen always work.", 15, Ui.MUTED, false), Ui.wide(a, 4));
+        LinearLayout l = MainActivity.page(a, "What closes");
         setup = Ui.card(a);
-        l.addView(setup, Ui.wide(a, 14));
+        l.addView(setup, Ui.wide(a, 6));
         LinearLayout w = Ui.card(a);
         w.addView(Ui.title(a, "Websites"));
         w.addView(Ui.text(a, "Works in every browser. Android shows it as a VPN, but nothing is sent anywhere: Veyro only checks site names, on this phone.", 15, Ui.MUTED, false), Ui.wide(a, 4));
@@ -47,9 +46,10 @@ final class BlockPage extends MainActivity.Page {
         w.addView(Ui.field(a, "Add a site, like reddit.com", new Ui.OnText() { @Override public void entered(String t) { try { App.get().focus.blockSite(t); } catch (Refused e) { android.widget.Toast.makeText(a, e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); } drawn = ""; refresh(); } }), Ui.wide(a, 8));
         l.addView(w, Ui.wide(a, 14));
         LinearLayout c = Ui.card(a);
+        c.addView(Ui.text(a, "These apps stay closed during focus. Calls, settings and your home screen always work.", 15, Ui.MUTED, false));
         list = Ui.column(a);
-        c.addView(list);
-        l.addView(c, Ui.wide(a, 14));
+        c.addView(list, Ui.wide(a, 14));
+        l.addView(c, 2, Ui.wide(a, 14));
         return MainActivity.scroll(a, l);
     }
 

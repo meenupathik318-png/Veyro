@@ -19,7 +19,7 @@ final class Brain {
             QUESTION = Pattern.compile("(?i)^(?:what|who|whose|when|where|why|how|which|is|are|was|were|can|could|does|do|did|should|would|will|tell me|explain|define|calculate|convert)\\b.*"),
             VIDEO = Pattern.compile("(?:youtu\\.be/|youtube\\.com/(?:watch\\?(?:\\S*&)?v=|shorts/|live/|embed/))([A-Za-z0-9_-]{11})");
     /** Commands whose own words may be long, so length says nothing about them. */
-    private static final List<String> WORDY = java.util.Arrays.asList("start_focus|start_pomodoro|add_schedule|remind_me|remember|teach_phrase|save_routine|add_task|send_text|recall|forget|on_pc|set_alarm|reply".split("\\|"));
+    private static final List<String> WORDY = java.util.Arrays.asList("start_focus|start_pomodoro|add_schedule|remind_me|remember|teach_phrase|save_routine|add_task|send_text|recall|forget|on_pc|set_alarm|reply|study|doubt|homework|exam|limits|class_mode|mock_test|study_youtube|clipboard".split("\\|"));
     private static List<Act> pending;
     private static long until;
     private static int turn;

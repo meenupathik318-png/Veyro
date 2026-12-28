@@ -239,7 +239,7 @@ public final class Study {
         if (what.isEmpty()) throw new Refused("What's the homework?");
         Map<String, Object> m = new LinkedHashMap<>();
         long id = next();
-        m.put("id", id); m.put("what", what); m.put("subject", subject.trim()); m.put("due", due); m.put("done", false);
+        m.put("id", id); m.put("what", what); m.put("subject", title(subject, "")); m.put("due", due); m.put("done", false);
         list("homework").add(m);
         commit();
         return id;

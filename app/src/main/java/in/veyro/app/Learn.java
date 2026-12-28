@@ -17,7 +17,7 @@ import java.util.Map;
 /** Everything for studying, however it was asked for: by the live voice, typed, or tapped in the app. Results are plain sentences, with a little more for the voice. */
 final class Learn {
     private Learn() {}
-    private static final List<String> MINE = Arrays.asList("study", "quiz_answer", "make_questions", "doubt", "homework", "exam", "study_youtube", "video_notes", "mock_test", "limits", "clipboard", "photo");
+    private static final List<String> MINE = Arrays.asList("study", "quiz_answer", "make_questions", "doubt", "homework", "exam", "study_youtube", "video_notes", "mock_test", "limits", "clipboard", "photo", "class_mode");
     static boolean knows(String name) { return MINE.contains(name); }
     /** Needs the internet, the camera, or another app, so it can't be done in an instant. */
     static boolean slow(Act x) { return x.is("make_questions", "video_notes", "mock_test", "clipboard") || (x.is("exam") && Arrays.asList("whatsapp", "calendar").contains(x.str("action"))) || (x.is("study") && Arrays.asList("homework", "doubts").contains(x.str("mode"))); }
@@ -150,6 +150,13 @@ final class Learn {
                 paperEnds = System.currentTimeMillis() + paper.items.size() * 60_000L;
                 page("test");
                 return with(say("Your test is on the screen: " + paper.items.size() + " questions, " + paper.items.size() + " minutes. Good luck."), "note", "Don't give answers while it runs.");
+            }
+            case "class_mode": {
+                String until = s(a, "until");
+                if (!s(a, "days").isEmpty()) return say(Klass.weekly(s(a, "days"), s(a, "from"), until));
+                int m = n(a, "minutes", 0);
+                if (m == 0 && Klass.minute(until) >= 0) { java.util.Calendar c = java.util.Calendar.getInstance(); m = Klass.minute(until) - c.get(java.util.Calendar.HOUR_OF_DAY) * 60 - c.get(java.util.Calendar.MINUTE); if (m <= 0) throw new Refused("That time is already over."); }
+                return say(Klass.start(m == 0 ? 45 : m));
             }
             case "limits": return limits(s(a, "what"), a);
             case "clipboard": return clipboard(action, text, s(a, "into"));

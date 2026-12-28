@@ -15,7 +15,6 @@ final class MemoryPage extends MainActivity.Page {
     @Override View build(final MainActivity a) {
         this.a = a;
         l = MainActivity.page(a, "Memory");
-        l.addView(Ui.text(a, "Stored on this phone only. Passwords, PINs and card numbers are refused.", 15, Ui.MUTED, false), Ui.wide(a, 4));
         reminders = card("Reminders");
         facts = card("What you told me");
         ((LinearLayout) facts.getParent()).addView(Ui.field(a, "Remember something", new Ui.OnText() {
@@ -23,6 +22,7 @@ final class MemoryPage extends MainActivity.Page {
         }), Ui.wide(a, 8));
         routines = card("Routines");
         phrases = card("Your phrases");
+        l.addView(Ui.text(a, "Stored on this phone only. Passwords, PINs and card numbers are refused.", 15, Ui.MUTED, false), Ui.wide(a, 18));
         return MainActivity.scroll(a, l);
     }
     private LinearLayout card(String name) {

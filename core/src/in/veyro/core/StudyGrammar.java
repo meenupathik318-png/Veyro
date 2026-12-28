@@ -35,6 +35,7 @@ final class StudyGrammar {
             SLEEP = Text.p("(?:set |start |turn on )?(?:my )?(?:sleep|bed ?time|night)(?: mode| time)?(?: is)?(?: from| at| after)? (?<a>.+?)(?: (?:to|till|until|se|-) (?<b>.+?))?(?: tak)?"),
             NOSLEEP = Text.p("(?:turn off|stop|end|cancel|remove|switch off|no)(?: the| my)? (?:sleep|bed ?time|night)(?: mode| time)?"),
             PLAN = Text.p("(?:show|open|make|what(?:'?s| is)|tell me)?(?: me)?(?: my| a| the)? ?(?:exam|study) (?:plan|schedule|time ?table)|(?:what should i|what do i|what to) study (?:today|now)|aaj kya padhna hai|exams?|(?:when is|when are|when'?s) my exams?"),
+            KLASS = Text.p("(?:start |turn on |set )?(?:my )?(?:class|school|lecture|college) mode(?: on)?(?: (?:for )?(?<n>\\d{1,3}) ?(?<u>min(?:ute)?s?|hours?))?(?: (?:every |on )?(?<d>(?:mon|tues?|wednes|thurs?|fri|satur|sun)days?(?:(?: to |-| and |, ?)(?:(?:mon|tues?|wednes|thurs?|fri|satur|sun)days?))*|weekdays?|(?:every )?day|daily))?(?: from (?<a>.+?) (?:to|till|until) (?<b>.+)|(?: until| till| to) (?<c>.+))?|i(?:'?m| am) (?:in|at) (?:a |my )?(?:class|school|lecture)(?: (?:until|till) (?<e>.+)| for (?<f>\\d{1,3}) ?(?<g>min(?:ute)?s?|hours?))?"),
             CALENDAR = Text.p("(?:put|add|save) (?:my |the )?(?:exam |study )?(?:plan|schedule|exams?|time ?table) (?:in|into|to|on) (?:my |the |google )*calendar"),
             SEND = Text.p("(?:put|send|share|copy|paste) (?:my |the )?(?:exam |study )?(?:plan|schedule|time ?table) (?:in|into|to|on|over) whats ?app(?: (?:to|for|of) (?<x>.+))?|send (?<y>.+?) (?:my |the )(?:exam |study )?(?:plan|schedule|time ?table)(?: on whats ?app)?");
 
@@ -68,6 +69,14 @@ final class StudyGrammar {
         if ((m = EARN.matcher(low)).matches()) return one("limits", "what", "earn_reels", "on", m.group("off") == null && !"off".equals(m.group("o")));
         if (NOSLEEP.matcher(low).matches()) return one("limits", "what", "sleep", "on", false);
         if ((m = SLEEP.matcher(low)).matches()) { String a = time(m.group("a"), true), b = m.group("b") == null ? null : time(m.group("b"), false); return a == null || (m.group("b") != null && b == null) ? null : one("limits", "what", "sleep", "on", true, "from", a, "to", b); }
+        if ((m = KLASS.matcher(low)).matches()) {
+            Integer n = m.group("n") != null ? Integer.valueOf(Integer.parseInt(m.group("n")) * (m.group("u").startsWith("h") ? 60 : 1)) : m.group("f") != null ? Integer.valueOf(Integer.parseInt(m.group("f")) * (m.group("g").startsWith("h") ? 60 : 1)) : null;
+            String until = m.group("b") != null ? m.group("b") : m.group("c") != null ? m.group("c") : m.group("e"), from = m.group("a") == null ? null : time(m.group("a"), false), to = until == null ? null : time(until, false);
+            if ((until != null && to == null) || (m.group("a") != null && from == null)) return null;
+            if (to != null && to.compareTo(from == null ? "08:00" : from) < 0 && to.compareTo("08:00") < 0) to = String.format(Locale.US, "%02d%s", Integer.parseInt(to.substring(0, 2)) + 12, to.substring(2));      // "from 8 to 2" is a school day
+            if (m.group("d") != null) return from == null || to == null ? null : one("class_mode", "days", days(m.group("d")), "from", from, "until", to);
+            return one("class_mode", "minutes", n, "until", to);
+        }
         if (CALENDAR.matcher(low).matches()) return one("exam", "action", "calendar");
         if ((m = SEND.matcher(t)).matches()) return one("exam", "action", "whatsapp", "who", either(m, "x", "y"));
         if (PLAN.matcher(low).matches()) return one("exam", "action", "plan");
@@ -81,6 +90,20 @@ final class StudyGrammar {
         return Collections.singletonList(new Act(tool, l.toArray()));
     }
 
+    /** "monday to friday" as 0,1,2,3,4. */
+    static String days(String t) {
+        String[] names = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"};
+        if (t.startsWith("weekday")) return "0,1,2,3,4";
+        if (t.contains("daily") || t.matches("(?:every )?day")) return "0,1,2,3,4,5,6";
+        java.util.TreeSet<Integer> d = new java.util.TreeSet<>();
+        List<Integer> at = new java.util.ArrayList<>();
+        Matcher m = Pattern.compile("mon|tue|wed|thu|fri|sat|sun").matcher(t);
+        while (m.find()) at.add(java.util.Arrays.asList(names).indexOf(m.group()));
+        if (at.size() == 2 && t.matches(".*(?: to |-).*")) for (int i = at.get(0); ; i = (i + 1) % 7) { d.add(i); if (i == at.get(1)) break; } else d.addAll(at);
+        StringBuilder b = new StringBuilder();
+        for (int i : d) b.append(b.length() > 0 ? "," : "").append(i);
+        return b.toString();
+    }
     /** "page 42 for tomorrow" as {"page 42", "2026-12-29"}. */
     static String[] due(String what, Calendar now) {
         String[] days = {"sunday|ravivar|रविवार", "monday|somvar|सोमवार", "tuesday|mangalvar|मंगलवार", "wednesday|budhvar|बुधवार", "thursday|guruvar|गुरुवार", "friday|shukravar|शुक्रवार", "saturday|shanivar|शनिवार"};

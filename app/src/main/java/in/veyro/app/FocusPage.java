@@ -32,7 +32,9 @@ final class FocusPage extends MainActivity.Page {
         sun = new SunView(a);
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
         int high = Math.min(Ui.dp(a, 348), (int) (m.heightPixels * (m.widthPixels > m.heightPixels ? .8f : .42f)));
-        l.addView(sun, new LinearLayout.LayoutParams(-1, high));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, high);
+        sp.leftMargin = sp.rightMargin = -Ui.dp(a, 20);                                   // its light reaches to the edges of the screen
+        l.addView(sun, sp);
         sun.addOnLayoutChangeListener((v, x, t, r, bt, ox, ot, or, ob) -> { if (bt != ob) sky(); });
         controls = Ui.column(a);
         l.addView(controls, Ui.wide(a, 88));

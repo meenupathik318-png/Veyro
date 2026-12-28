@@ -21,9 +21,9 @@ public final class MainActivity extends Activity implements App.OnChange {
     private static int showing;                                                             // a new copy can appear before the old one is gone
     private static MainActivity me;
     abstract static class Page { View view; abstract View build(MainActivity a); void refresh() { } void shown() { refresh(); } void hidden() { } }
-    private static final String[] KEYS = {"home", "focus", "block", "memory", "settings", "study", "quiz", "test", "cards", "doubts", "homework", "exams", "notes"}, NAMES = {"Talk", "Focus", "Study", "You"};
-    private static final int[] ICONS = {R.drawable.ic_mic, R.drawable.ic_sun, R.drawable.ic_book, R.drawable.ic_user}, TABS = {0, 1, 5, 4}, UNDER = {0, 1, 1, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5};      // which page a button opens, and which button a page belongs to
-    private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage(), new StudyPage(), new QuizPage(), new TestPage(), new ListPage("cards"), new ListPage("doubts"), new ListPage("homework"), new ListPage("exams"), new ListPage("notes")};
+    private static final String[] KEYS = {"home", "focus", "block", "memory", "settings", "study", "quiz", "test", "cards", "doubts", "homework", "exams", "notes", "welcome"}, NAMES = {"Talk", "Focus", "Study", "You"};
+    private static final int[] ICONS = {R.drawable.ic_mic, R.drawable.ic_sun, R.drawable.ic_book, R.drawable.ic_user}, TABS = {0, 1, 5, 4}, UNDER = {0, 1, 1, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 0};      // which page a button opens, and which button a page belongs to
+    private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage(), new StudyPage(), new QuizPage(), new TestPage(), new ListPage("cards"), new ListPage("doubts"), new ListPage("homework"), new ListPage("exams"), new ListPage("notes"), new WelcomePage()};
     private final LinearLayout[] tabs = new LinearLayout[4];
     SkyView sky;
     private FrameLayout body;
@@ -36,7 +36,7 @@ public final class MainActivity extends Activity implements App.OnChange {
         me = this;
         edgeToEdge(this);
         build();
-        show(b != null ? b.getInt("at") : index(getIntent()));
+        show(b != null ? b.getInt("at") : !getIntent().hasExtra("page") && WelcomePage.needed() ? 13 : index(getIntent()));
         if (b == null) pairing(getIntent());
     }
 
@@ -78,7 +78,7 @@ public final class MainActivity extends Activity implements App.OnChange {
                 body.setPadding(left(i), at == 0 ? 0 : top, right(i), typing ? bottom(i) : 0);       // the sky on Home goes right up to the edge
                 if (pages[0].view != null) ((HomePage) pages[0]).room(top);
                 foot.setPadding(left(i), 0, right(i), typing ? 0 : bottom(i));
-                foot.setVisibility(typing ? View.GONE : View.VISIBLE);                        // more room while you type
+                foot.setVisibility(typing || at == 13 ? View.GONE : View.VISIBLE);                        // more room while you type
                 return i;
             }
         });
@@ -102,7 +102,10 @@ public final class MainActivity extends Activity implements App.OnChange {
         if (at >= 0) pages[at].hidden();
         at = n;
         if (pages[n].view == null) pages[n].view = pages[n].build(this);
-        if (n > 1) sky.show(top / getResources().getDisplayMetrics().density + 58, 178, -1);      // Talk and Focus decide for themselves
+        foot.setVisibility(n == 13 ? View.GONE : View.VISIBLE);
+        if (n == 13) sky.show(top / getResources().getDisplayMetrics().density + 232, 200, -1);
+        else if (n == 6) sky.show(top / getResources().getDisplayMetrics().density + 206, 150, -1);
+        else if (n > 1) sky.show(top / getResources().getDisplayMetrics().density + 82, 132, -1);      // Talk and Focus decide for themselves
         sky.refresh();
         body.setPadding(body.getPaddingLeft(), n == 0 ? 0 : top, body.getPaddingRight(), body.getPaddingBottom());
         if (n == 0) ((HomePage) pages[0]).room(top);
@@ -126,6 +129,8 @@ public final class MainActivity extends Activity implements App.OnChange {
     @Override protected void onResume() { super.onResume(); if (at >= 0) pages[at].shown(); }
     @Override protected void onStop() { super.onStop(); showing--; visible = showing > 0; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
     @Override protected void onDestroy() { if (me == this) me = null; ((HomePage) pages[0]).close(); super.onDestroy(); }
+    /** For the tests: one step of the first minutes. */
+    void welcome(int step) { ((WelcomePage) pages[13]).only = step; open("welcome"); }
     static void askCalendar() { if (me != null) me.requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, 8); }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { Companion.update(this);
         if (code == 1) ((HomePage) pages[0]).micAnswer(r.length > 0 && r[0] == 0); else if (at >= 0) pages[at].refresh(); }
@@ -153,6 +158,7 @@ public final class MainActivity extends Activity implements App.OnChange {
         s.setFillViewport(true);
         FrameLayout f = new FrameLayout(a);
         int side = Ui.dp(a, 20), wide = a.getResources().getDisplayMetrics().widthPixels;
+        content.setClipToPadding(false);
         content.setPadding(side, Ui.dp(a, 12), side, Ui.dp(a, 28));
         f.addView(content, new FrameLayout.LayoutParams(Math.min(wide, Ui.dp(a, 600)), -2, Gravity.CENTER_HORIZONTAL));
         s.addView(f);

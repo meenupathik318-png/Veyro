@@ -57,8 +57,9 @@ final class Rows {
             final int n = i;
             TextView t = Ui.text(c, names[i], 15.5f, Ui.TEXT, true);
             t.setGravity(android.view.Gravity.CENTER);
+            t.setSingleLine(true);
             t.setMinHeight(Ui.dp(c, 38));
-            t.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
+            t.setPadding(Ui.dp(c, 6), 0, Ui.dp(c, 6), 0);
             t.setOnClickListener(v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); picked.accept(n); });
             t.setDefaultFocusHighlightEnabled(false);
             r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));

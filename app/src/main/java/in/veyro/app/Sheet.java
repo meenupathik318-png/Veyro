@@ -54,11 +54,12 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
     private final class Skin extends Drawable {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), e = new Paint(Paint.ANTI_ALIAS_FLAG);
         float open = 1;
-        Skin() { p.setColor(0xf0141620); e.setColor(0x30ffffff); e.setStyle(Paint.Style.STROKE); e.setStrokeWidth(2); }
+        Skin() { e.setColor(0x3aa9c4ff); e.setStyle(Paint.Style.STROKE); e.setStrokeWidth(2); }
         @Override public void draw(Canvas g) {
             float h = Ui.dp(getContext(), BAR), y = getBounds().exactCenterY(), l = getBounds().left + Ui.dp(getContext(), (ORB - BAR) / 2f), r = getBounds().right, mid = l + h / 2;
             if (open <= .02f || r - l < h) return;
             float to = mid + h / 2 + (r - mid - h / 2) * open;
+            p.setShader(new android.graphics.LinearGradient(0, y - h / 2, 0, y + h / 2, 0xf61c2b56, 0xf60a1022, android.graphics.Shader.TileMode.CLAMP));
             g.drawRoundRect(l, y - h / 2, to, y + h / 2, h / 2, h / 2, p);
             g.drawRoundRect(l + 1, y - h / 2 + 1, to - 1, y + h / 2 - 1, h / 2, h / 2, e);
         }
@@ -145,7 +146,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         t.setMaxLines(6);
         t.setMaxWidth(Ui.dp(c, 400));
         t.setPadding(Ui.dp(c, 18), Ui.dp(c, 10), Ui.dp(c, 18), Ui.dp(c, 11));
-        t.setBackground(Ui.round(0xff0c0e15, Ui.dp(c, 22), 0));
+        t.setBackground(Ui.round(0xff0d1530, Ui.dp(c, 22), 0));
         t.setLineSpacing(0, 1.08f);
     }
     /** below: the bar is at the bottom of the screen, so everything else goes above it. */

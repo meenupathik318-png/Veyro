@@ -29,6 +29,7 @@ public final class Alarms extends BroadcastReceiver {
 
     static void onFocus(Context c, String event) {
         FocusEngine.Status s = App.get().focus.status();
+        Klass.onFocus(c, event);
         if (event.equals("completed")) Companion.complete();
         if (event.equals("completed")) show(c, PHASE, 2, "Focus complete", "Well done. " + FocusEngine.mins(App.get().focus.focusedToday()) + " of focus today.");
         else if (event.equals("phase")) show(c, PHASE, 2, s.onBreak() ? "Break time" : "Back to work", s.onBreak() ? "Rest for " + FocusEngine.mins(s.total) + "." : "Round " + s.cycle + " of " + s.cycles + (s.task.isEmpty() ? "" : ": " + s.task));
