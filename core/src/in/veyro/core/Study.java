@@ -274,16 +274,28 @@ public final class Study {
         commit();
         return Json.num(m, "id", 0);
     }
+    /** Chapters with an "and" in their name, as in Indian school books. Everywhere else "and" stands between two of them. */
+    private static final java.util.regex.Pattern PAIR = Text.p("(?:.*, ?)?(?:work(?: power)? and (?:energy|power)|light and .*|heat and temperature|force and (?:pressure|motion|laws of motion)|motion and .*|acids?(?: bases?)? and (?:bases?|salts?)(?: and salts?)?|metals? and non.?metals?|control and co.?ordination|heredity and evolution|.*reactions? and equations?|carbon and .*|"
+            + "atoms? and (?:molecules?|nuclei)|electricity and .*|electric current and .*|magnetism and .*|(?:human )?eye and .*|tissues? and organs?|structure and functions?|health and .*|crop production and .*|coal and petroleum|combustion and flame|stars and .*|(?:sets|relations) and (?:relations|functions)|permutations? and combinations?|ratio and proportions?|"
+            + "surface areas? and volumes?|area and perimeter|perimeter and area|lines and angles|sequences? and series|matrices and determinants|limits and .*|continuity and differentiability|simple and compound interest|profit and loss|(?:speed|time) and (?:work|distance|time)|(?:mean )?median and mode|statistics and probability|resources and development|"
+            + "forests? and .*|land and .*|water and .*|money and credit|(?:gender )?religion and caste|print culture and .*|supply and demand|demand and supply|mirrors? and lens(?:es)?|mass and (?:weight|energy)|cause and effect|living and non.?living.*|gravitation and .*|.+ and (?:its|their|the) .+)");
     /** "algebra, light and sound, and chapter 5 to 7" as five chapters. */
     public static List<String> chapters(String said) {
         List<String> out = new ArrayList<>();
-        String t = said.trim().replaceAll("(?i)^(?:the )?(?:chapters?|topics?) (?:are|is|hai|hain)[: ]+|[.!]+$", "").replaceAll("(?i) (?:hai|hain|he)$", "");
-        boolean list = t.matches("(?s).*[;,\\n].*");
-        for (String p : t.split(t.contains(";") ? "\\s*;\\s*" : list ? "\\s*[,\\n]\\s*(?:(?i:and|aur|or) )?" : "(?i)\\s+(?:and|aur|&|\\+)\\s+")) {
-            java.util.regex.Matcher m = Text.p("(chapters?|ch\\.?|lessons?|units?)? ?(\\d{1,2}) ?(?:to|se|till|until|-|–) ?(\\d{1,2})(?: tak)?").matcher(p.trim());
+        String t = said.trim().replaceAll("(?i)^(?:the )?(?:chapters?|topics?) (?:are|is|hai|hain)[ :]+|[.!]+$", "").replaceAll("(?i) (?:hai|hain|he)$", "");
+        List<String> parts = new ArrayList<>();
+        if (t.contains(";")) parts.addAll(java.util.Arrays.asList(t.split("\\s*;\\s*")));
+        else {
+            parts.addAll(java.util.Arrays.asList(t.split("\\s*[,\\n]\\s*")));
+            String last = parts.remove(parts.size() - 1), bare = last.replaceAll("(?i)^(?:and|aur|or) ", "");
+            java.util.regex.Matcher m = Text.p("(.+) (?:and|aur|&|\\+) (.+)").matcher(bare);
+            if (bare.equals(last) && m.matches() && !PAIR.matcher(bare).matches()) { parts.addAll(java.util.Arrays.asList(m.group(1).split("(?i)\\s+(?:and|aur|&|\\+)\\s+"))); parts.add(m.group(2)); } else parts.add(bare);
+        }
+        for (String p : parts) {
+            java.util.regex.Matcher m = Text.p("(chapters?|ch\\.?|lessons?|units?)? ?(\\d{1,2}) ?(?:to|se|till|until|-|\u2013) ?(\\d{1,2})(?: tak)?").matcher(p.trim());
             if (m.matches() && Integer.parseInt(m.group(2)) < Integer.parseInt(m.group(3)) && Integer.parseInt(m.group(3)) - Integer.parseInt(m.group(2)) < 30) {
                 String kind = m.group(1) == null || m.group(1).toLowerCase(java.util.Locale.ROOT).startsWith("ch") ? "Chapter " : m.group(1).toLowerCase(java.util.Locale.ROOT).startsWith("l") ? "Lesson " : "Unit ";
-                for (int i = Integer.parseInt(m.group(2)); i <= Integer.parseInt(m.group(3)); i++) out.add(kind + i);
+                for (int k = Integer.parseInt(m.group(2)); k <= Integer.parseInt(m.group(3)); k++) out.add(kind + k);
             } else if (p.trim().matches("\\d{1,2}")) out.add("Chapter " + p.trim());
             else if (p.trim().length() > 1) out.add(p.trim());
         }

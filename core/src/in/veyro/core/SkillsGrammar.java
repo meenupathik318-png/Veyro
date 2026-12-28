@@ -35,7 +35,7 @@ final class SkillsGrammar {
         c.set(Calendar.SECOND, 0);
         c.set(Calendar.MILLISECOND, 0);
         if (tomorrow || c.getTimeInMillis() <= nowMs) c.add(Calendar.DAY_OF_MONTH, 1);
-        return (int) Math.max(1, (c.getTimeInMillis() - nowMs) / 1000);
+        return (int) Math.max(1, (c.getTimeInMillis() - nowMs + 999) / 1000);
     }
 
     private static String[] teaching(String rest) {

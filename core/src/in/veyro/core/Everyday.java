@@ -413,7 +413,7 @@ final class Everyday {
             Calendar g = (Calendar) c.clone();
             g.set(Calendar.HOUR_OF_DAY, minute / 60); g.set(Calendar.MINUTE, minute % 60); g.set(Calendar.SECOND, 0); g.set(Calendar.MILLISECOND, 0);
             while (g.getTimeInMillis() <= now || !on.contains(String.valueOf((g.get(Calendar.DAY_OF_WEEK) + 5) % 7))) g.add(Calendar.DATE, 1);
-            seconds = (g.getTimeInMillis() - now) / 1000;
+            seconds = (g.getTimeInMillis() - now + 999) / 1000;
         } else if (in.find() && count1(in.group("n")) > 0) {
             boolean half = in.group("n").matches("aadhe|adhe|half an"), minutes = in.group("u").startsWith("m");
             seconds = half ? 1800 : count1(in.group("n")) * (minutes ? 60L : 3600L);
@@ -441,7 +441,7 @@ final class Everyday {
             g.set(Calendar.HOUR_OF_DAY, minute / 60); g.set(Calendar.MINUTE, minute % 60); g.set(Calendar.SECOND, 0); g.set(Calendar.MILLISECOND, 0);
             g.add(Calendar.DATE, Math.max(0, days));
             if (days < 1 && g.getTimeInMillis() <= now) g.add(Calendar.DATE, 1);
-            seconds = (g.getTimeInMillis() - now) / 1000;
+            seconds = (g.getTimeInMillis() - now + 999) / 1000;
         }
         String about = tidy(rest);
         return seconds < 1 ? null : about.length() < 2 ? one("reply", "text", "What should I remind you about?") : one("remind_me", "about", cap(about), "seconds", (int) seconds, "days", on);

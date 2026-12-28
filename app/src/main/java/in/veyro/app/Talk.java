@@ -343,7 +343,7 @@ final class Talk implements Live.Ear {
         in.veyro.core.Understander u = new in.veyro.core.Understander(null, System::currentTimeMillis);
         List<Act> acts;
         try { acts = u.read(said); } catch (RuntimeException e) { return; }
-        if (!u.sure) return;
+        if (acts.isEmpty() || (!u.sure && said.split("\\s+").length > 8)) return;      // short and plain, or known from the first word to the last
         boolean asks = her.toString().trim().endsWith("?");                                // it wants to know something first; a round starts anyway
         long t = SystemClock.elapsedRealtime();
         for (Act x : acts) {
