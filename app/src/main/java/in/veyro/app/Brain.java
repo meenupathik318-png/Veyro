@@ -163,7 +163,8 @@ final class Brain {
                 boolean uses = false;
                 for (Act s : steps) uses |= slow(s) || s.is("close_tabs", "run_routine");
                 if (uses) out.addAll(plain(steps, depth + 1)); else out.add(x);
-            } else out.add(x);
+            } else if (x.is("block") && !out.isEmpty() && out.get(out.size() - 1).is("block")) out.set(out.size() - 1, new Act("block", "name", out.get(out.size() - 1).str("name") + ", " + x.str("name")));      // one answer for all of them
+            else out.add(x);
         }
         return out;
     }
