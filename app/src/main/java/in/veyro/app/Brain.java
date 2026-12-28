@@ -81,8 +81,10 @@ final class Brain {
         pending = null;
         if (System.currentTimeMillis() < apps && onlyApps(text)) { apps = 0; run(from, text, Collections.singletonList(new Act("block", "name", text)), "", true, screen); return; }
         apps = 0;
-        final List<Act> acts;
-        try { acts = a.mind.read(text); } catch (Refused e) { end(text, e.getMessage(), false, screen); return; }
+        List<Act> read;
+        try { read = a.mind.read(text); } catch (Refused e) { end(text, e.getMessage(), false, screen); return; }
+        if (a.cloud.configured() && Learn.chatting() && !(read.size() == 1 && read.get(0).is("stop", "study", "start_focus", "end_focus", "pause_focus", "resume_focus", "focus_status", "set_volume", "change_volume", "set_mute", "media_control"))) read = new ArrayList<>();
+        final List<Act> acts = read;
         final Act open = System.currentTimeMillis() < chapters ? exam : null;
         chapters = 0;
         if (open != null && acts.isEmpty() && text.length() < 400 && yesNo(text) == null && !text.endsWith("?") && !QUESTION.matcher(text).matches() && !NOT_NOW.matcher(text).matches()) { run(from, text, Collections.singletonList(open.with("chapters", text)), "", true, screen); return; }

@@ -47,7 +47,10 @@ final class Learn {
         if (!Permit.blocking(App.get())) b.append("\nBlocking needs switches in Android's settings that are still off. The function that blocks opens the page by itself.").append(Permit.strict(Permit.USAGE) ? " If they say that Android refuses the switch or shows \u201cRestricted setting\u201d, call set with restricted_setting: it opens Veyro's App info. " + Permit.HOW + " Then they come back." : "");
         return b.toString();
     }
-    static void mode(String kind, String about) { mode = kind.equals("off") ? "" : kind; topic = about; until = System.currentTimeMillis() + 40 * 60_000L; }
+    static void mode(String kind, String about) { mode = kind.equals("off") ? "" : kind; topic = about; until = System.currentTimeMillis() + 40 * 60_000L; spoke = System.currentTimeMillis(); }
+    private static long spoke;
+    /** You're in the middle of explaining or practising something: what you type is part of that, not a command. The AI can still act on it. */
+    static boolean chatting() { boolean on = mode.matches("language|teach_back|homework|doubts") && System.currentTimeMillis() - spoke < 6 * 60_000L; if (on) spoke = System.currentTimeMillis(); return on; }
 
     static String closed() { return names(App.get().focus.blockedApps(), 3); }
     static String names(List<String> apps, int most) {
