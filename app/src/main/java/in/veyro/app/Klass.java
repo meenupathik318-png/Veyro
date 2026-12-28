@@ -33,7 +33,9 @@ final class Klass {
         App a = App.get();
         AudioManager m = c.getSystemService(AudioManager.class);
         NotificationManager n = c.getSystemService(NotificationManager.class);
-        if (event.equals("started") && a.focus.status().task.equals(NAME)) {
+        boolean mine = false;
+        for (java.util.Map<String, Object> t : a.focus.status().tasks) mine |= NAME.equals(t.get("text"));
+        if (event.equals("started") && mine) {
             a.prefs.edit().putInt("class_ringer", m.getRingerMode()).putInt("class_filter", n.getCurrentInterruptionFilter()).apply();
             try { if (n.isNotificationPolicyAccessGranted()) n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); else if (m.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) m.setRingerMode(AudioManager.RINGER_MODE_VIBRATE); } catch (SecurityException ignored) { }
         } else if ((event.equals("completed") || event.equals("ended")) && a.prefs.contains("class_ringer")) {

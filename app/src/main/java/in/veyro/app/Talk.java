@@ -511,7 +511,7 @@ final class Talk implements Live.Ear {
                 try { return name.equals("tap") || name.equals("type") || name.equals("scroll") ? seen(Eyes.touch(name, a), null) : pictured(Inbox.live(name, a)); } finally { Job.end(); Job.screen = null; set(false); }
             default: {
                 if (!Learn.knows(name)) return one("error", "Veyro can't do that.");
-                boolean work = (name.equals("exam") && str(a, "action").equals("whatsapp")) || (name.equals("clipboard") && str(a, "action").equals("paste"));      // these go through other apps
+                boolean work = (name.equals("exam") && str(a, "action").equals("whatsapp")) || (name.equals("clipboard") && str(a, "action").equals("paste")) || (name.equals("friend") && str(a, "action").equals("start"));      // these go through other apps
                 if (work) { if (Job.running) throw new Refused("I'm still busy with the last thing."); Job.begin(r); set(true); }
                 Map<String, Object> m;
                 try { m = Learn.run(name, a, true); } finally { if (work) { Job.end(); Job.screen = null; set(false); } }

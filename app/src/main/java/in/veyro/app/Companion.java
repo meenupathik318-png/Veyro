@@ -153,6 +153,7 @@ public final class Companion extends Service implements Sheet.Host {
             refresh();
             FocusEngine.Status s = App.get().focus.status();
             if (++seconds % 30 == 0 && s.active) App.get().pc.soon(false);
+            if (s.active && seconds % 5 == 0) Mate.look();
             if (sheet != null && sheet.idleFor() > (App.get().ready() ? 12_000 : 45_000)) close();
             boolean limits = App.get().limits.any() && canSeeApps(Companion.this);
             if (screenOn && (s.active || s.blocking || sheet != null || limits)) App.MAIN.postDelayed(this, s.active || sheet != null || (limits && endless) ? 1000 : 2000); else ticking = false;

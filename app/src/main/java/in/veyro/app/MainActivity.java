@@ -21,9 +21,9 @@ public final class MainActivity extends Activity implements App.OnChange {
     private static int showing;                                                             // a new copy can appear before the old one is gone
     private static MainActivity me;
     abstract static class Page { View view; abstract View build(MainActivity a); void refresh() { } void shown() { refresh(); } void hidden() { } }
-    private static final String[] KEYS = {"home", "focus", "block", "memory", "settings", "study", "quiz", "test", "cards", "doubts", "homework", "exams", "notes", "welcome"}, NAMES = {"Talk", "Focus", "Study", "You"};
-    private static final int[] ICONS = {R.drawable.ic_mic, R.drawable.ic_sun, R.drawable.ic_book, R.drawable.ic_user}, TABS = {0, 1, 5, 4}, UNDER = {0, 1, 1, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 0};      // which page a button opens, and which button a page belongs to
-    private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage(), new StudyPage(), new QuizPage(), new TestPage(), new ListPage("cards"), new ListPage("doubts"), new ListPage("homework"), new ListPage("exams"), new ListPage("notes"), new WelcomePage()};
+    private static final String[] KEYS = {"home", "focus", "block", "memory", "settings", "study", "quiz", "test", "cards", "doubts", "homework", "exams", "notes", "welcome", "friends"}, NAMES = {"Talk", "Focus", "Study", "You"};
+    private static final int[] ICONS = {R.drawable.ic_mic, R.drawable.ic_sun, R.drawable.ic_book, R.drawable.ic_user}, TABS = {0, 1, 5, 4}, UNDER = {0, 1, 1, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 0, 5};      // which page a button opens, and which button a page belongs to
+    private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage(), new StudyPage(), new QuizPage(), new TestPage(), new ListPage("cards"), new ListPage("doubts"), new ListPage("homework"), new ListPage("exams"), new ListPage("notes"), new WelcomePage(), new ListPage("friends")};
     private final LinearLayout[] tabs = new LinearLayout[4];
     SkyView sky;
     private FrameLayout body;

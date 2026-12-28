@@ -265,7 +265,7 @@ final class Brain {
         if (looks(x)) { String r = Skills.describe(question(x, text)); if (r != null) return r; App.MAIN.post(new Runnable() { @Override public void run() { LookActivity.start(App.get(), question(x, text)); } }); return "Allow it once, and I'll look."; }
         switch (x.tool) {
             case "on_pc": return a.pc.command(x.str("command"));
-            case "make_questions": case "video_notes": case "mock_test": case "clipboard": case "exam": case "study": return Learn.typed(x);
+            case "make_questions": case "video_notes": case "mock_test": case "clipboard": case "exam": case "study": case "friend": return Learn.typed(x);
             case "send_text": return !Skills.hasChat() ? Doer.run(a, x) : Hands.ready() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Skills.offer(x.str("who"), x.str("text"), x.str("app"), more);
             case "unread_messages": return Inbox.tell(x.str("app"));
             case "answer_unread": return Inbox.answerAll(x.str("app"), x.str("hint"));
@@ -290,6 +290,8 @@ final class Brain {
 
     /** Something shared to Veyro from another app. */
     static void shared(Context from, String text, Screen screen) {
+        String code = text.contains("Veyro") ? in.veyro.core.Room.find(text) : "";           // a friend's invitation
+        if (!code.isEmpty()) { screen.you("Join " + in.veyro.core.Room.pretty(code)); run(from, text, Collections.singletonList(new Act("friend", "action", "join", "code", code)), "", true, screen); return; }
         Matcher m = VIDEO.matcher(text);
         if (m.find()) {
             App.get().prefs.edit().putString("video", "https://www.youtube.com/watch?v=" + m.group(1)).apply();
@@ -302,7 +304,7 @@ final class Brain {
         String t = text.length() > 6000 ? text.substring(0, 6000) : text;
         App.get().persona.note("I'm sharing this text with you:\n" + t, "Got it. What should I do with it?");
         screen.you(t.length() > 120 ? t.substring(0, 120) + "…" : t);
-        screen.veyro("Got it. Should I summarise it, explain it or translate it?", true);
+        screen.veyro("Got it. Should I summarise it, explain it, or make revision questions from it?", true);
         screen.ask();
     }
 }

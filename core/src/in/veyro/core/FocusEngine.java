@@ -140,8 +140,8 @@ public final class FocusEngine {
         if (work < 1 || work > MAX_MINUTES || rest < 0 || rest > MAX_MINUTES || longRest < 0 || longRest > MAX_MINUTES || cycles < 1 || cycles > 12)
             throw new Refused("Pick a length between 1 minute and 8 hours.");
         List<Object> todo = new ArrayList<>();
+        if (tasks != null) for (String t : tasks) if (!t.trim().isEmpty()) todo.add(task(t.trim()));      // what you just named comes first
         for (Object t : list("next_tasks")) todo.add(task((String) t));
-        if (tasks != null) for (String t : tasks) if (!t.trim().isEmpty()) todo.add(task(t.trim()));
         state.put("next_tasks", new ArrayList<Object>());
         byte[] b = new byte[6];
         random.nextBytes(b);

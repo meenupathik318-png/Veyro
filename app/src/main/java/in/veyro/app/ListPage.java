@@ -17,7 +17,7 @@ final class ListPage extends MainActivity.Page {
 
     @Override View build(final MainActivity a) {
         this.a = a;
-        l = MainActivity.page(a, kind.equals("cards") ? "Revise" : kind.equals("doubts") ? "Doubt box" : kind.equals("homework") ? "Homework" : kind.equals("exams") ? "Exams" : "Notes");
+        l = MainActivity.page(a, kind.equals("cards") ? "Revise" : kind.equals("doubts") ? "Doubt box" : kind.equals("homework") ? "Homework" : kind.equals("exams") ? "Exams" : kind.equals("friends") ? "With a friend" : "Notes");
         top = Ui.column(a);
         l.addView(top, Ui.wide(a, 6));
         list = Ui.column(a);
@@ -34,10 +34,23 @@ final class ListPage extends MainActivity.Page {
             }
             case "doubts": top.addView(Ui.field(a, "What don't you get yet?", t -> { App.get().study.doubt(t); refresh(); })); break;
             case "homework": top.addView(Ui.field(a, "Maths page 42, due tomorrow", t -> { add(t); refresh(); })); break;
+            case "friends": {
+                LinearLayout r = Ui.row(a);
+                r.addView(Ui.button(a, "Start together", true, v -> together("")), Ui.share());
+                LinearLayout.LayoutParams g = Ui.share();
+                g.leftMargin = Ui.dp(a, 10); g.weight = .8f;
+                r.addView(Ui.button(a, "I have a code", false, v -> StudyPage.topic(a, "Join your friend", "The code from their message. You can paste the whole message, too.", "K7MP-Q2XA", "Join", t -> StudyPage.wait(a, "Looking for your friend", () -> done(Mate.join(t.matches("(?i)[a-z0-9]{4}-?[a-z0-9]{4}") ? t.toUpperCase(java.util.Locale.ROOT) : t))))), g);
+                top.addView(r);
+                break;
+            }
             case "exams": top.addView(Ui.button(a, "Add an exam", true, v -> exam(null))); break;
             default: top.addView(Ui.field(a, "Paste a YouTube link", t -> { if (!t.contains("youtu")) { StudyPage.fail(a, "That isn't a YouTube link. Open the video, tap Share and then Copy link. Or share it to Veyro."); return; } StudyPage.wait(a, "Watching the video for you. A long one takes a minute or two", () -> Learn.typed(new in.veyro.core.Act("video_notes", "link", t))); }));
         }
         return MainActivity.scroll(a, l);
+    }
+    private void done(final String t) { App.MAIN.post(() -> { if (a.isDestroyed()) return; android.widget.Toast.makeText(a, t, android.widget.Toast.LENGTH_LONG).show(); a.open(App.get().focus.status().active ? "focus" : "friends"); }); }
+    private void together(final String code) {
+        StudyPage.wait(a, "Starting your round", () -> { final String t = Mate.start(App.get().prefs.getInt("minutes", 25), code); App.MAIN.post(() -> { if (a.isDestroyed()) return; refresh(); try { Skills.share(t); } catch (Refused e) { Learn.share(a, t); } }); });
     }
     private void made(in.veyro.core.Tutor.Set s) { final String d = Learn.save(s, ""); App.MAIN.post(() -> { if (!a.isDestroyed()) Ui.ask(a, d, s.questions.size() + " questions are ready. The first one: " + s.questions.get(0)[0], "Start", () -> StudyPage.quiz(a, d, false), "Later", null, false); }); }
     private void add(String t) {
@@ -68,6 +81,10 @@ final class ListPage extends MainActivity.Page {
                 none("Say \u201cmaths homework page 42, due tomorrow\u201d. You get a reminder the evening before.");
                 break;
             case "exams": exams(s); break;
+            case "friends":
+                for (final in.veyro.core.Room.Friend f : App.get().room.friends()) Rows.add(list, Rows.with(a, R.drawable.ic_user, f.meToday && f.themToday ? Ui.GREEN : Ui.SKY, f.name.isEmpty() ? "Waiting for " + in.veyro.core.Room.pretty(f.code) : f.name, (f.streak == 0 ? "No streak yet" : f.streak + (f.streak == 1 ? " day" : " days in a row")) + (f.meToday && f.themToday ? ", both done today" : f.themToday ? ", waiting for you today" : f.meToday ? ", you're done today" : ""), v -> together(f.code), R.drawable.ic_close, "Remove " + f.name, v -> { App.get().room.forget(f.code); refresh(); }));
+                none("Start a round and send the invitation. Your friend says the code to their Veyro, and both phones run the same timer. When both finish, your streak grows.\n\nThe phones leave each other encrypted notes on ntfy.sh, a free public message board. Only the two of you can read them.");
+                break;
             default:
                 for (final Study.Note n : s.notes()) Rows.add(list, Rows.with(a, R.drawable.ic_book, Ui.VIOLET, n.title, n.text.replace('\n', ' '), v -> note(n), R.drawable.ic_close, "Delete " + n.title, v -> s.remove("notes", n.id)));
                 none("Paste the link of a lecture, or share it to Veyro. You get short notes and questions for your revision.");

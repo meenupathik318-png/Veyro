@@ -1,20 +1,31 @@
 # Veyro
 
-A voice assistant for your Android phone. Small, private and native: no trackers, no ads.
+A voice assistant for your Android phone that helps you study. Small, private and native: no trackers, no ads.
 
-Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hindi or both at once. It hears you while you speak, answers right away with a voice, and you can interrupt it. While you talk it does things: opens and plays, sets alarms and reminders, writes your messages, looks at your screen when you ask, compares prices on websites with its own pointer, blocks distracting apps while you focus. With the version with hands it also taps and types in your apps, reads your unread chats and answers them after one yes.
+Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hindi or both at once. It hears you while you speak, answers right away with a voice, and you can interrupt it. While you talk it does things: opens and plays, sets alarms and reminders, writes your messages, looks at your screen when you ask, compares prices on websites with its own pointer, blocks distracting apps while you focus. With the version with hands it also taps and types in your apps, reads your unread chats and answers them one by one, each after your yes.
+
+## Studying
+
+- **Focus.** "I want to study" starts a round at once and asks what to close: "Instagram and games". The orb turns into the timer; tap it to pause, add five minutes, or talk. In the app, the sun crosses the sky while you work. Also Pomodoro, and rounds that can't be stopped early.
+- **Study YouTube.** Only search: no home page, no Shorts. Each video is checked by its title and channel before it plays, and the AI decides the unclear ones. "This is a study channel" always lets a channel through. In the version with hands, the same rules can hold inside the YouTube app during focus.
+- **Revision.** A photo, a text or just a topic becomes questions. They're asked aloud, the ones you miss come back in the same round and again the next day, and the ones you know wait longer each time. Five a day keep it going.
+- **Teach it back, homework help, doubts, languages.** You explain and it finds the gaps; hints before answers; a box for doubts you clear later; a relaxed chat to practise a language.
+- **Exams and homework.** A plan for every day until the exam, which moves along when you miss a day, goes into your calendar with reminders, or into WhatsApp. Mock tests with marks and weak topics. Notes from a lecture on YouTube.
+- **Reels.** Earn them (25 minutes of focus give 5), limit them per day, or close them at night.
+- **Class mode.** Quiet phone, closed apps, and afterwards it asks for the homework.
+- **With a friend.** The same timer on both phones, and a streak you share.
 
 ## Install
 
-Android 8 or newer, about 1 MB.
+Android 8 or newer, about 1.5 MB.
 
-[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk), open it on the phone, and allow your browser to install apps if Android asks. Then open Veyro, go to Settings, and do the steps at the top. *Check that everything works* there tries the microphone and the live connection for real and tells you what's missing. New versions install over the old one and keep your data; Veyro tells you when there is one.
+[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk), open it on the phone, and allow your browser to install apps if Android asks. Then open Veyro: it takes you through the first steps, one at a time, and finds the key you copied by itself. *Check that everything works*, under You, tries the microphone and the live connection for real and tells you what's missing. New versions install over the old one and keep your data; Veyro tells you when there is one.
 
 Talking live needs your own free Google key ([aistudio.google.com/apikey](https://aistudio.google.com/apikey), no card). Without it, or when the free allowance is used up, Veyro goes on with the phone's own speech service.
 
 ### The version with hands
 
-Veyro.apk can't tap inside other apps. When you ask about unread messages, it opens WhatsApp, reads the list on the screen, writes the answers and puts each one into its chat, and you press send. (For that it has to be your assistant app: Settings, first step.) The version with hands does it all by itself: it goes through your unread chats, reads them, and sends the answers after one yes. It also presses send, taps, types and scrolls in any app. It uses Android's accessibility and notification access for that. In India and some other countries, Play Protect blocks every *downloaded* app that asks for those, because scam apps misuse them. Leave Play Protect on. It doesn't stop what you put on your own phone from your own PC:
+Veyro.apk can't tap inside other apps. When you ask about unread messages, it opens WhatsApp, reads the list on the screen, writes the answers and puts each one into its chat, and you press send. (For that it has to be your assistant app: You, first steps.) The version with hands does it all by itself: it goes through your unread chats, reads them, and shows you each answer; it goes out after your yes, and the next one follows by itself. It also presses send, taps, types and scrolls in any app. It uses Android's accessibility and notification access for that. In India and some other countries, Play Protect blocks every *downloaded* app that asks for those, because scam apps misuse them. Leave Play Protect on. It doesn't stop what you put on your own phone from your own PC:
 
 1. On a Windows PC, download [Install-Veyro-from-PC.zip](https://github.com/meenupathik318-png/Veyro/raw/main/download/Install-Veyro-from-PC.zip) and double-click the file in it. Windows may ask whether you trust it: it's a short text file, and you can read it here first.
 2. It tells you what to switch on in the phone, and connects over a USB cable or Wi-Fi.
@@ -33,8 +44,12 @@ If Android says "Restricted setting" when you switch something on by hand: open 
 - It never sends a message without you: in the normal version you press send yourself, in the version with hands it asks first. Only your own clear yes counts, spoken or tapped; the AI can't give it.
 - Unread messages are read only when you ask, from message apps only, and codes are left out before anything goes to the AI.
 - It stays out of banking and payment apps, and won't sign in or pay.
+- To close apps it has to see which app is open (*usage access*). That stays on the phone.
+- A photo of your notes goes to the AI once, to make the questions, and isn't kept. Questions, doubts, homework and plans stay on the phone.
+- The calendar is touched only when you ask for your plan in it.
+- When you study with a friend, the two phones leave each other short encrypted notes (your first name, "joined", "done") on [ntfy.sh](https://ntfy.sh), a free public message board. The key is in the code you send your friend.
 - The name "Veyro" is recognised on the phone, and the sound is forgotten at once. When something only sounded like the name, Veyro listens along for up to five seconds to be sure, without showing itself; set *How easily the name wakes it* to Strict to avoid that. If you teach it your voice, what it keeps are numbers, not recordings, and they stay on the phone.
-- Twice a day at most, Veyro looks on this page whether there's a newer version. Switch that off in Settings.
+- Twice a day at most, Veyro looks on this page whether there's a newer version. Switch that off under You.
 
 ## What Android doesn't allow, or this version doesn't do
 
@@ -44,6 +59,8 @@ If Android says "Restricted setting" when you switch something on by hand: open 
 - After a restart of the phone, open Veyro once, unless it is your assistant app.
 - Veyro's browser has its own cookies, so your accounts from Chrome aren't signed in there, and YouTube shows Shorts for everyone rather than your own. When YouTube won't play there, Veyro opens Shorts in the YouTube app, and the swiping is yours.
 - Some apps don't let any assistant see their screen, for example banks and some video apps.
+- Android gives no list of what's inside other apps, so in the normal version a limit for reels counts the whole app, for example all of Instagram. With hands, only the reels count.
+- The study check reads titles and channels. It can be wrong; you have the last word.
 - Apps and websites change. If one moves a button, Veyro may need an update.
 - App blocking needs *usage access* or hands. A determined person can switch those off in Settings, also in hard mode.
 - Website blocking checks site names on the phone. Android shows it as a VPN, so it can't run together with another VPN, and a browser with its own fixed secure DNS can get around it.

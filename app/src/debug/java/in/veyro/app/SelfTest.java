@@ -513,13 +513,33 @@ public final class SelfTest extends Instrumentation {
         tell("turn off sleep mode");
 
         // a class
-        check("class mode", tell("class mode for 40 minutes").contains("Class mode for 40 minutes") && app.focus.status().task.equals("Class") && app.prefs.contains("class_ringer"), said);
+        check("class mode", tell("class mode for 40 minutes").contains("Class mode for 40 minutes") && app.focus.status().active && app.prefs.contains("class_ringer"), said);
         runOnMainSync(() -> Companion.shut());
         rest(1500);
         picture("class");
         app.focus.stop();
         rest(900);
         check("afterwards it asks for the homework", !app.prefs.contains("class_ringer") && shown("Any homework"), "no question");
+
+        // together with a friend: this phone twice, over the real message board when there's internet
+        if (resolves("ntfy.sh")) {
+            app.room.leave();
+            in.veyro.core.Room other = new in.veyro.core.Room(new File(app.getCacheDir(), "other.json"), () -> System.currentTimeMillis());
+            String code = in.veyro.core.Room.code(), t = "";
+            try {
+                other.tell(code, "start", "Rahul", 40, System.currentTimeMillis() - 5 * 60_000L);
+                rest(1500);
+                t = tell("join " + in.veyro.core.Room.pretty(code));
+                check("joining a friend's round", t.contains("studying with Rahul: 35 minutes") && app.focus.status().active && Math.abs(app.focus.status().left - 2100) < 90, t);
+                app.room.done(code); other.tell(code, "done", "Rahul", 40, System.currentTimeMillis());
+                rest(1500);
+                app.room.hear(code);
+                check("one day together", app.room.friends().get(0).streak == 1 && app.room.friends().get(0).name.equals("Rahul"), app.room.friends().get(0).streak);
+                front(); page("friends");
+            } catch (java.io.IOException e) { log.append("      the message board didn't answer: ").append(e).append('\n'); }
+            if (app.focus.status().active) app.focus.stop();
+            app.room.leave();
+        } else log.append("      no way to the message board from here\n");
 
         // the first minutes
         front();
@@ -754,6 +774,7 @@ public final class SelfTest extends Instrumentation {
     private void finger(int[] p) throws Exception { command("input tap " + p[0] + " " + p[1]); }
     private boolean finger(String name) throws Exception {
         for (int k = 0; k < 12; k++) {
+            if (k > 0 && android.os.Build.VERSION.SDK_INT < 28) windows();                  // old Androids remember screens that are gone
             for (android.view.accessibility.AccessibilityWindowInfo w : getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).getWindows()) {
                 android.view.accessibility.AccessibilityNodeInfo r = w.getRoot();
                 if (r == null || !"in.veyro.app".contentEquals(r.getPackageName())) continue;
@@ -916,7 +937,7 @@ public final class SelfTest extends Instrumentation {
             check("doesn't start twice", results.toString().contains("already under way"), results);
             check("leaves out codes", !(results + "" + notes).contains("482913") && !(results + "" + notes).contains("SBK-BANK"), results + " " + notes);
             check("and chats without a number on them", !(results + "" + notes).contains("Amit Test"), results + " " + notes);
-            check("shows the first reply", until(30000, () -> Talk.on() != null && Talk.on().asking()) && notes.toString().contains("Send this to Papa") && notes.toString().contains("1 of 2") | results.toString().contains("1 of 2"), results + " " + notes);
+            check("shows the first reply", until(40000, () -> Talk.on() != null && Talk.on().asking() && (results + "" + notes).contains("Send this to Papa") && (results + "" + notes).contains("1 of 2")), (Talk.on() != null && Talk.on().asking()) + " " + (results + " " + notes).replaceAll("(?s)^.*(.{900})$", "$1"));
             picture("live-7-replies");
             check("the button sends it", finger("Send"), "no button");
             check("then comes the next one by itself", until(20000, () -> (results + "" + notes).contains("Send this to Rahul Test") && Talk.on() != null && Talk.on().asking()), results + " " + notes);

@@ -35,7 +35,7 @@ final class StudyPage extends MainActivity.Page {
         List<Study.Card> five = s.daily();
         int doubts = s.doubts(true).size(), work = s.homework().size(), due = s.due();
         List<Study.Exam> exams = s.exams();
-        String key = five.size() + "|" + s.dailyDone() + s.dailyRow() + doubts + "|" + work + "|" + due + "|" + s.questions() + "|" + s.notes().size() + "|" + (exams.isEmpty() ? "" : exams.get(0).subject + s.when(exams.get(0).day)) + (work > 0 ? Learn.line(s.homework().get(0)) : "");
+        String key = five.size() + "|" + s.dailyDone() + s.dailyRow() + doubts + "|" + work + "|" + due + "|" + s.questions() + "|" + s.notes().size() + "|" + App.get().room.friends().size() + (App.get().room.friends().isEmpty() ? "" : App.get().room.friends().get(0).streak + App.get().room.friends().get(0).name) + (exams.isEmpty() ? "" : exams.get(0).subject + s.when(exams.get(0).day)) + (work > 0 ? Learn.line(s.homework().get(0)) : "");
         if (key.equals(drawn)) return;
         drawn = key;
         daily.removeAllViews();
@@ -66,6 +66,8 @@ final class StudyPage extends MainActivity.Page {
         add(R.drawable.ic_video, Ui.ROSE, "Study YouTube", "Only search, no Shorts", v -> Tube.search(""));
         add(R.drawable.ic_calendar, Ui.PEACH, "Exams", exams.isEmpty() ? "A plan that moves along with you" : exams.get(0).subject + " " + s.when(exams.get(0).day), v -> a.open("exams"));
         add(R.drawable.ic_list, Ui.SKY, "Homework", work == 0 ? "What's due, and a reminder" : Learn.line(s.homework().get(0)) + (work > 1 ? ", " + (work - 1) + " more" : ""), v -> a.open("homework"));
+        List<in.veyro.core.Room.Friend> mates = App.get().room.friends();
+        add(R.drawable.ic_user, Ui.GREEN, "With a friend", mates.isEmpty() ? "The same timer on both phones" : (mates.get(0).name.isEmpty() ? "Together" : "With " + mates.get(0).name) + (mates.get(0).streak > 0 ? ": " + mates.get(0).streak + (mates.get(0).streak == 1 ? " day" : " days in a row") : ""), v -> a.open("friends"));
         add(R.drawable.ic_moon, Ui.VIOLET, "Class mode", "Quiet phone, then it asks for homework", v -> lesson(a));
         add(R.drawable.ic_pen, Ui.GREEN, "Mock test", "Timed, with marks and weak topics", v -> topic(a, "Mock test", "Which subject and chapter?", "Class 10 Physics, electricity", "Write it", x -> test(a, x)));
         add(R.drawable.ic_play, Ui.AMBER, "Video to notes", s.notes().isEmpty() ? "Short notes and questions from a lecture" : s.notes().size() + (s.notes().size() == 1 ? " note saved" : " notes saved"), v -> a.open("notes"));

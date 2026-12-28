@@ -17,10 +17,10 @@ import java.util.Map;
 /** Everything for studying, however it was asked for: by the live voice, typed, or tapped in the app. Results are plain sentences, with a little more for the voice. */
 final class Learn {
     private Learn() {}
-    private static final List<String> MINE = Arrays.asList("study", "quiz_answer", "make_questions", "doubt", "homework", "exam", "study_youtube", "video_notes", "mock_test", "limits", "clipboard", "photo", "class_mode");
+    private static final List<String> MINE = Arrays.asList("study", "quiz_answer", "make_questions", "doubt", "homework", "exam", "study_youtube", "video_notes", "mock_test", "limits", "clipboard", "photo", "class_mode", "friend");
     static boolean knows(String name) { return MINE.contains(name); }
     /** Needs the internet, the camera, or another app, so it can't be done in an instant. */
-    static boolean slow(Act x) { return x.is("make_questions", "video_notes", "mock_test", "clipboard") || (x.is("exam") && Arrays.asList("whatsapp", "calendar").contains(x.str("action"))) || (x.is("study") && Arrays.asList("homework", "doubts").contains(x.str("mode"))); }
+    static boolean slow(Act x) { return x.is("make_questions", "video_notes", "mock_test", "clipboard", "friend") || (x.is("exam") && Arrays.asList("whatsapp", "calendar").contains(x.str("action"))) || (x.is("study") && Arrays.asList("homework", "doubts").contains(x.str("mode"))); }
 
     // ---------------------------------------------------------------- the round of questions that's going on
     static Study.Round round;
@@ -150,6 +150,16 @@ final class Learn {
                 paperEnds = System.currentTimeMillis() + paper.items.size() * 60_000L;
                 page("test");
                 return with(say("Your test is on the screen: " + paper.items.size() + " questions, " + paper.items.size() + " minutes. Good luck."), "note", "Don't give answers while it runs.");
+            }
+            case "friend": {
+                if (action.equals("join")) return say(Mate.join(s(a, "code")));
+                if (action.equals("streaks")) { List<in.veyro.core.Room.Friend> l = app.room.friends(); if (!voice) page("friends"); if (l.isEmpty()) return say("You haven't studied with a friend yet. Say \u201cstudy with a friend\u201d to invite one."); List<String> t = new ArrayList<>(); for (in.veyro.core.Room.Friend f : l) t.add((f.name.isEmpty() ? "a friend" : f.name) + ": " + f.streak + (f.streak == 1 ? " day" : " days")); return say("Together: " + Doer.join(t) + "."); }
+                String to = "", who = s(a, "who");
+                for (in.veyro.core.Room.Friend f : app.room.friends()) if (!who.isEmpty() && in.veyro.core.Names.fit(who, f.name) > .75) to = f.code;
+                String t = Mate.start(n(a, "minutes", 25), to);
+                if (voice || !who.isEmpty()) { if (!who.isEmpty()) return with(say(Hands.ready() ? Skills.message(who, t, "whatsapp") : Skills.offer(who, t, "whatsapp", false)), "invitation", t); }
+                Skills.share(t);
+                return with(say("Your round is running. Pick your friend in WhatsApp and send the invitation."), "invitation", t);
             }
             case "class_mode": {
                 String until = s(a, "until");

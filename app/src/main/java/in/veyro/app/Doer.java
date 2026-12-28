@@ -206,7 +206,7 @@ final class Doer {
             }
             case "end_focus": if (!f.status().active) { f.setMode(FocusEngine.CREATIVE); return "Focus is off."; } return "Focus ended after " + FocusEngine.mins(f.stop()) + ".";
             case "extend_focus": f.extend(a.num("minutes", 5)); return FocusEngine.mins(f.status().left) + " to go.";
-            case "study": case "make_questions": case "doubt": case "homework": case "exam": case "study_youtube": case "video_notes": case "mock_test": case "limits": case "clipboard": case "class_mode": return Learn.typed(a);
+            case "study": case "make_questions": case "doubt": case "homework": case "exam": case "study_youtube": case "video_notes": case "mock_test": case "limits": case "clipboard": case "class_mode": case "friend": return Learn.typed(a);
             case "pause_focus": f.pause(); return "Paused.";
             case "resume_focus": f.resume(); return "Back on. " + FocusEngine.mins(f.status().left) + " left.";
             case "skip_break": f.skipBreak(); return "Back to work.";

@@ -30,6 +30,7 @@ public final class Alarms extends BroadcastReceiver {
     static void onFocus(Context c, String event) {
         FocusEngine.Status s = App.get().focus.status();
         Klass.onFocus(c, event);
+        Mate.onFocus(event);
         if (event.equals("completed")) Companion.complete();
         if (event.equals("completed")) show(c, PHASE, 2, "Focus complete", "Well done. " + FocusEngine.mins(App.get().focus.focusedToday()) + " of focus today.");
         else if (event.equals("phase")) show(c, PHASE, 2, s.onBreak() ? "Break time" : "Back to work", s.onBreak() ? "Rest for " + FocusEngine.mins(s.total) + "." : "Round " + s.cycle + " of " + s.cycles + (s.task.isEmpty() ? "" : ": " + s.task));
@@ -74,6 +75,8 @@ public final class Alarms extends BroadcastReceiver {
 
     /** Studying paid off: minutes for reels. */
     static void earned(Context c, int seconds) { show(c, PHASE, 6, "You earned " + FocusEngine.mins(seconds), "You have " + FocusEngine.mins(App.get().limits.bank()) + " for " + Learn.endless() + "."); }
+
+    static void together(Context c, in.veyro.core.Room.Friend f) { show(c, PHASE, 8, "You both did it", (f.name.isEmpty() ? "Your friend" : f.name) + " finished too. " + (f.streak > 1 ? f.streak + " days in a row together." : "That's day one together.")); }
 
     private static void show(Context c, String channel, int id, String title, String text) {
         channels(c);
