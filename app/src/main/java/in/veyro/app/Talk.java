@@ -44,6 +44,8 @@ final class Talk implements Live.Ear {
         void ended(String kind, String why);
         /** Listening along without showing anything yet, because it isn't sure that you called. */
         default boolean unseen() { return false; }
+        /** The conversation goes on somewhere else. */
+        default void left() { }
     }
 
     private static Talk now;
@@ -279,6 +281,7 @@ final class Talk implements Live.Ear {
         Ears e = ears;
         s.level(m.equals("speaking") ? mouth.level() : e != null && talking ? e.level : e != null ? e.level * .35f : 0);
         if (byeAt > 0 && !speaking && t - byeAt > 900 && (t - spoke > 1200 || t - byeAt > 6000)) { end(); return; }
+        if (held != null && live.ready()) { live.picture(held); held = null; }
         if (!speaking && !talking && live.ready()) { String n; synchronized (later) { n = later.poll(); } if (n != null) { live.text(n); touched = t; } }
         if (you.length() > 0 && yesAt > 0 && t > yesAt) { yesAt = 0; settle(you.toString()); }
         if (lost && jobs == 0 && !speaking && !asking && t - touched > 3500) { synchronized (later) { if (later.isEmpty()) { end(); return; } } }
@@ -336,7 +339,7 @@ final class Talk implements Live.Ear {
     private String noted = "";
 
     // ---------------------------------------------------------------- functions
-    private static final Set<String> AT_ONCE = new HashSet<>(java.util.Arrays.asList("stop", "bye", "show", "full_version", "phone_status", "memory", "set", "media", "timer", "alarm", "remind", "task", "focus", "block", "point", "share_screen"));
+    private static final Set<String> AT_ONCE = new HashSet<>(java.util.Arrays.asList("stop", "bye", "show", "full_version", "phone_status", "memory", "set", "media", "timer", "alarm", "remind", "task", "focus", "block", "point", "share_screen", "study", "quiz_answer", "doubt", "homework", "limits", "study_youtube"));
     @Override public void call(final String id, final String name, final Map<String, Object> args) {
         touched = SystemClock.elapsedRealtime();
         stopped = 0;
@@ -433,6 +436,11 @@ final class Talk implements Live.Ear {
     }
     static Map<String, Object> one(String k, Object v) { Map<String, Object> m = new LinkedHashMap<>(); m.put(k, v); return m; }
     /** Something the voice should know, told at the next quiet moment. */
+    /** From Veyro's own pages: what you just tapped there. */
+    void brief(String t) { phone(t); touched = SystemClock.elapsedRealtime(); }
+    private volatile byte[] held;
+    /** A photo from one of our pages, as soon as the line is open. */
+    void see(byte[] jpeg) { held = jpeg; }
     private void phone(String t) { synchronized (later) { later.add("[phone] " + t); while (later.size() > 6) later.poll(); } }
     private void set(final boolean on) { App.MAIN.post(() -> { if (on && jobs == 0) jobsAt = SystemClock.elapsedRealtime(); jobs = Math.max(0, jobs + (on ? 1 : -1)); if (active) refresh(); }); }
 
@@ -501,7 +509,15 @@ final class Talk implements Live.Ear {
                 Job.begin(r);
                 set(true);
                 try { return name.equals("tap") || name.equals("type") || name.equals("scroll") ? seen(Eyes.touch(name, a), null) : pictured(Inbox.live(name, a)); } finally { Job.end(); Job.screen = null; set(false); }
-            default: return one("error", "Veyro can't do that.");
+            default: {
+                if (!Learn.knows(name)) return one("error", "Veyro can't do that.");
+                boolean work = (name.equals("exam") && str(a, "action").equals("whatsapp")) || (name.equals("clipboard") && str(a, "action").equals("paste"));      // these go through other apps
+                if (work) { if (Job.running) throw new Refused("I'm still busy with the last thing."); Job.begin(r); set(true); }
+                Map<String, Object> m;
+                try { m = Learn.run(name, a, true); } finally { if (work) { Job.end(); Job.screen = null; set(false); } }
+                if (name.equals("video_notes")) { final String t = str(m, "title"), n = str(m, "notes"); App.MAIN.post(() -> { if (stage != null) stage.show(t, n); }); }
+                return pictured(m);
+            }
         }
     }
     /** Sends the picture that came with a result on its own way. */

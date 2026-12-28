@@ -54,6 +54,8 @@ public final class Grammar {
         List<Act> out = new ArrayList<>();
         String whole = clean(text);
         if (whole.isEmpty()) { if (!text.trim().isEmpty()) out.add(new Act("reply", "text", "I'm listening.")); return out; }
+        List<Act> study = StudyGrammar.parse(whole);
+        if (study != null) return study;
         Act skill = SkillsGrammar.parse(whole);
         if (skill != null) { out.add(skill); return out; }
         List<Act> focus = FocusGrammar.parse(whole);

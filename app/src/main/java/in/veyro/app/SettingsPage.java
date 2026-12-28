@@ -17,7 +17,8 @@ final class SettingsPage extends MainActivity.Page {
     @Override View build(final MainActivity a) {
         this.a = a;
         drawn = "";
-        LinearLayout l = MainActivity.page(a, "Settings");
+        LinearLayout l = MainActivity.page(a, App.get().name().isEmpty() ? "You" : App.get().name());
+        l.addView(Rows.row(a, R.drawable.ic_memory, Ui.AMBER, "What Veyro remembers", "Reminders, facts, routines", x -> a.open("memory")), Ui.wide(a, 6));
         l.addView(Ui.button(a, "Check that everything works", false, new View.OnClickListener() { @Override public void onClick(View x) { Checkup.open(a); } }), Ui.wide(a, 14));
         steps = Ui.card(a);
         l.addView(steps, Ui.wide(a, 14));

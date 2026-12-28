@@ -284,6 +284,8 @@ final class Skills {
         copy(text);
         return "How about \u201c" + text + "\u201d? I've copied it, so just paste it in the chat.";
     }
+    /** Into WhatsApp, where you pick who gets it. */
+    static void share(String text) { String app = chatApp(); blockedCheck(app); go(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(app)); }
     private static void copy(final String text) { App.MAIN.post(new Runnable() { @Override public void run() { App.get().getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Veyro", text)); } }); }
 
     // ---------------------------------------------------------------- YouTube

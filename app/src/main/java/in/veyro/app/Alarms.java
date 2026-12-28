@@ -29,6 +29,7 @@ public final class Alarms extends BroadcastReceiver {
 
     static void onFocus(Context c, String event) {
         FocusEngine.Status s = App.get().focus.status();
+        if (event.equals("completed")) Companion.complete();
         if (event.equals("completed")) show(c, PHASE, 2, "Focus complete", "Well done. " + FocusEngine.mins(App.get().focus.focusedToday()) + " of focus today.");
         else if (event.equals("phase")) show(c, PHASE, 2, s.onBreak() ? "Break time" : "Back to work", s.onBreak() ? "Rest for " + FocusEngine.mins(s.total) + "." : "Round " + s.cycle + " of " + s.cycles + (s.task.isEmpty() ? "" : ": " + s.task));
         if (!event.equals("tasks")) next(c);
@@ -69,6 +70,9 @@ public final class Alarms extends BroadcastReceiver {
         c.getSystemService(NotificationManager.class).notify(4, new Notification.Builder(c, QUIET).setSmallIcon(R.drawable.ic_cloud).setContentTitle("Veyro").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
                 .setAutoCancel(true).setContentIntent(opens(c, "home")).build());
     }
+
+    /** Studying paid off: minutes for reels. */
+    static void earned(Context c, int seconds) { show(c, PHASE, 6, "You earned " + FocusEngine.mins(seconds), "You have " + FocusEngine.mins(App.get().limits.bank()) + " for " + Learn.endless() + "."); }
 
     private static void show(Context c, String channel, int id, String title, String text) {
         channels(c);

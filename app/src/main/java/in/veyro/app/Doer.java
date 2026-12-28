@@ -205,6 +205,8 @@ final class Doer {
                 return started(c, s);
             }
             case "end_focus": if (!f.status().active) { f.setMode(FocusEngine.CREATIVE); return "Focus is off."; } return "Focus ended after " + FocusEngine.mins(f.stop()) + ".";
+            case "extend_focus": f.extend(a.num("minutes", 5)); return FocusEngine.mins(f.status().left) + " to go.";
+            case "study": case "make_questions": case "doubt": case "homework": case "exam": case "study_youtube": case "video_notes": case "mock_test": case "limits": case "clipboard": return Learn.typed(a);
             case "pause_focus": f.pause(); return "Paused.";
             case "resume_focus": f.resume(); return "Back on. " + FocusEngine.mins(f.status().left) + " left.";
             case "skip_break": f.skipBreak(); return "Back to work.";
@@ -234,18 +236,10 @@ final class Doer {
             case "remove_schedule": return unschedule(f, a.str("which"));
 
             // ---- block list
-            case "block": {
-                String name = a.str("name"), pkg = app.apps.find(name);
-                String site = Grammar.siteUrl(name);
-                if (site != null) f.blockSite(site);
-                String sites = app.prefs.getBoolean("block_sites", false) ? "" : " To block the website too, switch on website blocking in Block.";
-                if (pkg == null && site != null) return cap(name) + " is on your website list." + sites;
-                if (pkg == null) throw new Refused("I couldn't find an app or website called " + name + ".");
-                if (app.apps.untouchable().contains(pkg)) throw new Refused("I never block " + app.apps.name(pkg) + ", so your phone stays usable.");
-                f.blockApp(pkg);
-                return app.apps.name(pkg) + " is blocked during focus." + blockNote(c);
-            }
+            case "block": return Learn.block(a.str("name")) + blockNote(c);
             case "unblock": {
+                String kind = in.veyro.core.Kinds.of(a.str("name"));
+                if (!kind.isEmpty()) { int n = 0; for (String p : Learn.app(kind)) if (f.blockedApps().contains(p)) { f.unblockApp(p); n++; } if (kind.equals(in.veyro.core.Kinds.ALL)) for (String p : f.blockedApps()) { f.unblockApp(p); n++; } if (n == 0) throw new Refused("None of those are on your list."); return cap(kind) + " can stay open again."; }
                 String pkg = app.apps.find(a.str("name")), site = Grammar.siteUrl(a.str("name")), host = site == null ? "" : site.replaceAll("^https?://(?:www\\.)?", "").replaceAll("/.*", "");
                 boolean had = f.blockedSites().contains(host);
                 if (had) f.unblockSite(host);
@@ -288,13 +282,16 @@ final class Doer {
     }
 
     static String started(Context c, FocusEngine.Status s) {
-        String t = s.cycles > 1 ? s.cycles + " rounds of " + FocusEngine.mins(s.total) : FocusEngine.mins(s.total);
-        return (s.strict.equals(FocusEngine.HARD) ? "Hard focus" : "Focus") + " started: " + t + "." + blockNote(c);
+        String t = s.cycles > 1 ? s.cycles + " rounds of " + FocusEngine.mins(s.total) : FocusEngine.mins(s.total), closed = Learn.closed();
+        String say = (s.strict.equals(FocusEngine.HARD) ? "Hard focus" : "Focus") + " started: " + t + ".";
+        if (closed.isEmpty() && App.get().focus.blockedSites().isEmpty()) { Brain.wantsApps(); return say + " What should I close? For example: Instagram and games."; }
+        return say + (closed.isEmpty() ? "" : " Closed: " + closed + ".") + blockNote(c);
     }
-    /** Honest about it when blocking can't work yet. */
+    /** Opens the page for the switch that's still missing, and says what to do there. */
     static String blockNote(Context c) {
         if (App.get().focus.blockedApps().isEmpty()) return "";
-        return Companion.canSeeApps(c) && Companion.canOverlay(c) ? "" : " App blocking still needs two permissions: open Block to allow them.";
+        String n = Permit.open(c);
+        return n.isEmpty() ? "" : " " + n;
     }
 
     private static String torch(Context c, boolean on) {
@@ -329,7 +326,7 @@ final class Doer {
         return "It's " + DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date()) + ", " + new SimpleDateFormat("EEEE d MMMM yyyy", Locale.ENGLISH).format(new Date()) + ". " + String.format(Locale.US, "Battery %d percent%s. %.1f of %.1f GB memory free. %.0f GB storage free.", level, charging ? " and charging" : "", m.availMem / 1e9, m.totalMem / 1e9, s.getAvailableBytes() / 1e9);
     }
 
-    private static String pretty(String hhmm) {
+    static String pretty(String hhmm) {
         java.util.Calendar x = java.util.Calendar.getInstance();
         x.set(java.util.Calendar.HOUR_OF_DAY, Integer.parseInt(hhmm.substring(0, 2)));
         x.set(java.util.Calendar.MINUTE, Integer.parseInt(hhmm.substring(3)));

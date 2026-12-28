@@ -17,10 +17,10 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Veyro's look, in one place. The colours are the PC version's. */
+/** Veyro's look, in one place: the ink of a night sky, and light in the colours of the hours. */
 final class Ui {
     private Ui() {}
-    static final int BG = 0xff0d0d10, CARD = 0xff16161a, RAISED = 0xff212127, LINE = 0xff26262d, TEXT = 0xfff3f1ec, MUTED = 0xffa5a2ab, SKY = 0xff8cc8ff, AMBER = 0xffffc073, GREEN = 0xff8fe3b0, ROSE = 0xffff8f8f, INK = 0xff0b1020, SHEET = 0xff14161e, EDGE = 0x24ffffff;
+    static final int BG = 0xff0a1022, CARD = 0xff141d38, RAISED = 0xff1e2a50, LINE = 0xff1c2747, TEXT = 0xfff4f6fb, MUTED = 0xff9aa8cc, SKY = 0xff7cc4ff, AMBER = 0xffffc46b, GREEN = 0xff8fe3c0, ROSE = 0xffff9fb0, VIOLET = 0xffc9a8ff, PEACH = 0xffffb98c, INK = 0xff0a1022, SHEET = 0xff131c36, EDGE = 0x28a9c4ff;
     /** Anek, by Ek Type: Latin and Devanagari drawn as one family, so English and Hindi sit together. */
     static Typeface BOLD = Typeface.create("sans-serif-medium", Typeface.NORMAL), PLAIN = Typeface.create("sans-serif", Typeface.NORMAL);
     static void fonts(Context c) { try { PLAIN = c.getResources().getFont(R.font.anek); BOLD = c.getResources().getFont(R.font.anek_bold); } catch (RuntimeException ignored) { } }

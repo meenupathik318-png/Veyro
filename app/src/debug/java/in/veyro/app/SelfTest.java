@@ -65,6 +65,10 @@ public final class SelfTest extends Instrumentation {
                 if (t.contains("input_audio")) { heardBytes = t.length(); say = choice("{\"heard\":\"Vero, thoda volume kam karke 30 kar do yaar, please abhi\",\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}}],\"say\":\"30 kar diya.\",\"speak\":\"30 कर दिया.\"}"); }
                 else if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
                 else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
+                else if (t.contains("revision questions")) say = choice("{\"subject\":\"Physics, laws of motion\",\"questions\":[{\"q\":\"Why do you fall forward when a bus stops suddenly?\",\"a\":\"Inertia. Your feet stop with the bus, the rest of you keeps going.\"},{\"q\":\"What does Newton's second law say?\",\"a\":\"Force equals mass times acceleration.\"},{\"q\":\"Give the unit of force.\",\"a\":\"The newton.\"},{\"q\":\"What is momentum?\",\"a\":\"Mass times velocity.\"},{\"q\":\"Why does a gun kick back?\",\"a\":\"The bullet pushes back on the gun with the same force.\"},{\"q\":\"When is momentum conserved?\",\"a\":\"When no outside force acts.\"}]}");
+                else if (t.contains("multiple choice questions")) say = choice("{\"title\":\"Electricity\",\"questions\":[{\"q\":\"What is the unit of resistance?\",\"options\":[\"Volt\",\"Ohm\",\"Ampere\",\"Watt\"],\"right\":1,\"topic\":\"Ohm's law\",\"why\":\"Resistance is voltage divided by current, and one volt per ampere is one ohm.\"},{\"q\":\"A 2 ohm and a 3 ohm resistor are in series. What is the total?\",\"options\":[\"1.2 ohm\",\"6 ohm\",\"5 ohm\",\"1 ohm\"],\"right\":2,\"topic\":\"Series circuits\",\"why\":\"In series, resistances add up.\"},{\"q\":\"Power is\",\"options\":[\"V times I\",\"V over I\",\"I over V\",\"R times I\"],\"right\":0,\"topic\":\"Power\",\"why\":\"P = VI.\"}]}");
+                else if (t.contains("The student's answer")) say = choice(t.contains("body keeps moving") ? "{\"right\":true,\"say\":\"Exactly, that's inertia.\"}" : "{\"right\":false,\"say\":\"The main point is missing.\"}");
+                else if (t.contains("blocked everything on YouTube")) say = choice("{\"study\": " + t.contains("rocket") + "}");
                 else if (t.contains("You are Veyro's hands")) say = choice(hand(t));
                 else if (last.contains("AMRITANSH")) say = choice(PLAN);
                 else if (t.contains("Write the user's next chat message")) { chat = last; say = choice("haan papa, 10 minute mein karta hoon"); }
@@ -253,6 +257,7 @@ public final class SelfTest extends Instrumentation {
             tell("stop the timer"); tell("unblock youtube");
         }
         breath(app);
+        learn(app);
         alive(app);
 
         // the panel may not float: everything happens in Veyro's own screens
@@ -296,6 +301,227 @@ public final class SelfTest extends Instrumentation {
         runOnMainSync(new Runnable() { @Override public void run() { sheet.say(text); } });
         for (int i = 0; i < seconds * 4 && said.isEmpty(); i++) rest(250);
         Sheet.echo = null;
+    }
+    /** A pretend YouTube: a list of results, videos, and the little service that knows titles. */
+    private java.net.ServerSocket tube() throws Exception {
+        final java.net.ServerSocket s = new java.net.ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1"));
+        final String[][] v = {{"aaaaaaaaaa1", "Laws of Motion One Shot | Class 9 Physics", "Physics Wallah"}, {"aaaaaaaaaa2", "BGMI funny gameplay with friends", "Mortal"}, {"aaaaaaaaaa3", "I built a rocket in my garden", "Mark R"}, {"aaaaaaaaaa4", "The truth about my life", "Some Vlogger"}};
+        new Thread() { @Override public void run() {
+            while (true) try (java.net.Socket c = s.accept()) {
+                java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+                String get = in.readLine(), body = "", kind = "text/html";
+                for (String l; (l = in.readLine()) != null && !l.isEmpty(); ) { }
+                if (get == null) continue;
+                if (get.contains("/oembed")) { kind = "application/json"; for (String[] x : v) if (get.contains(x[0])) body = "{\"title\":" + Json.write(x[1]) + ",\"author_name\":" + Json.write(x[2]) + "}"; }
+                else if (get.contains("/results")) {
+                    StringBuilder b = new StringBuilder("<html><head><meta name=viewport content='width=device-width'></head><body style='background:#0f0f0f;color:#fff;font:16px sans-serif;margin:0'><ytm-pivot-bar-renderer>HOME SHORTS</ytm-pivot-bar-renderer>");
+                    for (String[] x : v) b.append("<ytm-video-with-context-renderer style='display:block;padding:12px'><a href='/watch?v=").append(x[0]).append("' style='color:#fff;text-decoration:none'><div style='height:150px;background:#26426e;border-radius:12px'></div><h3>").append(x[1]).append("</h3></a><ytm-badge-and-byline-renderer><span>").append(x[2]).append("</span></ytm-badge-and-byline-renderer></ytm-video-with-context-renderer>");
+                    body = b + "<a id=shorts href='/shorts/x'>s</a></body></html>";
+                } else body = "<html><head><meta name=viewport content='width=device-width'></head><body style='background:#0f0f0f;color:#fff;font:18px sans-serif'><div style='height:210px;background:#345'></div><h2>Playing " + get.replaceAll(".*v=(\\w+).*", "$1") + "</h2></body></html>";
+                byte[] o = body.getBytes("UTF-8");
+                c.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: " + kind + "; charset=utf-8\r\nContent-Length: " + o.length + "\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
+                c.getOutputStream().write(o);
+            } catch (Exception e) { if (s.isClosed()) return; }
+        } }.start();
+        return s;
+    }
+    private void js(final String code) { runOnMainSync(() -> { if (Tube.web() != null) Tube.web().evaluateJavascript(code, null); }); }
+    private static Map<String, Object> with(Object... kv) { Map<String, Object> m = new java.util.LinkedHashMap<>(); for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]); return m; }
+
+    /** Studying: the timer in the orb's place, questions, exams, study YouTube, limits, copy and paste. */
+    private void learn(final App app) throws Exception {
+        log.append("      --- study\n");
+        windows();
+        java.net.ServerSocket s = pretend(200);
+        app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
+        app.keys.put("gemini", "test-key-test-key-test-key");
+        app.prefs.edit().putBoolean("live", false).putBoolean("ready", true).putBoolean("quiz_aloud", false).putInt("orb_y", Ui.dp(app, 26)).putInt("orb_dx", 0).apply();
+        for (String p : app.focus.blockedApps()) try { app.focus.unblockApp(p); } catch (in.veyro.core.Refused ignored) { }
+        for (String p : app.focus.blockedSites()) try { app.focus.unblockSite(p); } catch (in.veyro.core.Refused ignored) { }
+        runOnMainSync(() -> { Companion.shut(); Companion.update(getTargetContext()); });
+        command("input keyevent KEYCODE_HOME");
+        check("the orb is there first", until(8000, () -> Companion.at() != null && !Companion.timer()), "no orb");
+        rest(900);
+        check("studying starts a round, and asks what to close", tell("I want to study").contains("What should I close") && app.focus.status().active && app.focus.status().total == 1500, said);
+        rest(250);
+        runOnMainSync(() -> Companion.shut());
+        check("the timer takes the orb's place", until(5000, () -> Companion.timer()), "no timer");
+        rest(200);
+        for (int i = 0; i < 3; i++) quick("timer-" + i);
+        rest(700);
+        picture("timer");
+        check("a list of names is the answer", tell("chat stand-in and all games").contains("Chat stand-in is closed until this ends") && app.focus.blockedApps().contains("in.veyro.standin"), said);
+        runOnMainSync(() -> Companion.shut());
+        until(4000, () -> Companion.timer());
+        rest(1200);
+        finger(Companion.at());
+        check("a tap opens it", until(3000, () -> Companion.island() != null && Companion.island().open), "closed");
+        rest(500);
+        picture("timer-open");
+        int left = app.focus.status().left;
+        check("five more minutes", finger("+5") && until(3000, () -> app.focus.status().left > left + 250), app.focus.status().left - left);
+        check("pause", finger("Pause") && until(3000, () -> app.focus.status().paused), "runs on");
+        finger("Resume");
+        check("and on", until(3000, () -> !app.focus.status().paused), "still paused");
+        command("am start -n in.veyro.standin/.Chats");
+        check("a closed app is covered", until(12000, () -> Companion.covering.equals("in.veyro.standin")), Companion.covering);
+        rest(800);
+        picture("closed");
+        command("input keyevent KEYCODE_HOME");
+        until(6000, () -> Companion.covering.isEmpty() && Companion.timer());
+        front();
+        page("focus");
+        rest(1500);
+        picture("focus-sun");
+        command("input keyevent KEYCODE_HOME");
+        until(6000, () -> Companion.timer());
+        rest(900);
+        runOnMainSync(() -> { Companion.complete(); app.focus.stop(); });
+        rest(700);
+        quick("timer-done");
+        check("then the orb is back", until(9000, () -> Companion.at() != null && !Companion.timer()), "no orb");
+
+        // questions
+        check("makes questions from a topic", tell("make revision questions about the laws of motion please").length() > 0 | Learn.run("make_questions", with("from", "text", "topic", "laws of motion"), true).toString().contains("Physics, laws of motion") && app.study.questions() == 6, said + app.study.questions());
+        Photo.test = new byte[]{1, 2, 3};
+        check("and from a photo", Learn.run("make_questions", with("from", "photo"), true).toString().contains("I made 6 questions"), said);
+        Photo.test = null;
+        check("homework by one sentence", tell("maths homework page 42 due tomorrow").contains("due tomorrow") && app.study.homework().size() == 1, said);
+        check("a doubt is kept", tell("I have a doubt about why ice floats on water").contains("doubt box") && app.study.doubts(true).size() == 1, said);
+        long day = app.study.today() + 9;
+        Map<String, Object> plan = Learn.run("exam", with("action", "add", "subject", "Chemistry", "date", in.veyro.core.Study.date(day, "yyyy-MM-dd"), "chapters", "Chemical bonding; Acids and bases; Metals; Carbon compounds"), true);
+        check("an exam gets a plan", String.valueOf(plan.get("whole_plan")).contains("Chemistry: Chemical bonding") && String.valueOf(plan.get("whole_plan")).contains("Chemistry exam"), plan);
+        app.study.note("Laws of motion in one shot", "\u2022 A body stays at rest or in uniform motion unless a force acts on it.\n\u2022 F = ma", "x");
+        front();
+        page("home"); picture("home-study");
+        page("study");
+        page("cards"); page("doubts"); page("homework"); page("exams"); page("notes");
+        runOnMainSync(() -> StudyPage.quiz((MainActivity) screen, "", true));
+        rest(700);
+        picture("quiz");
+        check("today's five", Learn.round != null && Learn.round.total == 5 && Learn.round.daily, Learn.round);
+        String first = Learn.round.now().q;
+        check("the answer can be shown", finger("Show the answer"), "no button");
+        rest(500);
+        picture("quiz-answer");
+        check("not yet", finger("Not yet") && until(3000, () -> !Learn.round.now().q.equals(first)), "same question");
+        for (int i = 0; i < 8 && Learn.round.now() != null; i++) { finger("Show the answer"); rest(350); finger("I knew it"); rest(450); }
+        check("missed ones come back, then it's done", Learn.round.now() == null && app.study.dailyDone() && Learn.round.missed() == 1, Learn.round.done());
+        picture("quiz-done");
+        check("the voice gets one question after the other", Learn.run("study", with("mode", "quiz"), true).containsKey("correct_answer") && Learn.run("quiz_answer", with("right", true), true).containsKey("question"), "none");
+        Learn.run("mock_test", with("topic", "electricity"), true);
+        until(4000, () -> Learn.paper != null);
+        rest(1500);
+        picture("test");
+        check("a test can be handed in", finger("Ohm") && finger("5 ohm"), "no options");
+        rest(300);
+        runOnMainSync(() -> { android.view.View r = screen.getWindow().getDecorView(); android.widget.ScrollView v = scroll(r); if (v != null) v.fullScroll(android.view.View.FOCUS_DOWN); });
+        rest(700);
+        check("with one left open it asks", finger("Hand it in"), "no button");
+        rest(600);
+        finger("Hand it in");
+        rest(1200);
+        picture("test-done");
+        check("and it's marked", Learn.paper.score() == 2 && Learn.paper.weak().toString().equals("[Power]"), Learn.paper.score() + " " + Learn.paper.weak());
+
+        // the calendar
+        try {
+            android.net.Uri mine = android.provider.CalendarContract.Calendars.CONTENT_URI.buildUpon().appendQueryParameter(android.provider.CalendarContract.CALLER_IS_SYNCADAPTER, "true").appendQueryParameter("account_name", "test").appendQueryParameter("account_type", "LOCAL").build();
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("account_name", "test"); v.put("account_type", "LOCAL"); v.put("name", "Test"); v.put("calendar_displayName", "Test calendar"); v.put("calendar_color", 0xff3366ff); v.put("calendar_access_level", 700); v.put("ownerAccount", "test"); v.put("visible", 1); v.put("sync_events", 1);
+            app.getContentResolver().insert(mine, v);
+            String t = Planner.calendar();
+            int n = 0;
+            for (int k = 0; k < 2; k++) { if (k == 1) t = Planner.calendar(); try (android.database.Cursor c = app.getContentResolver().query(android.provider.CalendarContract.Events.CONTENT_URI, new String[]{"title"}, "deleted=0 AND title LIKE '%Chem%'", null, null)) { n = c.getCount(); } }
+            check("the plan goes into the calendar, once", t.contains("Test calendar") && n == app.study.plan().size() + 1, t + " " + n);
+        } catch (RuntimeException e) { check("the plan goes into the calendar, once", false, e); }
+
+        // study YouTube
+        if (android.webkit.WebView.getCurrentWebViewPackage() != null) {
+            java.net.ServerSocket y = tube();
+            Tube.base = "http://127.0.0.1:" + y.getLocalPort(); Tube.about = Tube.base + "/oembed?url=";
+            app.prefs.edit().putBoolean("yt_app", false).apply();
+            tell("study youtube");
+            check("study YouTube opens", until(8000, () -> Tube.state().contains("start")), Tube.state());
+            rest(900);
+            picture("tube-start");
+            runOnMainSync(() -> Tube.search("laws of motion"));
+            check("shows results", until(15000, () -> Tube.state().contains("results")), Tube.state());
+            rest(2600);
+            picture("tube-results");
+            final String[] shown = {""};
+            runOnMainSync(() -> Tube.web().evaluateJavascript("[].map.call(document.querySelectorAll('ytm-video-with-context-renderer'),function(e){return getComputedStyle(e).display}).join()+' '+getComputedStyle(document.querySelector('ytm-pivot-bar-renderer')).display", r -> shown[0] = r));
+            rest(700);
+            check("games are taken out, and so is YouTube's own menu", shown[0].contains("block,none,block,block none"), shown[0]);
+            js("document.querySelector('a[href*=aaaaaaaaaa1]').click()");
+            check("a lesson plays", until(12000, () -> Tube.state().contains("watch aaaaaaaaaa1") && !Tube.state().contains("checking")), Tube.state());
+            rest(900);
+            picture("tube-watch");
+            runOnMainSync(() -> screen.getClass());
+            command("input keyevent KEYCODE_BACK");
+            until(9000, () -> Tube.state().contains("results"));
+            rest(1500);
+            js("document.querySelector('a[href*=aaaaaaaaaa4]').click()");
+            check("a vlog doesn't", until(15000, () -> Tube.state().contains("isn't for studying")) && Tube.state().contains("results"), Tube.state());
+            rest(700);
+            picture("tube-no");
+            check("unless you say so", tell("Some Vlogger is a study channel").contains("study channel") && until(9000, () -> Tube.state().contains("watch aaaaaaaaaa4")), said + " " + Tube.state());
+            command("input keyevent KEYCODE_BACK");
+            until(9000, () -> Tube.state().contains("results"));
+            rest(1200);
+            js("document.querySelector('a[href*=aaaaaaaaaa3]').click()");
+            check("the AI decides what the words don't", until(15000, () -> Tube.state().contains("watch aaaaaaaaaa3") && !Tube.state().contains("checking")), Tube.state());
+            js("location.href='/shorts/x'");
+            check("no Shorts", until(9000, () -> Tube.state().contains("no Shorts")), Tube.state());
+            y.close();
+            Tube.base = "https://m.youtube.com"; Tube.about = "https://www.youtube.com/oembed?format=json&url=";
+            command("input keyevent KEYCODE_HOME");
+            rest(600);
+        } else log.append("      no web view here, so no study YouTube\n");
+
+        // limits
+        check("reels have to be earned", tell("earn my reels").contains("25 minutes of study") && app.limits.earns(), said);
+        if (app.apps.all().containsKey(Skills.YT) && !Hands.ready()) {
+            command("input keyevent KEYCODE_HOME");
+            rest(800);
+            getTargetContext().startActivity(getTargetContext().getPackageManager().getLaunchIntentForPackage(Skills.YT).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            check("nothing earned, nothing opens", until(15000, () -> Companion.covering.equals(Skills.YT)), Companion.covering);
+            rest(900);
+            picture("earn");
+            app.limits.studied(1500);
+            check("after studying it does", until(8000, () -> Companion.covering.isEmpty()), Companion.covering);
+            command("am force-stop " + Skills.YT);
+        }
+        tell("turn off earning reels");
+        check("sleep", tell("sleep mode from 10:30 pm to 6 am").contains("stay closed") && app.limits.sleepFrom().equals("22:30"), said);
+        tell("turn off sleep mode");
+
+        // copy and paste
+        check("a note is written", Learn.run("clipboard", with("action", "paste", "text", "Buy a compass and graph paper", "into", "notes"), true).toString().contains("It's in"), said);
+        rest(1500);
+        picture("note");
+        if (Hands.ready()) {
+            command("am start -S -n in.veyro.standin/.Chats --es chat Papa");
+            rest(2500);
+            Hands.Item box = null;
+            for (Hands.Item i : Hands.look().items) if (i.type) box = i;
+            if (box != null) Hands.tap(box);
+            rest(900);
+            String t = "";
+            try { t = String.valueOf(Learn.run("clipboard", with("action", "paste", "text", "from the clipboard"), true)); } catch (in.veyro.core.Refused e) { t = e.getMessage(); }
+            check("pastes into the box that's open", Hands.look().lines().contains("from the clipboard"), t + " " + Hands.look().lines());
+            command("input keyevent KEYCODE_HOME");
+        }
+        s.close();
+        runOnMainSync(() -> { Companion.shut(); Companion.update(getTargetContext()); });
+        for (String p : app.focus.blockedApps()) try { app.focus.unblockApp(p); } catch (in.veyro.core.Refused ignored) { }
+        log.append("      --- study done\n");
+    }
+    private static android.widget.ScrollView scroll(android.view.View v) { if (v instanceof android.widget.ScrollView && v.isShown()) return (android.widget.ScrollView) v; if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) { android.widget.ScrollView s = scroll(((android.view.ViewGroup) v).getChildAt(i)); if (s != null) return s; } return null; }
+    /** Without waiting for things to settle: for what moves. */
+    private void quick(String name) throws Exception {
+        Bitmap b = getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES).takeScreenshot();
+        if (b != null) try (FileOutputStream o = new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null), name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 90, o); }
     }
     /** Every kind of step, on a page whose every pixel is known. */
     private void browser() throws Exception {
@@ -660,9 +886,13 @@ public final class SelfTest extends Instrumentation {
             check("doesn't start twice", results.toString().contains("already under way"), results);
             check("leaves out codes", !(results + "" + notes).contains("482913") && !(results + "" + notes).contains("SBK-BANK"), results + " " + notes);
             check("and chats without a number on them", !(results + "" + notes).contains("Amit Test"), results + " " + notes);
-            check("asks once for all replies", until(30000, () -> Talk.on() != null && Talk.on().asking()), results + " " + notes);
+            check("shows the first reply", until(30000, () -> Talk.on() != null && Talk.on().asking()) && notes.toString().contains("Send this to Papa") && notes.toString().contains("1 of 2") | results.toString().contains("1 of 2"), results + " " + notes);
             picture("live-7-replies");
-            check("the button sends them", finger("Send all 2"), "no button");
+            check("the button sends it", finger("Send"), "no button");
+            check("then comes the next one by itself", until(20000, () -> (results + "" + notes).contains("Send this to Rahul Test") && Talk.on() != null && Talk.on().asking()), results + " " + notes);
+            picture("live-7-second");
+            until(6000, () -> !Talk.on().speaking());
+            fake.line.heard("haan "); fake.line.heard("bhej do");
             check("both went out", until(40000, () -> (results + "" + notes).contains("\"sent\":[\"Papa\",\"Rahul Test\"]") || notes.toString().contains("\\\"sent\\\"") || notes.toString().contains("sent")), results + " " + notes);
             log.append("      replies: ").append(results).append(' ').append(notes).append('\n');
         }
@@ -889,7 +1119,7 @@ tell(BIG);
 
     @Override public void onStart() {
         Thread dog = new Thread() { @Override public void run() {                          // says where it hangs, instead of hanging
-            SystemClock.sleep(15 * 60_000);
+            SystemClock.sleep(19 * 60_000);
             failed++;
             log.append("TOOK TOO LONG\n");
             for (Map.Entry<Thread, StackTraceElement[]> t : Thread.getAllStackTraces().entrySet()) { log.append(t.getKey().getName()).append('\n'); int n = 0; for (StackTraceElement e : t.getValue()) if (n++ < 14) log.append("    ").append(e).append('\n'); }
@@ -986,6 +1216,7 @@ tell(BIG);
         page("memory");
 
         hands(app);
+        learn(app);
         big(app);
         alive(app);
         real(app);
@@ -995,7 +1226,7 @@ tell(BIG);
         String victim = null;
         for (String p : app.apps.all().keySet()) if (!app.apps.untouchable().contains(p) && !p.contains("google.android.gms") && getTargetContext().getPackageManager().getLaunchIntentForPackage(p) != null && (victim == null || p.contains("deskclock") || p.contains("calendar"))) victim = p;
         check("permissions given for the test", Companion.canSeeApps(getTargetContext()) && Companion.canOverlay(getTargetContext()), "no");
-        check("block by name", tell("block " + app.apps.name(victim)).contains("blocked during focus"), said);
+        check("block by name", tell("block " + app.apps.name(victim)).contains("closed during focus"), said);
         check("start hard", tell("start a 30 minute hard focus").contains("Hard focus"), said);
         check("hard can't be stopped", !tell("stop the timer").isEmpty() && !fine && app.focus.status().active, said);
         check("hard can't be unblocked", !tell("unblock " + app.apps.name(victim)).isEmpty() && !fine, said);

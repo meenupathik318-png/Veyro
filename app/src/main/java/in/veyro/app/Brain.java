@@ -24,6 +24,16 @@ final class Brain {
     private static long until;
     private static int turn;
 
+    private static long apps;
+    /** It just asked which apps to close, so a bare list of names is the answer. */
+    static void wantsApps() { apps = System.currentTimeMillis() + 60_000; }
+    private static boolean onlyApps(String t) {
+        if (t.split("\\s+").length > 14) return false;
+        List<String> l = in.veyro.core.Kinds.parts(t.replaceFirst("(?i)^(?:please )?(?:close|block|just|only)\\s+", ""));
+        int known = 0;
+        for (String p : l) if (!in.veyro.core.Kinds.of(p).isEmpty() || App.get().apps.find(p) != null) known++;
+        return known > 0 && known * 2 >= l.size();
+    }
     static Boolean yesNo(String t) { t = t.trim(); return YES.matcher(t).matches() ? Boolean.TRUE : NO.matcher(t).matches() ? Boolean.FALSE : null; }
     static boolean isStop(String t) { return STOP.matcher(t.trim()).matches(); }
 
@@ -64,6 +74,8 @@ final class Brain {
             if (yes != null) { pending = null; if (yes) run(from, text, p, "", true, screen); else end(text, "Okay, cancelled.", true, screen); return; }
         }
         pending = null;
+        if (System.currentTimeMillis() < apps && onlyApps(text)) { apps = 0; run(from, text, Collections.singletonList(new Act("block", "name", text)), "", true, screen); return; }
+        apps = 0;
         final List<Act> acts;
         try { acts = a.mind.read(text); } catch (Refused e) { end(text, e.getMessage(), false, screen); return; }
         boolean chat = acts.isEmpty() || (acts.size() == 1 && acts.get(0).is("reply") && !acts.get(0).str("text").startsWith("Okay, I won"));
@@ -122,6 +134,7 @@ final class Brain {
         if (!VeyroAccess.front.isEmpty()) b.append("\nApp on the screen: ").append(a.apps.name(VeyroAccess.front));
         if (!live) b.append(Hands.ready() ? "\nYour hands and eyes are on: you can work inside other apps." : "\nYou can't tap inside other apps. do_on_phone and watch_shorts work on websites in your own browser, so use do_on_phone for anything a website can do. send_text opens the chat with the message typed, and the user presses send. reply_chat reads the chat that's open on the screen." + (VeyroAccess.declared(a) ? " The user can switch your hands on in Settings." : "") + (Assistant.on() ? "" : " To see the screen without a popup, you have to be the phone's assistant app, chosen in Settings."));
         if (Web.on() && live) b.append("\nYour own browser is open, with ").append(Web.host()).append(" on it."); else if (Web.on()) b.append("\nYour own browser is open. click_on, type_text, scroll and describe_screen work on its page.");
+        b.append(Learn.context());
         b.append("\nTheir own online shop is Treatflix, at treatflix.in. Speech recognition may write it as Tweetflix.");
         if (a.video().length() > 0) b.append("\nThe user shared a YouTube video with you.");
         if (a.pc.pc() != null) b.append("\nTheir PC is paired.");
@@ -135,7 +148,7 @@ final class Brain {
             || (x.is("lock_pc", "find_website") && Hands.ready()) || (x.is("send_text") && !x.str("app").equals("sms")) || x.is("play_youtube") || (x.is("phone_key") && Hands.ready()) || (x.is("phone_key") && Web.on()); }
     /** The screen can be looked at without Android's popup. */
     private static boolean sees() { return Hands.able() || (Assistant.on() && (Overlay.allowed(App.get()) || !MainActivity.visible)); }
-    private static boolean slow(Act x) { return x.is("on_pc", "summarise_video", "ask_video", "find_in_video") || hands(x) || (looks(x) && sees()); }
+    private static boolean slow(Act x) { return Learn.slow(x) || x.is("on_pc", "summarise_video", "ask_video", "find_in_video") || hands(x) || (looks(x) && sees()); }
 
     /** The PC's words for things that are different on a phone, and routines written out, so their steps can use the hands too. */
     private static List<Act> plain(List<Act> acts, int depth) {
@@ -236,6 +249,7 @@ final class Brain {
     private static void finish(String text, List<Act> acts, String say, List<String> said, boolean ok, Screen screen) {
         String reply = !say.isEmpty() && !Persona.resultIsAnswer(acts) ? say : String.join(" ", said);
         if (ok && !say.isEmpty() && reply.equals(say)) for (Act x : acts) if (x.is("start_focus", "start_pomodoro", "block")) reply += Doer.blockNote(App.get());
+        if (ok && apps > System.currentTimeMillis()) screen.ask();                         // "What should I close?"
         String learned = App.get().mind.learned;
         end(text, learned == null ? reply.isEmpty() ? "Done." : reply : reply + " " + learned, ok, screen);
     }
@@ -251,6 +265,7 @@ final class Brain {
         if (looks(x)) { String r = Skills.describe(question(x, text)); if (r != null) return r; App.MAIN.post(new Runnable() { @Override public void run() { LookActivity.start(App.get(), question(x, text)); } }); return "Allow it once, and I'll look."; }
         switch (x.tool) {
             case "on_pc": return a.pc.command(x.str("command"));
+            case "make_questions": case "video_notes": case "mock_test": case "clipboard": case "exam": case "study": return Learn.typed(x);
             case "send_text": return !Skills.hasChat() ? Doer.run(a, x) : Hands.ready() ? Skills.message(x.str("who"), x.str("text"), x.str("app")) : Skills.offer(x.str("who"), x.str("text"), x.str("app"), more);
             case "unread_messages": return Inbox.tell(x.str("app"));
             case "answer_unread": return Inbox.answerAll(x.str("app"), x.str("hint"));

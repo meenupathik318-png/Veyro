@@ -23,6 +23,7 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import in.veyro.core.FocusEngine;
+import in.veyro.core.Limits;
 
 /**
  * Veyro outside its own app: the orb over other apps and the bar it turns into, the wake word, the focus timer and the cover over blocked apps. It runs only while
@@ -36,7 +37,8 @@ public final class Companion extends Service implements Sheet.Host {
     private TextView words;                                                               // the subtitles
     private WindowManager.LayoutParams bubbleAt, sheetAt, wordsAt;
     private OrbView orb;
-    private TextView time;
+    private Island island;
+    private WindowManager.LayoutParams islandAt;
     private Sheet sheet;
     private Wake wake;
     private String front = "";
@@ -60,14 +62,14 @@ public final class Companion extends Service implements Sheet.Host {
     static void shut() { if (me != null) me.close(); }
     static Sheet sheet() { return me == null ? null : me.sheet; }
     /** The middle of the orb on the screen, null when it isn't there. */
-    static int[] at() { View v = me == null ? null : me.sheet != null ? me.sheet.orb : me.bubble != null ? me.orb : null; if (v == null || !v.isAttachedToWindow()) return null; int[] p = new int[2]; v.getLocationOnScreen(p); p[0] += v.getWidth() / 2; p[1] += v.getHeight() / 2; return p; }
+    static int[] at() { View v = me == null ? null : me.sheet != null ? me.sheet.orb : me.island != null ? me.island : me.bubble != null ? me.orb : null; if (v == null || !v.isAttachedToWindow()) return null; int[] p = new int[2]; v.getLocationOnScreen(p); p[0] += v.getWidth() / 2; p[1] += v.getHeight() / 2; return p; }
 
     /** Start, refresh or stop, whichever fits now. */
     static void update(Context c) {
         App a = App.get();
         SiteGuard.update(c);
         FocusEngine.Status s = a.focus.status();
-        boolean wanted = s.active || (s.blocking && (!a.focus.blockedApps().isEmpty() || a.prefs.getBoolean("block_sites", false))) || (a.ready() && canOverlay(c)) || open() || waiting != null || Talk.busy();
+        boolean wanted = s.active || (a.limits.any() && canSeeApps(c)) || (s.blocking && (!a.focus.blockedApps().isEmpty() || a.prefs.getBoolean("block_sites", false))) || (a.ready() && canOverlay(c)) || open() || waiting != null || Talk.busy();
         Intent i = new Intent(c, Companion.class);
         try { if (wanted) c.startForegroundService(i); else c.stopService(i); }
         catch (RuntimeException e) { android.util.Log.w("Veyro", "Service couldn't start now", e); }           // Android refused a background start; the alarm still rings
@@ -105,7 +107,7 @@ public final class Companion extends Service implements Sheet.Host {
     }
 
     /** Something of ours that Android counts as being on the screen: one of our pages, the assistant, or the floating orb itself once it's been up for a moment. */
-    private boolean seen() { return MainActivity.visible || TalkActivity.visible || Web.front || Assistant.on() || ((bubble != null || sheet != null) && !hidden && android.os.SystemClock.uptimeMillis() - shownAt > 250); }
+    private boolean seen() { return MainActivity.visible || TalkActivity.visible || Web.front || Assistant.on() || ((bubble != null || sheet != null || island != null) && !hidden && android.os.SystemClock.uptimeMillis() - shownAt > 250); }
     /**
      * Android gives the microphone only to a service that's started while something of ours is on the screen, and lets it keep it from then on. After Android has
      * restarted Veyro in the background there's nothing on the screen yet: so first the orb comes up, then the service asks again.
@@ -135,7 +137,7 @@ public final class Companion extends Service implements Sheet.Host {
                     android.app.PendingIntent.getForegroundService(this, on ? 21 : 20, new Intent(this, Companion.class).setAction(on ? "end" : "talk"), android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT)).build());
         }
         if (Talk.busy() && !s.active) return b.setContentTitle("Talking with you").setContentText("Tap End to stop.").setShowWhen(false).build();
-        if (!s.active) return b.setContentTitle(s.blocking ? "Productivity mode is on" : "Veyro is ready").setContentText(s.blocking ? "Your blocked apps stay closed." : App.get().wakes() ? "Say \u201cVeyro\u201d, or tap the orb." : "Tap the orb to talk.").setShowWhen(false).build();
+        if (!s.active) return b.setContentTitle(s.blocking ? "Productive mode is on" : "Veyro is ready").setContentText(s.blocking ? "Your blocked apps stay closed." : App.get().wakes() ? "Say \u201cVeyro\u201d, or tap the orb." : "Tap the orb to talk.").setShowWhen(false).build();
         String title = s.paused ? "Paused" : s.onBreak() ? "Break" : s.strict.equals(FocusEngine.HARD) ? "Hard focus" : "Focus";
         b.setContentTitle(title + (s.cycles > 1 ? ", round " + s.cycle + " of " + s.cycles : "")).setContentText(s.task.isEmpty() ? "Tap to open" : s.task);
         if (s.paused) b.setShowWhen(false).setContentText(clock(s.left) + " left");
@@ -152,7 +154,8 @@ public final class Companion extends Service implements Sheet.Host {
             FocusEngine.Status s = App.get().focus.status();
             if (++seconds % 30 == 0 && s.active) App.get().pc.soon(false);
             if (sheet != null && sheet.idleFor() > (App.get().ready() ? 12_000 : 45_000)) close();
-            if (screenOn && (s.active || s.blocking || sheet != null)) App.MAIN.postDelayed(this, 1000); else ticking = false;
+            boolean limits = App.get().limits.any() && canSeeApps(Companion.this);
+            if (screenOn && (s.active || s.blocking || sheet != null || limits)) App.MAIN.postDelayed(this, s.active || sheet != null || (limits && endless) ? 1000 : 2000); else ticking = false;
         }
     };
     private final BroadcastReceiver screen = new BroadcastReceiver() {
@@ -165,18 +168,36 @@ public final class Companion extends Service implements Sheet.Host {
         }
     };
 
+    private boolean endless;                                                               // an app without an end is open right now
+    private int spent;
+    private long counted;
+    private static java.util.List<String> reels; private static long reelsAt;
+    private static boolean endless(String app) { if (reels == null || System.currentTimeMillis() - reelsAt > 60_000) { reels = Learn.app(in.veyro.core.Kinds.REELS); reelsAt = System.currentTimeMillis(); } return reels.contains(app); }
+
     private void refresh() {
         App a = App.get();
         a.focus.tick();
         FocusEngine.Status s = a.focus.status();
-        boolean seen = canSeeApps(this);
-        if (seen && s.blocking) { if (VeyroAccess.on != null) { if (!VeyroAccess.front.isEmpty()) front = VeyroAccess.front; } else look(); }
-        boolean block = seen && s.blocking && a.focus.blockedApps().contains(front) && !a.apps.untouchable().contains(front);
-        if (canOverlay(this)) { cover(block, s); bubble(a.ready() || s.active, s); } else { cover(false, s); bubble(false, s); }
-        if (block && !canOverlay(this)) home();
+        boolean limits = a.limits.any(), seen = canSeeApps(this);
+        if (seen && (s.blocking || limits)) { if (VeyroAccess.on != null) { if (!VeyroAccess.front.isEmpty()) front = VeyroAccess.front; } else look(); }
+        boolean mine = a.apps.untouchable().contains(front), block = seen && s.blocking && a.focus.blockedApps().contains(front) && !mine;
+        if (block && front.equals(Skills.YT) && Tube.guards()) block = false;               // only study videos there: Tube watches it
+        // outside focus: minutes for reels, and sleep
+        int rule = Limits.FREE;
+        endless = seen && limits && !mine && endless(front) && (VeyroAccess.on == null || Tube.reels(front));
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (seen && limits && !mine && endless(front)) rule = a.limits.check();
+        if (rule == Limits.EARN && s.onBreak()) rule = Limits.FREE;
+        if (rule != Limits.FREE && rule != Limits.NIGHT && VeyroAccess.on != null && !endless) rule = Limits.FREE;      // chatting in the same app is fine
+        if (endless && rule == Limits.FREE && screenOn && cover == null) { if (counted > 0) spent += (int) Math.min(3000, now - counted); counted = now; if (spent >= 5000) { a.limits.used(spent / 1000); spent %= 1000; } } else { counted = 0; if (spent >= 1000) { a.limits.used(spent / 1000); spent = 0; } }
+        if (endless && rule == Limits.FREE) { int left = a.limits.left(); if (left > 0 && left <= 60 && !warned) { warned = true; android.widget.Toast.makeText(this, "One more minute of " + a.apps.name(front) + ".", android.widget.Toast.LENGTH_LONG).show(); } else if (left > 60) warned = false; }
+        if (canOverlay(this)) { cover(block || rule != Limits.FREE, block ? Limits.FREE : rule, s); island(s); bubble(a.ready() && !s.active && island == null); } else { cover(false, 0, s); bubble(false); if (island != null) { Overlay.remove(island); island = null; } }
+        if ((block || rule != Limits.FREE) && !canOverlay(this)) home();
+        if (seen && front.equals(Skills.YT) && Tube.guards()) Tube.watch(this);
     }
+    private boolean warned;
     /** Told at once by the accessibility service, instead of within a second. */
-    static void fronted(String app) { if (me != null && App.get().focus.status().blocking) me.refresh(); }
+    static void fronted(String app) { if (me != null && (App.get().focus.status().blocking || App.get().limits.any())) me.refresh(); }
 
     /** Which app came to the front last. */
     private void look() {
@@ -254,7 +275,8 @@ public final class Companion extends Service implements Sheet.Host {
     private boolean low() { return App.get().prefs.getInt("orb_y", 0) > screenH() * .52f && (sheet == null || !sheet.typing()); }
     @Override public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
-        if (bubble != null) { Overlay.remove(bubble); bubble = null; refresh(); }          // it may have been outside the turned screen
+        if (bubble != null) { Overlay.remove(bubble); bubble = null; refresh(); }
+        if (island != null) { Overlay.remove(island); island = null; refresh(); }          // it may have been outside the turned screen
         if (sheet != null) { sheet.arrange(low()); place(); }
     }
     private void showSheet() {
@@ -379,6 +401,7 @@ public final class Companion extends Service implements Sheet.Host {
         if (me == null) return;
         int f = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         if (me.sheet != null) { me.sheetAt.flags = on ? me.sheetAt.flags | f : me.sheetAt.flags & ~f; Overlay.update(me.sheet, me.sheetAt); }
+        if (me.island != null) { me.islandAt.flags = on ? me.islandAt.flags | f : me.islandAt.flags & ~f; Overlay.update(me.island, me.islandAt); }
         if (me.bubble != null) { me.bubbleAt.flags = on ? me.bubbleAt.flags | f : me.bubbleAt.flags & ~f; Overlay.update(me.bubble, me.bubbleAt); }
     } }); }
     /** Worker thread: out of the picture while the screen is photographed. Not in a conversation, where the bar would keep blinking. */
@@ -389,6 +412,7 @@ public final class Companion extends Service implements Sheet.Host {
         if (me.words != null) me.words.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
         if (me.sheet != null) me.sheet.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
         if (me.bubble != null) me.bubble.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+        if (me.island != null) me.island.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
     } }); }
     private static void set(final Runnable r) {
         final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
@@ -397,38 +421,108 @@ public final class Companion extends Service implements Sheet.Host {
     }
 
     // ---------------------------------------------------------------- the cover over a blocked app
-    private void cover(boolean on, FocusEngine.Status s) {
-        if (!on || !covering.equals(front)) { if (cover != null) { Overlay.remove(cover); cover = null; } covering = ""; }
+    private int why = -1;
+    private void cover(boolean on, int rule, FocusEngine.Status s) {
+        if (!on || !covering.equals(front) || why != rule) { if (cover != null) { Overlay.remove(cover); cover = null; } covering = ""; }
         if (!on || cover != null) return;
+        why = rule;
+        final App a = App.get();
+        String app = a.apps.name(front), head, note, yes;
+        Runnable go = null;
+        View.OnClickListener more = null;
+        if (rule == Limits.NIGHT) { head = "It's sleep time"; note = app + " opens again at " + Doer.pretty(a.limits.sleepTo()) + ". The reels will still be there."; yes = "Good night"; }
+        else if (rule == Limits.EARN) { head = "Earn it first"; note = "25 minutes of study give you 5 minutes of " + app + "."; yes = "Start 25 minutes"; go = () -> { try { a.focus.start(25, null, null); } catch (in.veyro.core.Refused ignored) { } }; }
+        else if (rule == Limits.SPENT) { head = "That's all for today"; note = "Your " + a.limits.daily() + " minutes of reels are used up."; yes = "Close"; more = v -> { if (a.limits.more()) cover(false, 0, null); else ((TextView) v).setText("That was already the second time today"); }; }
+        else { head = app + " is closed"; note = (s.active ? FocusEngine.mins(s.left) + " of focus left." : "Productive mode is on.") + (s.task.isEmpty() ? "" : "\nYou're working on: " + s.task); yes = "Back to work"; if (front.equals(Skills.YT)) more = v -> { leave(); Tube.search(""); }; }
+        android.widget.FrameLayout f = new android.widget.FrameLayout(this);
+        SkyView sky = new SkyView(this);
+        sky.show(330, 190, rule == Limits.NIGHT ? 0 : -1);
+        f.addView(sky, new android.widget.FrameLayout.LayoutParams(-1, -1));
         LinearLayout l = Ui.column(this);
-        l.setGravity(Gravity.CENTER);
-        l.setBackgroundColor(Ui.BG);
-        l.setPadding(Ui.dp(this, 32), Ui.dp(this, 48), Ui.dp(this, 32), Ui.dp(this, 48));
-        OrbView o = new OrbView(this);
-        l.addView(o, new LinearLayout.LayoutParams(Ui.dp(this, 190), Ui.dp(this, 190)));
-        TextView t = Ui.text(this, App.get().apps.name(front) + " is blocked", 28, Ui.TEXT, true);
+        l.setGravity(Gravity.CENTER_HORIZONTAL);
+        l.setPadding(Ui.dp(this, 28), Ui.dp(this, 96), Ui.dp(this, 28), Ui.dp(this, 48));
+        l.addView(new OrbView(this), new LinearLayout.LayoutParams(Ui.dp(this, 210), Ui.dp(this, 210)));
+        TextView t = Ui.text(this, head, 30, Ui.TEXT, true);
         t.setGravity(Gravity.CENTER);
-        l.addView(t, Ui.wide(this, 12));
-        TextView d = Ui.text(this, (s.active ? FocusEngine.mins(s.left) + " of focus left." : "Productivity mode is on.") + (s.task.isEmpty() ? "" : "\nYou're working on: " + s.task), 17, Ui.MUTED, false);
+        l.addView(t, Ui.wide(this, 84));
+        TextView d = Ui.text(this, note, 17, 0xffc9d3ee, false);
         d.setGravity(Gravity.CENTER);
-        l.addView(d, Ui.wide(this, 8));
-        l.addView(Ui.button(this, "Back to work", true, new View.OnClickListener() { @Override public void onClick(View v) { front = ""; VeyroAccess.front = ""; home(); cover(false, null); } }), Ui.wide(this, 32));
+        l.addView(d, Ui.wide(this, 10));
+        View gap = new View(this);
+        l.addView(gap, new LinearLayout.LayoutParams(1, 0, 1));
+        final Runnable then = go;
+        l.addView(Ui.button(this, yes, true, v -> { leave(); if (then != null) then.run(); }), Ui.wide(this, 24));
+        if (more != null) l.addView(Ui.button(this, rule == Limits.SPENT ? "5 more minutes" : "Study YouTube instead", false, more), Ui.wide(this, 10));
+        f.addView(l, new android.widget.FrameLayout.LayoutParams(-1, -1));
         WindowManager.LayoutParams p = Overlay.params(-1, -1, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         Overlay.edges(p);
-        if (!Overlay.add(l, p)) return;
-        cover = l;
+        if (!Overlay.add(f, p)) return;
+        cover = f;
         covering = front;
         Doer.media(this, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE);                      // no sound from behind the cover
     }
+    private void leave() { front = ""; VeyroAccess.front = ""; home(); cover(false, 0, null); }
 
-    // ---------------------------------------------------------------- the floating orb, with the time during focus
-    private void bubble(boolean on, FocusEngine.Status s) {
+    // ---------------------------------------------------------------- the focus timer, in the orb's place
+    private void island(FocusEngine.Status s) {
+        boolean room = !MainActivity.visible && !TalkActivity.visible && !Web.front && cover == null && sheet == null;
+        if (island != null && !s.active && !island.leaving && room) { island.leave(finished); finished = false; return; }
+        if (!room || (!s.active && (island == null || !island.leaving))) { if (island != null) { Overlay.remove(island); island = null; } if (!s.active) finished = false; return; }
+        if (island != null) { if (!island.leaving) island.tick(); return; }
+        if (!s.active) return;
+        final int w = Ui.dp(this, Island.WIDE), h = Ui.dp(this, Island.HIGH), dx = App.get().prefs.getInt("orb_dx", 0), half = screenW() / 2 - w / 2;
+        final Island n = new Island(this, new Island.Host() {
+            @Override public void talk() { listen(); }
+            @Override public void gone() { if (island != null) { Overlay.remove(island); island = null; } if (me != null) refresh(); }
+            @Override public void place(boolean open) {
+                if (island == null) return;
+                islandAt.width = open ? Math.min(screenW() - Ui.dp(Companion.this, 20), Ui.dp(Companion.this, Island.CARD)) : w;
+                islandAt.height = open ? -2 : h;
+                islandAt.x = open ? 0 : Math.max(-half, Math.min(half, App.get().prefs.getInt("orb_dx", 0)));
+                boolean low = App.get().prefs.getInt("orb_y", 0) > screenH() * .6f;
+                islandAt.y = Math.max(0, open && low ? screenH() - Ui.dp(Companion.this, 300) : App.get().prefs.getInt("orb_y", Ui.dp(Companion.this, 2)) + (open ? Ui.dp(Companion.this, 14) : 0));
+                Overlay.update(island, islandAt);
+            }
+        }, bubble != null ? orb : null);
+        islandAt = Overlay.params(w, h, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+        islandAt.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        islandAt.x = Math.max(-half, Math.min(half, dx));
+        islandAt.y = Math.max(0, Math.min(screenH() - h, App.get().prefs.getInt("orb_y", Ui.dp(this, 2))));
+        n.setOnTouchListener(new Grip(null) {
+            private int at = islandAt.x;
+            @Override void tap() { n.tap(); }
+            @Override void hold() { App.open(Companion.this, "focus"); }
+            @Override void move(int x, int y) { if (n.open) return; at += x; islandAt.x = Math.abs(at) < Ui.dp(Companion.this, 26) ? 0 : at; islandAt.y = Math.max(0, islandAt.y + y); if (island != null) Overlay.update(island, islandAt); }
+            @Override void drop() { if (n.open) return; int o = screenW() / 2 - Ui.dp(Companion.this, Sheet.ORB) / 2; at = Math.max(-half, Math.min(half, islandAt.x)); App.get().prefs.edit().putInt("orb_dx", Math.max(-o, Math.min(o, islandAt.x))).putInt("orb_y", Math.min(screenH() - h, islandAt.y)).apply(); }
+            @Override void outside() { n.fold(); }
+        });
+        if (hidden) n.setVisibility(View.INVISIBLE);
+        if (bubble != null) { Overlay.remove(bubble); bubble = null; }
+        if (!Overlay.add(n, islandAt)) return;
+        island = n;
+        shownAt = android.os.SystemClock.uptimeMillis();
+        if (!mic && !tried) { App.MAIN.removeCallbacks(again); App.MAIN.postDelayed(again, 600); }
+    }
+    private static boolean finished;
+    /** The last round ran to its end, so the timer says goodbye with a tick. */
+    static void complete() { finished = true; }
+    static boolean timer() { return me != null && me.island != null; }
+    static Island island() { return me == null ? null : me.island; }
+
+    /** Runs it while a window of ours has the focus: Android only shows the clipboard to whoever you're typing in. */
+    static void focused(final Runnable r) {
+        if (me == null || me.sheet == null || MainActivity.visible || Web.front || me.sheet.typing()) { r.run(); return; }
+        final Companion c = me;
+        c.sheetAt.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        Overlay.update(c.sheet, c.sheetAt);
+        App.MAIN.postDelayed(() -> { r.run(); if (c.sheet != null && !c.sheet.typing()) { c.sheetAt.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; Overlay.update(c.sheet, c.sheetAt); } }, 350);
+    }
+
+    // ---------------------------------------------------------------- the floating orb
+    private void bubble(boolean on) {
         on = on && !MainActivity.visible && !TalkActivity.visible && !Web.front && cover == null && sheet == null;
         if (!on) { if (bubble != null) { Overlay.remove(bubble); bubble = null; } return; }
-        if (bubble == null && !makeBubble()) return;
-        orb.setPalette(s.onBreak() ? "speaking" : s.strict.equals(FocusEngine.HARD) && s.active ? "error" : "idle");
-        time.setVisibility(s.active ? View.VISIBLE : View.GONE);
-        if (s.active) time.setText(s.paused ? "Paused" : clock(s.left));
+        if (bubble == null) makeBubble();
     }
 
     private boolean makeBubble() {
@@ -440,11 +534,6 @@ public final class Companion extends Service implements Sheet.Host {
         orb.calmly = true;
         int size = Ui.dp(this, Sheet.ORB);
         b.addView(orb, new LinearLayout.LayoutParams(size, size));
-        time = Ui.text(this, "", 17, Ui.TEXT, true);
-        time.setFontFeatureSettings("tnum");
-        time.setPadding(Ui.dp(this, 14), Ui.dp(this, 7), Ui.dp(this, 14), Ui.dp(this, 7));
-        time.setBackground(Ui.round(0xe616161a, Ui.dp(this, 18), Ui.LINE));
-        b.addView(time);
         final WindowManager.LayoutParams p = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;                              // in the middle until you drag it somewhere else
         final android.content.SharedPreferences prefs = App.get().prefs;
@@ -479,17 +568,17 @@ public final class Companion extends Service implements Sheet.Host {
     }
 
     /** You left the page in the middle of a conversation: it comes along. */
-    static void carry(Context c) {
+    static void carry(Context c) { final Talk t = Talk.on(); if (t != null && t.stage() instanceof HomePage) carry(c, t.stage(), ((HomePage) t.stage())::leave); else if (t != null && t.stage() instanceof QuizPage) carry(c, t.stage(), null); }
+    static void carry(Context c, final Talk.Stage from, final Runnable let) {
         final Talk t = Talk.on();
-        if (t == null || !(t.stage() instanceof HomePage)) return;
-        final HomePage from = (HomePage) t.stage();
-        if (canOverlay(c)) open(c, new Runnable() { @Override public void run() { Talk x = Talk.on(); if (x != null && sheet() != null) { sheet().adopt(x); from.leave(); } } });
+        if (t == null || t.stage() != from) return;
+        if (canOverlay(c)) open(c, () -> { Talk x = Talk.on(); if (x != null && x.stage() == from && sheet() != null) { sheet().adopt(x); from.left(); if (let != null) let.run(); } });
         else if (!Job.running && !MainActivity.visible) t.end();
     }
     /** Our own screens came or went: show or hide the floating orb at once. */
     static void screens(Context c) {
         if (!MainActivity.visible) carry(c);
-        if (App.get().ready() || App.get().focus.status().active || open()) update(c); }
+        if (App.get().ready() || App.get().focus.status().active || open() || App.get().limits.any()) update(c); }
 
     @Override public void onDestroy() {
         ticking = false;
@@ -500,6 +589,7 @@ public final class Companion extends Service implements Sheet.Host {
         if (sheet != null) { sheet.shut(); Overlay.remove(sheet); }
         if (cover != null) Overlay.remove(cover);
         if (bubble != null) Overlay.remove(bubble);
+        if (island != null) Overlay.remove(island);
         if (words != null) Overlay.remove(words);
         App.MAIN.removeCallbacks(again);
         covering = "";

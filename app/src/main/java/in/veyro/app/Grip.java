@@ -18,15 +18,17 @@ abstract class Grip implements View.OnTouchListener {
     abstract void hold();
     abstract void move(int dx, int dy);
     abstract void drop();
+    void outside() { }
+    private void press(boolean down) { if (orb != null) orb.press(down); }
 
-    private final Runnable long_ = new Runnable() { @Override public void run() { if (on == null || moved) return; held = true; on.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); orb.press(false); hold(); } };
+    private final Runnable long_ = new Runnable() { @Override public void run() { if (on == null || moved) return; held = true; on.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); press(false); hold(); } };
     @Override public boolean onTouch(View v, MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 on = v; x0 = lx = e.getRawX(); y0 = ly = e.getRawY(); moved = held = false;
                 speed = VelocityTracker.obtain();
                 v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                orb.press(true);
+                press(true);
                 v.postDelayed(long_, ViewConfiguration.getLongPressTimeout() + 120);
                 return true;
             case MotionEvent.ACTION_MOVE:
@@ -38,7 +40,7 @@ abstract class Grip implements View.OnTouchListener {
                 speed.addMovement(r);
                 r.recycle();
                 speed.computeCurrentVelocity(1000);
-                orb.drag(speed.getXVelocity(), speed.getYVelocity());
+                if (orb != null) orb.drag(speed.getXVelocity(), speed.getYVelocity());
                 move(Math.round(e.getRawX() - lx), Math.round(e.getRawY() - ly));
                 lx = e.getRawX(); ly = e.getRawY();
                 return true;
@@ -46,9 +48,10 @@ abstract class Grip implements View.OnTouchListener {
                 v.removeCallbacks(long_);
                 on = null;
                 if (speed != null) { speed.recycle(); speed = null; }
-                if (!held) orb.press(false);
+                if (!held) press(false);
                 if (moved) drop(); else if (!held && e.getActionMasked() == MotionEvent.ACTION_UP) { v.playSoundEffect(android.view.SoundEffectConstants.CLICK); tap(); }
                 return true;
+            case MotionEvent.ACTION_OUTSIDE: outside(); return true;
             default: return false;
         }
     }

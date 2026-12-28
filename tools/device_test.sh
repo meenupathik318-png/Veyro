@@ -12,7 +12,7 @@ adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDI
 # the main version first, then the one with hands on top of it
 T=60 adb logcat -d -s StandIn:I | tail -3 >/dev/null
 adb uninstall $P; adb install -r -g out/lite-debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P PROJECT_MEDIA allow
-T=900 adb shell am instrument -w $P/.SelfTest | tee $R/standard.txt; adb logcat -d -s StandIn:I | tail -20 > $R/standin-standard.txt; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null
+T=1200 adb shell am instrument -w $P/.SelfTest | tee $R/standard.txt; adb logcat -d -s StandIn:I | tail -20 > $R/standin-standard.txt; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
 # Android closes and restarts Veyro in the background, as phones do when memory is short: the orb has to come back, get the microphone, and react to a finger
 where() { adb shell dumpsys window windows | tr -d '\r' | awk '/Window #.*in.veyro.app/{f=1} f&&/(mFrame|[^a-zA-Z]frame)=\[/{print;f=0}' | grep -oE "[fF]rame=\[[-0-9]+,[-0-9]+\]\[[-0-9]+,[-0-9]+\]" | tr -c '0-9\n-' ' ' | awk '$4-$2<700 && $3>$1'; }
@@ -35,7 +35,7 @@ again 2>&1 | tee $R/again.txt
 # what the PC installer does after a yes, on a phone where nothing is allowed yet
 adb uninstall $P; adb install -r out/debug.apk; adb push download/veyro-setup.sh /data/local/tmp/ >/dev/null; adb shell sh /data/local/tmp/veyro-setup.sh assistant 2>&1 | tee $R/setup.txt; adb shell sh /data/local/tmp/veyro-setup.sh 2>&1 | tail -1 | tee -a $R/setup.txt; adb shell cmd role remove-role-holder --user 0 android.app.role.ASSISTANT $P 2>/dev/null
 adb uninstall $P; adb install -r -g out/debug.apk; adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P ACTIVATE_VPN allow; adb shell appops set $P PROJECT_MEDIA allow
-[ -n "$ONLY_STANDARD" ] && echo "skipped PASSED" > $R/selftest.txt || T=1000 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt; adb get-state >/dev/null 2>&1 || { echo "THE VIRTUAL PHONE DIED" | tee -a $R/selftest.txt; tail -5 $R/live.txt; exit 0; }
+[ -n "$ONLY_STANDARD" ] && echo "skipped PASSED" > $R/selftest.txt || T=1250 adb shell am instrument -w $P/.SelfTest | tee $R/selftest.txt; adb get-state >/dev/null 2>&1 || { echo "THE VIRTUAL PHONE DIED" | tee -a $R/selftest.txt; tail -5 $R/live.txt; exit 0; }
  adb logcat -d -s StandIn:I | tail -20 > $R/standin.txt
 for f in $(adb shell ls /sdcard/Android/data/$P/files/ | tr -d '\r'); do adb pull /sdcard/Android/data/$P/files/$f $R/; done
 adb logcat -d -s AndroidRuntime:E ActivityManager:W Veyro:V | tail -250 > $R/log.txt

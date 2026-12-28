@@ -1,59 +1,95 @@
 package in.veyro.app;
 
 import android.animation.ValueAnimator;
-import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.BitmapShader;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
-import android.graphics.RuntimeShader;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.View;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
- * Veyro itself: a glass ball with the sky of this hour inside. It ripples with your voice, swirls while it thinks, glows while it speaks, sends lights around its edge
- * while it works, and gives way under your finger. On Android 13 and newer the phone's graphics chip draws it (assets/orb.agsl); older phones get a painted version
- * of the same thing. At rest it only stirs now and then, so it costs next to nothing.
+ * Veyro itself: a ball of air with real clouds drifting through it, in the light of this hour. The clouds are a short film that was rendered once, with depth and
+ * shadows (assets/orb.film), and is tinted, bent and blended here, so it looks the same on every phone and costs next to nothing. It ripples with your voice, swirls
+ * while it thinks, glows while it speaks, and gives way under your finger.
  */
 final class OrbView extends View {
     private static final String[] NAMES = {"idle", "listening", "thinking", "speaking", "executing", "error", "muted", "connecting"};
-    /** Top, middle, horizon and glow of each mood. Idle has one sky for every part of the day. */
-    private static final int[][] SKY = {null, {0x0757c2, 0x1f9cff, 0xdff6ff, 0x9fe0ff}, {0x1f1766, 0x6a50d8, 0xf0a8dc, 0xc9a8ff}, {0x07566e, 0x25b0a6, 0xfff0c2, 0x9ff0e0}, {0x12298a, 0x3f6df5, 0xc4d4ff, 0xffd28a},
-            {0x5a1a3c, 0xe2603f, 0xffd18e, 0xffab8f}, {0x2c3340, 0x5a6474, 0xa4aebc, 0xa4aebc}, {0x0a4aa6, 0x2f8fee, 0xcfeeff, 0x8fd0ff}},
-            HOURS = {{0x070c26, 0x1c3a80, 0x6f95da, 0x7fa8ff}, {0x3266b8, 0x7db4f0, 0xffd9b8, 0xffd9b0}, {0x0a4aa6, 0x2f8fee, 0xcfeeff, 0x8fd0ff}, {0x2a2368, 0x8a5fc8, 0xffb48e, 0xe0a8ff}};
-    private static Bitmap near, far, nearThin, farThin, nearSmall, farSmall;
-    private static String program;
+    /** Top, middle, horizon and glow of the sky, light and shade of the clouds, for each mood. Idle has its own for every part of the day. */
+    private static final int[][] SKY = {null, {0x0a4fd0, 0x29a5ff, 0xe4f8ff, 0x9fe0ff, 0xffffff, 0x7fb4ee}, {0x2a1f86, 0x7a5be8, 0xffb7dd, 0xc9a8ff, 0xffeefc, 0x8a78dd}, {0x06607a, 0x27b9ae, 0xfff1bd, 0x9ff0e0, 0xfffdf2, 0x6fc4bf}, {0x16309c, 0x4a78fa, 0xffd9a0, 0xffd28a, 0xfff7e8, 0x8b9fe8},
+            {0x5a1a3c, 0xe2603f, 0xffd18e, 0xffab8f, 0xffefe6, 0xb5688a}, {0x2c3340, 0x5a6474, 0xa4aebc, 0x8d97a6, 0xdfe4ea, 0x7b8595}, {0x1258c9, 0x3d9df5, 0xc9ecff, 0x8fd0ff, 0xffffff, 0x86a9dc}},
+            HOURS = {{0x060b28, 0x1b3a86, 0x6f97de, 0x7fa8ff, 0xcfdcff, 0x41598f}, {0x24306e, 0x8f7fc4, 0xffdcae, 0xffd9b0, 0xfff0dc, 0x6470b0}, {0x1258c9, 0x3d9df5, 0xc9ecff, 0x8fd0ff, 0xffffff, 0x86a9dc}, {0x2b2473, 0x9a63cc, 0xffb98c, 0xe6a8ff, 0xffe3cf, 0x8c6bb8}};
+    /** How many pictures of the film go by in a second, for each mood. */
+    private static final float[] PACE = {1.9f, 3.2f, 9, 3.6f, 8, 1, .4f, 5};
+    /** The clouds drift this far from one picture to the next, in radii. Moving each picture along by its share keeps it smooth. */
+    private static final float DRIFT = 6 / 1.85f / 48;
+
+    /** The film. Pictures are unpacked just before they're needed, and only a handful are kept. Main thread, except for the unpacking. */
+    private static final class Film {
+        static byte[] data; static int count; static int[] at;
+        private static final java.util.concurrent.ExecutorService hand = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(() -> { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run(); }, "film"); t.setDaemon(true); return t; });
+        private static final Map<Integer, Bitmap> kept = new LinkedHashMap<Integer, Bitmap>(16, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Integer, Bitmap> e) { return size() > 9; } };
+        private static final java.util.Set<Integer> asked = new java.util.HashSet<>();
+        static void load(Context c) {
+            if (data != null) return;
+            try (java.io.InputStream in = c.getAssets().open("orb.film")) {
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(1 << 19);
+                byte[] b = new byte[1 << 15];
+                for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+                java.nio.ByteBuffer d = java.nio.ByteBuffer.wrap(data = o.toByteArray());
+                at = new int[(count = d.getInt()) + 1];
+                for (int i = 0; i <= count; i++) at[i] = d.getInt();
+            } catch (java.io.IOException e) { throw new IllegalStateException(e); }
+        }
+        private static Bitmap unpack(int i, boolean small) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            if (small) o.inSampleSize = 2;
+            return BitmapFactory.decodeByteArray(data, at[i], at[i + 1] - at[i], o);
+        }
+        /** Null while it's still being unpacked. must: wait for it. */
+        static Bitmap get(final int n, final boolean small, boolean must, final View tell) {
+            final int i = (n % count + count) % count, key = small ? ~i : i;
+            Bitmap b = kept.get(key);
+            if (b != null || (asked.contains(key) && !must)) return b;
+            if (must) { b = unpack(i, small); if (b != null) kept.put(key, b); return b; }
+            asked.add(key);
+            hand.execute(() -> { final Bitmap x = unpack(i, small); if (x != null) x.prepareToDraw(); App.MAIN.post(() -> { asked.remove(key); if (x != null) kept.put(key, x); if (tell.isAttachedToWindow()) tell.invalidate(); }); });
+            return null;
+        }
+    }
 
     /** Doesn't move at all: a picture. */
     boolean still;
     /** Floats over other apps, so it only stirs now and then while nothing happens. */
     boolean calmly;
-    /** On the open sky of the home page. */
-    boolean bright;
     private final boolean weak;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private RuntimeShader gpu;
-    private BitmapShader nearSky, farSky;
-    private final Matrix matrix = new Matrix();
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG), sum = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path shape = new Path();
+    private final Matrix matrix = new Matrix();
+    private static final int GRID = 14;
+    private final float[] net = new float[(GRID + 1) * (GRID + 1) * 2];
     private Drawable off;
     private int state;
-    private final float[][] sky = new float[4][3];
+    private final float[][] sky = new float[6][3];
     private final float[] on = new float[NAMES.length];                                    // how much of each mood shows right now
     private boolean painted, touched;
-    private float nightly, level, want, spin = (System.currentTimeMillis() % 100_000) / 1000f, time = (System.currentTimeMillis() % 60_000) / 1000f;
+    private float nightly, level, want, pace = 2, reel = (System.currentTimeMillis() / 500) % 48, time = (System.currentTimeMillis() % 60_000) / 1000f;
     private float px = 1, py = 1, vx, vy, tx = 1, ty = 1, tilt, tiltV, lean, leanV, dragX, dragY;
     private long last, awake, stirred;
 
@@ -61,36 +97,9 @@ final class OrbView extends View {
         super(c);
         weak = c.getSystemService(ActivityManager.class).isLowRamDevice();
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        if (near == null) {
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inScaled = false;
-            if (weak) o.inSampleSize = 2;
-            near = BitmapFactory.decodeResource(getResources(), R.drawable.clouds_near, o);
-            far = BitmapFactory.decodeResource(getResources(), R.drawable.clouds_far, o);
-        }
-        if (Build.VERSION.SDK_INT >= 33 && !weak) try { gpu = Gpu.make(c); Gpu.sky(gpu, near, far); } catch (RuntimeException e) { gpu = null; android.util.Log.w("Veyro", "The orb is painted instead", e); }
-        if (gpu == null) {
-            if (nearThin == null) { nearThin = thin(near, .30f, .95f, 1); farThin = thin(far, .25f, 1, .6f); }
-            nearSky = new BitmapShader(nearThin, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-            farSky = new BitmapShader(farThin, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-        }
+        Film.load(c);
+        sum.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
         awake = SystemClock.uptimeMillis();
-    }
-    boolean drawnByGpu() { return gpu != null; }
-    /** Only the dense parts of the clouds, with more open sky between them. */
-    private static Bitmap thin(Bitmap b, float lo, float hi, float most) {
-        int w = b.getWidth(), h = b.getHeight();
-        int[] p = new int[w * h], map = new int[256];
-        for (int i = 0; i < 256; i++) { float k = Math.max(0, Math.min(1, (i / 255f - lo) / (hi - lo))); map[i] = (int) (k * k * (3 - 2 * k) * most * 255) << 24; }
-        b.getPixels(p, 0, w, 0, 0, w, h);
-        for (int i = 0; i < p.length; i++) p[i] = map[p[i] >>> 24] | (p[i] & 0xffffff);
-        return Bitmap.createBitmap(p, w, h, Bitmap.Config.ARGB_8888);
-    }
-    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        super.onSizeChanged(w, h, ow, oh);
-        if (gpu == null || Math.min(w, h) > 420) return;
-        if (nearSmall == null) { nearSmall = Bitmap.createScaledBitmap(near, near.getWidth() / 2, near.getHeight() / 2, true); farSmall = Bitmap.createScaledBitmap(far, far.getWidth() / 2, far.getHeight() / 2, true); }      // a small orb needs smaller clouds, or they flicker
-        Gpu.sky(gpu, nearSmall, farSmall);
     }
 
     void setPalette(String name) {
@@ -105,8 +114,8 @@ final class OrbView extends View {
 
     /** Goes on where another one left off, so one orb seems to turn into the other. */
     void like(OrbView o) {
-        spin = o.spin; time = o.time; state = o.state; level = o.level; nightly = o.nightly; px = o.px; py = o.py; vx = o.vx; vy = o.vy; painted = o.painted;
-        for (int i = 0; i < 4; i++) sky[i] = o.sky[i].clone();
+        reel = o.reel; time = o.time; state = o.state; level = o.level; nightly = o.nightly; pace = o.pace; px = o.px; py = o.py; vx = o.vx; vy = o.vy; painted = o.painted;
+        for (int i = 0; i < sky.length; i++) sky[i] = o.sky[i].clone();
         System.arraycopy(o.on, 0, on, 0, on.length);
         last = 0;
         invalidate();
@@ -134,19 +143,19 @@ final class OrbView extends View {
         boolean moves = moving();
         float k = !painted || !moves ? 1 : 1 - (float) Math.exp(-dt * 7);
         int h = SkyView.part();
-        int[] want4 = state == 0 ? HOURS[h] : SKY[state];
+        int[] colours = state == 0 ? HOURS[h] : SKY[state];
         float off = 0;
-        for (int i = 0; i < 4; i++) { float b = sky[i][0] + sky[i][1] + sky[i][2]; toward(sky[i], want4[i], k); off += Math.abs(sky[i][0] + sky[i][1] + sky[i][2] - b); }
+        for (int i = 0; i < sky.length; i++) { float b = sky[i][0] + sky[i][1] + sky[i][2]; toward(sky[i], colours[i], k); off += Math.abs(sky[i][0] + sky[i][1] + sky[i][2] - b); }
         for (int i = 0; i < on.length; i++) { float t = i == state ? 1 : 0; off += Math.abs(t - on[i]); on[i] += (t - on[i]) * k; if (Math.abs(t - on[i]) < .004f) on[i] = t; }
         nightly += ((state == 0 && h == 0 ? 1 : 0) - nightly) * k;
         painted = true;
         level += (want - level) * (1 - (float) Math.exp(-dt * (want > level ? 26 : 9)));
         // springs
-        float s = 0;
+        float s;
         if (moves) for (int i = 0; i < 2; i++) {
             float d = dt / 2;
             vx += (-420 * (px - tx) - 15 * vx) * d; px += vx * d; vy += (-420 * (py - ty) - 15 * vy) * d; py += vy * d;
-            tiltV += (-160 * (tilt - dragX * .10f) - 14 * tiltV) * d; tilt += tiltV * d; leanV += (-160 * (lean - dragY * .8f) - 14 * leanV) * d; lean += leanV * d;
+            tiltV += (-160 * (tilt - dragX * .10f) - 14 * tiltV) * d; tilt += tiltV * d; leanV += (-160 * (lean - dragY * .10f) - 14 * leanV) * d; lean += leanV * d;
         } else { px = py = 1; tilt = lean = 0; }
         s = Math.abs(vx) + Math.abs(vy) + Math.abs(px - tx) + Math.abs(py - ty) + Math.abs(tiltV) + Math.abs(leanV);
         px = Math.max(.7f, Math.min(1.4f, px)); py = Math.max(.7f, Math.min(1.4f, py));
@@ -157,8 +166,10 @@ final class OrbView extends View {
             float t = (now - stirred) / 2600f;
             if (t >= 1) { go = 0; } else go = (float) Math.sin(Math.PI * Math.max(0, t));
         } else if (calmly) stirred = now - 2600;
+        if (!moves) go = 0;
         time += dt * (state == 6 ? .25f : go);
-        spin += dt * go * (state == 6 ? .004f : state == 2 ? .10f : state == 4 ? .05f : .022f);
+        pace += (PACE[state] + (state == 1 || state == 3 ? 5 * level : 0) - pace) * (1 - (float) Math.exp(-dt * 3));
+        reel = (reel + dt * go * pace) % Film.count;
         breathing = calmly && !busy && now - stirred < 2600;
         if (breathing) { float b = (float) Math.sin(Math.PI * (now - stirred) / 2600f); breath = 1 + .035f * b * b; } else breath = 1;
         return busy || breathing;
@@ -171,8 +182,7 @@ final class OrbView extends View {
         boolean moves = moving(), busy = step();
         float w = getWidth(), h = getHeight(), ball = Math.min(w, h) / 2 * .665f * breath, x = w / 2, y = h / 2;
         if (ball <= 0) return;
-        if (gpu != null && g.isHardwareAccelerated()) { Gpu.set(gpu, this, x, y, ball); paint.setShader(gpu); paint.setAlpha(255); paint.setStyle(Paint.Style.FILL); g.drawRect(0, 0, w, h, paint); }
-        else paint(g, x, y, ball);
+        paint(g, x, y, ball);
         if (on[6] > .05f) {                                                               // muted
             if (off == null) { off = getContext().getDrawable(R.drawable.ic_mic_off); if (off != null) off.setTint(0xffffffff); }
             int s = Math.round(ball * .52f);
@@ -188,85 +198,110 @@ final class OrbView extends View {
     @Override protected void onVisibilityChanged(View v, int visibility) { super.onVisibilityChanged(v, visibility); if (visibility == VISIBLE) { last = 0; awake = SystemClock.uptimeMillis(); invalidate(); } }
     @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) { last = 0; invalidate(); } }
 
-    // ---------------------------------------------------------------- drawn by the graphics chip
-    @SuppressLint("NewApi")
-    private static final class Gpu {
-        static RuntimeShader make(Context c) {
-            if (program == null) try (java.io.InputStream in = c.getAssets().open("orb.agsl")) { byte[] b = new byte[20000]; int at = 0; for (int k; (k = in.read(b, at, b.length - at)) > 0; ) at += k; program = new String(b, 0, at, java.nio.charset.StandardCharsets.UTF_8); } catch (java.io.IOException e) { throw new IllegalStateException(e); }
-            return new RuntimeShader(program);
-        }
-        static void sky(RuntimeShader s, Bitmap n, Bitmap f) {
-            BitmapShader a = new BitmapShader(n, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT), b = new BitmapShader(f, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-            a.setFilterMode(BitmapShader.FILTER_MODE_LINEAR); b.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
-            s.setInputShader("near", a); s.setInputShader("far", b);
-            s.setFloatUniform("nearSize", n.getWidth(), n.getHeight()); s.setFloatUniform("farSize", f.getWidth(), f.getHeight());
-        }
-        static void set(RuntimeShader s, OrbView o, float x, float y, float R) {
-            float[] on = o.on;
-            s.setFloatUniform("mid", x, y); s.setFloatUniform("R", R); s.setFloatUniform("t", o.time); s.setFloatUniform("spin", o.spin % 100);
-            s.setFloatUniform("level", o.level); s.setFloatUniform("listen", on[1]); s.setFloatUniform("think", Math.min(1, on[2] + on[7] * .35f)); s.setFloatUniform("speak", on[3]); s.setFloatUniform("work", on[4]); s.setFloatUniform("mute", on[6]); s.setFloatUniform("night", o.nightly);
-            s.setFloatUniform("tilt", -o.tilt, .12f + o.lean); s.setFloatUniform("pull", o.px, o.py);
-            s.setFloatUniform("top", o.sky[0]); s.setFloatUniform("body", o.sky[1]); s.setFloatUniform("low", o.sky[2]); s.setFloatUniform("glow", o.sky[3]);
-        }
-    }
+    // ---------------------------------------------------------------- the picture
+    private static int color(float[] c, float a) { return (int) (255 * Math.max(0, Math.min(1, a))) << 24 | (int) (255 * c[0]) << 16 | (int) (255 * c[1]) << 8 | (int) (255 * c[2]); }
+    private static float[] mix(float[] a, float[] b, float t) { return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t}; }
+    private static float smooth(float a, float b, float x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    private static final float[] DOWN = {0, .14f, .28f, .42f, .55f, .68f, .84f, 1}, EDGE = {0, .70f, .82f, .90f, .95f, .985f, 1}, OUT = {0, .665f, .72f, .78f, .86f, .93f, 1};
 
-    // ---------------------------------------------------------------- painted, for older phones
-    private static int color(float[] c, float a) { return ((int) (Math.max(0, Math.min(1, a)) * 255) << 24) | ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255); }
-    private static final int[] PLAIN = {0xd9ffffff, 0x1fffffff, 0x73ffffff};
+    /** How far the skin of the ball is out in this direction, with a voice behind it. */
+    private float rim(double a, float v) { return 1 + v * (float) (.050 * Math.sin(a * 2 + time * 2.3) + .036 * Math.sin(a * 3 - time * 3.4) + .016 * Math.sin(a * 5 + time * 5.1)) + v * .03f; }
+
     private void paint(Canvas g, float x, float y, float R) {
-        float voice = Math.max(on[1], on[3]) * level, m = on[6];
         Shader.TileMode c = Shader.TileMode.CLAMP;
+        float voice = Math.max(on[1], on[3]) * level, m = on[6];
+        paint.setColorFilter(null);
         g.save();
         g.translate(x, y);
-        g.scale(px, py);
+        // light around it
+        float halo = (.26f + .5f * voice + .12f * (on[2] + on[4])) * (1 - m * .7f);
+        int[] air = new int[OUT.length];
+        for (int i = 0; i < air.length; i++) air[i] = color(sky[3], OUT[i] < .66f ? halo : halo * (float) Math.exp(-(OUT[i] / .665f - 1) * 6.5f) * (1 - smooth(.86f, 1, OUT[i])));
+        paint.setStyle(Paint.Style.FILL);
         paint.setAlpha(255);
-        paint.setStyle(Paint.Style.FILL);
-        float glow = (.34f + .5f * voice + .12f * (on[2] + on[4])) * (1 - m * .7f);
-        paint.setShader(new RadialGradient(0, R * .13f, R * 1.35f, new int[]{0x55000000, 0x46000000, 0}, new float[]{0, .68f, 1}, c)); g.drawCircle(0, R * .13f, R * 1.35f, paint);
-        paint.setShader(new RadialGradient(0, 0, R * 1.48f, new int[]{color(sky[3], glow), color(sky[3], glow), color(sky[3], glow * .3f), color(sky[3], 0)}, new float[]{0, .67f, .82f, 1}, c)); g.drawCircle(0, 0, R * 1.48f, paint);
-        if (on[1] > .1f && level > .06f) for (int i = 0; i < 2; i++) {
-            float f = (time * .75f + i * .5f) % 1;
-            paint.setShader(null); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(R * .03f); paint.setColor(color(sky[3], (1 - f) * (1 - f) * on[1] * Math.min(1, level * 2) * .8f));
-            g.drawCircle(0, 0, R * (1 + f * .36f), paint);
+        paint.setShader(new RadialGradient(0, 0, R / .665f, air, OUT, c));
+        g.drawCircle(0, 0, R / .665f, paint);
+        paint.setShader(null);
+        if (on[1] * level > .04f) {                                                       // rings that leave it while it hears you
+            paint.setStyle(Paint.Style.STROKE);
+            for (int i = 0; i < 2; i++) { float f = (time * .75f + i * .5f) % 1, s = (1 - f) * (1 - f) * on[1] * smooth(.04f, .5f, level); paint.setStrokeWidth(R * .03f * (1 - f)); paint.setColor(color(sky[3], .55f * s)); g.drawCircle(0, 0, R * (1.02f + f * .42f), paint); }
+            paint.setStyle(Paint.Style.FILL);
         }
+        g.scale(px, py);
+        // the ball
+        boolean bent = voice > .015f, swirl = on[2] > .02f;
         shape.rewind();
-        for (int i = 0; i <= 60; i++) {
-            double a = i * Math.PI / 30;
-            float r = R * (1 + voice * (float) (.050 * Math.sin(a * 2 + time * 2.3) + .040 * Math.sin(a * 3 - time * 3.4) + .017 * Math.sin(a * 5 + time * 5.1)) + voice * .035f);
-            if (i == 0) shape.moveTo((float) Math.cos(a) * r, (float) Math.sin(a) * r); else shape.lineTo((float) Math.cos(a) * r, (float) Math.sin(a) * r);
+        if (!bent) shape.addCircle(0, 0, R, Path.Direction.CW);
+        else {
+            for (int i = 0; i <= 72; i++) { double a = i * Math.PI / 36; float r = R * rim(a, voice); if (i == 0) shape.moveTo((float) Math.cos(a) * r, (float) Math.sin(a) * r); else shape.lineTo((float) Math.cos(a) * r, (float) Math.sin(a) * r); }
+            shape.close();
         }
-        shape.close();
-        paint.setStyle(Paint.Style.FILL);
-        fill(g, new LinearGradient(0, -R, 0, R, new int[]{color(sky[0], 1), color(sky[1], 1), color(sky[2], 1)}, new float[]{0, .58f, 1}, c), 1);
-        clouds(g, farSky, farThin, 2.5f, .55f, 1 - nightly * .45f, R);
-        clouds(g, nearSky, nearThin, 3.0f, 1, 1 - nightly * .34f, R);
-        if (on[3] > .02f) fill(g, new RadialGradient(0, R * .22f, R * (.7f + .3f * level), color(sky[2], on[3] * (.2f + .6f * level)), color(sky[2], 0), c), 1);
-        fill(g, new RadialGradient(0, 0, R * 1.03f, new int[]{0, 0, color(sky[0], .34f), color(sky[0], .80f)}, new float[]{0, .60f, .88f, 1}, c), 1);
-        fill(g, new RadialGradient(-R * .16f, -R * .36f, R * 1.36f, new int[]{0, 0, color(sky[2], .55f), 0xebffffff}, new float[]{0, .80f, .93f, 1}, c), 1 - m * .5f);      // light gathering at the bottom of the glass
-        fill(g, new RadialGradient(-R * .36f, -R * .52f, R * .46f, new int[]{0xa8ffffff, 0x4dffffff, 0x00ffffff}, new float[]{0, .45f, 1}, c), 1);
-        fill(g, new RadialGradient(-R * .62f, -R * .28f, R * .065f, 0xccffffff, 0x00ffffff, c), 1);
+        int[] blue = new int[DOWN.length];
+        for (int i = 0; i < blue.length; i++) { float up = 1 - DOWN[i]; blue[i] = color(mix(mix(sky[2], sky[1], smooth(0, .46f, up)), sky[0], smooth(.42f, 1.02f, up)), 1); }
+        fill(g, new LinearGradient(0, -R, 0, R, blue, DOWN, c), 1);
+        if (nightly > .05f) { paint.setShader(null); for (int i = 0; i < STARS.length; i += 3) { paint.setColor(0xffffffff); paint.setAlpha((int) (nightly * 255 * STARS[i + 2] * (.6f + .4f * Math.sin(time * 1.7f + i)))); g.drawCircle(STARS[i] * R, STARS[i + 1] * R, R * .011f + .4f, paint); } }
+        // the clouds, two pictures of the film added up by their share, so nothing flickers between them
+        boolean small = weak || R < 150;
+        int n = (int) reel;
+        Bitmap a = Film.get(n, small, false, this), b = Film.get(n + 1, small, false, this);
+        if (a == null && b == null && shown == null) a = Film.get(n, small, true, this);
+        if (moving()) Film.get(n + 2, small, false, this);
+        float f = reel - n;
+        if (a == null) { a = b != null ? b : shown; f = 0; if (a == b) b = null; }
+        if (b == null) f = 0;
+        shown = a;
+        if (a != null) {
+            int layer = g.saveLayer(-R * 1.2f, -R * 1.2f, R * 1.2f, R * 1.2f, null);
+            clouds(g, a, 1 - f, -DRIFT * f * R, R, voice, bent || swirl);
+            if (f > .004f) clouds(g, b, f, DRIFT * (1 - f) * R, R, voice, bent || swirl);
+            g.restoreToCount(layer);
+        }
+        if (on[3] > .02f) fill(g, new RadialGradient(0, R * .30f, R * (.75f + .35f * level), color(sky[2], on[3] * (.10f + .60f * level)), color(sky[2], 0), c), 1);      // a light inside, as loud as its voice
+        // the air gets thicker toward the edge, the sun comes from the upper left
+        float[] rim = mix(sky[1], sky[3], .65f);
+        int[] edge = new int[EDGE.length];
+        for (int i = 0; i < edge.length; i++) { float z = 1 - (float) Math.sqrt(1 - EDGE[i] * EDGE[i]); edge[i] = color(rim, (float) Math.pow(z, 3.2) * .66f); }
+        fill(g, new RadialGradient(0, 0, R * (1 + voice * .05f), edge, EDGE, c), 1);
+        fill(g, new LinearGradient(-R * .30f, -R * .40f, R * .62f, R * .92f, new int[]{0x00000000, 0x12000618, 0x52000618}, new float[]{0, .5f, 1}, c), 1);
+        fill(g, new RadialGradient(-R * .50f, -R * .56f, R * .62f, 0x30ffffff, 0x00ffffff, c), 1);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1.5f, R * .035f));
-        fill(g, new LinearGradient(-R * .5f, -R, R * .4f, R, PLAIN, new float[]{0, .5f, 1}, c), 1);
-        float run = Math.max(on[2], on[4]);
+        paint.setStrokeWidth(Math.max(1.2f, R * .014f));
+        fill(g, new LinearGradient(-R * .6f, -R, R * .5f, R, new int[]{0x90ffffff, 0x14ffffff, color(sky[2], .30f)}, new float[]{0, .5f, 1}, c), 1);
+        float run = Math.max(on[2] * .8f, on[4]);
         if (run > .02f) {                                                                 // the light that runs around the edge
-            SweepGradient s = new SweepGradient(0, 0, new int[]{0x00ffffff, 0x00ffffff, on[4] > on[2] ? 0xffffdd9a : 0xffffffff, 0x00ffffff}, new float[]{0, .45f, .97f, 1});
+            SweepGradient s = new SweepGradient(0, 0, new int[]{0x00ffffff, 0x00ffffff, on[4] > on[2] ? 0xffffdd9a : 0xfff4e8ff, 0x00ffffff}, new float[]{0, .45f, .97f, 1});
             matrix.setRotate((float) Math.toDegrees(time * (on[2] * 3 + on[4] * 3.6f)) % 360);
             s.setLocalMatrix(matrix);
-            paint.setStrokeWidth(R * .10f);
-            paint.setStrokeCap(Paint.Cap.BUTT);
-            g.scale(.95f, .95f);
-            fill(g, s, run);
+            paint.setStrokeWidth(R * .055f);
+            paint.setShader(s);
+            paint.setAlpha((int) (255 * run));
+            g.drawCircle(0, 0, R * .985f, paint);
         }
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.FILL);
         g.restore();
     }
+    private Bitmap shown;
+    private static final float[] STARS = {-.35f, -.62f, .9f, .12f, -.80f, .7f, .38f, -.55f, .8f, -.08f, -.45f, .5f, .60f, -.30f, .6f, -.62f, -.34f, .7f, .22f, -.28f, .45f, -.22f, -.86f, .5f};
     private void fill(Canvas g, Shader s, float a) { paint.setShader(s); paint.setAlpha((int) (255 * a)); g.drawPath(shape, paint); }
-    private void clouds(Canvas g, Shader s, Bitmap b, float scale, float speed, float strength, float R) {
-        float size = R * scale * 1.1f, x = (spin * speed * 1.4f + .33f + tilt) % 1, y = (.36f + .02f * (float) Math.sin(time * .5f) + lean * .1f + (on[4] > .1f ? time * .08f : 0)) % 1;
-        matrix.setScale(size / b.getWidth(), size / b.getHeight());
-        matrix.postTranslate(-x * size, -y * size);
-        if (on[2] > .02f) matrix.postRotate((float) Math.toDegrees(time * .9f) * on[2]);
-        s.setLocalMatrix(matrix);
-        fill(g, s, Math.max(0, strength) * (1 - on[6] * .5f));
+
+    /** One picture of the film in today's colours: its red is light on the clouds, its green how much cloud there is. */
+    private void clouds(Canvas g, Bitmap b, float share, float dx, float R, float voice, boolean bend) {
+        float[] l = sky[4], s = sky[5];
+        float most = share * (1 - on[6] * .25f);
+        sum.setColorFilter(new ColorMatrixColorFilter(new float[]{l[0] - s[0], 0, 0, 0, s[0] * 255, l[1] - s[1], 0, 0, 0, s[1] * 255, l[2] - s[2], 0, 0, 0, s[2] * 255, 0, most, 0, 0, 0}));
+        dx += tilt * R;
+        float dy = lean * R;
+        if (!bend) { matrix.setScale(2 * R / b.getWidth(), 2 * R / b.getHeight()); matrix.postTranslate(dx - R, dy - R); g.drawBitmap(b, matrix, sum); return; }
+        float turn = on[2] * 1.15f * (float) Math.sin(time * .9f);
+        for (int j = 0, k = 0; j <= GRID; j++) for (int i = 0; i <= GRID; i++) {
+            float u = 2f * i / GRID - 1, v = 2f * j / GRID - 1, r = (float) Math.sqrt(u * u + v * v);
+            double a = Math.atan2(v, u);
+            float out = r * (1 + (rim(a, voice) - 1) * Math.min(1, r));
+            a += turn * Math.max(0, 1 - r * r);
+            net[k++] = (float) Math.cos(a) * out * R + dx;
+            net[k++] = (float) Math.sin(a) * out * R + dy;
+        }
+        g.drawBitmapMesh(b, GRID, GRID, net, 0, null, 0, sum);
     }
 }

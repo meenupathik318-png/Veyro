@@ -15,21 +15,25 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The app: five pages with the buttons at the bottom, in reach of a thumb. A page is only built when you first open it. */
+/** The app: Talk, Focus, Study and You, with the buttons at the bottom, in reach of a thumb. A page is only built when you first open it. */
 public final class MainActivity extends Activity implements App.OnChange {
     static boolean visible;
     private static int showing;                                                             // a new copy can appear before the old one is gone
+    private static MainActivity me;
     abstract static class Page { View view; abstract View build(MainActivity a); void refresh() { } void shown() { refresh(); } void hidden() { } }
-    private static final String[] KEYS = {"home", "focus", "block", "memory", "settings"}, NAMES = {"Home", "Focus", "Block", "Memory", "Settings"};
-    private static final int[] ICONS = {R.drawable.ic_home, R.drawable.ic_timer, R.drawable.ic_block, R.drawable.ic_memory, R.drawable.ic_settings};
-    private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage()};
-    private final LinearLayout[] tabs = new LinearLayout[5];                                // no tab for Block: it opens from Focus
+    private static final String[] KEYS = {"home", "focus", "block", "memory", "settings", "study", "quiz", "test", "cards", "doubts", "homework", "exams", "notes"}, NAMES = {"Talk", "Focus", "Study", "You"};
+    private static final int[] ICONS = {R.drawable.ic_mic, R.drawable.ic_sun, R.drawable.ic_book, R.drawable.ic_user}, TABS = {0, 1, 5, 4}, UNDER = {0, 1, 1, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5};      // which page a button opens, and which button a page belongs to
+    private final Page[] pages = {new HomePage(), new FocusPage(), new BlockPage(), new MemoryPage(), new SettingsPage(), new StudyPage(), new QuizPage(), new TestPage(), new ListPage("cards"), new ListPage("doubts"), new ListPage("homework"), new ListPage("exams"), new ListPage("notes")};
+    private final LinearLayout[] tabs = new LinearLayout[4];
     SkyView sky;
     private FrameLayout body;
+    private LinearLayout foot;
     private int at = -1, top;
+    int top() { return top; }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        me = this;
         edgeToEdge(this);
         build();
         show(b != null ? b.getInt("at") : index(getIntent()));
@@ -45,26 +49,26 @@ public final class MainActivity extends Activity implements App.OnChange {
         body = new FrameLayout(this);
         all.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout bar = Ui.row(this);
-        for (int i = 0; i < 5; i++) {
-            if (i == 2) continue;
-            final int n = i;
+        for (int i = 0; i < 4; i++) {
+            final int n = TABS[i];
             LinearLayout t = Ui.column(this);
             t.setGravity(Gravity.CENTER);
-            t.setMinimumHeight(Ui.dp(this, 64));
+            t.setMinimumHeight(Ui.dp(this, 62));
             ImageView v = new ImageView(this);
             v.setImageResource(ICONS[i]);
             v.setScaleType(ImageView.ScaleType.CENTER);
-            t.addView(v, new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 32)));
-            TextView name = Ui.text(this, NAMES[i], 12, Ui.MUTED, true);
+            t.addView(v, new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 30)));
+            TextView name = Ui.text(this, NAMES[i], 12.5f, Ui.MUTED, true);
             name.setSingleLine(true);
             t.addView(name, new LinearLayout.LayoutParams(-2, -2));
+            t.setBackground(Ui.press(0, Ui.dp(this, 20), 0));
             t.setDefaultFocusHighlightEnabled(false);
             t.setContentDescription(NAMES[i]);
-            t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View x) { show(n); } });
+            t.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View x) { x.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); show(n); } });
             tabs[i] = t;
             bar.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
-        final LinearLayout foot = Ui.column(this);
+        foot = Ui.column(this);
         foot.addView(bar);
         all.addView(foot);
         all.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
@@ -91,39 +95,38 @@ public final class MainActivity extends Activity implements App.OnChange {
         show(4);
         Ui.ask(this, "Pair with your PC?", "Only continue if you just scanned the code in Veyro on your own PC, at " + android.net.Uri.parse(link).getQueryParameter("h") + ".", "Pair", () -> ((SettingsPage) pages[4]).pair(link, ""), "Cancel", null, false);
     }
-    void open(String page) { show(java.util.Arrays.asList(KEYS).indexOf(page)); }
+    void open(String page) { show(Math.max(0, java.util.Arrays.asList(KEYS).indexOf(page))); }
 
     private void show(int n) {
         if (at == n && pages[n].view != null) { pages[n].shown(); return; }
         if (at >= 0) pages[at].hidden();
         at = n;
         if (pages[n].view == null) pages[n].view = pages[n].build(this);
-        sky.tall(n == 0);
+        if (n > 1) sky.show(top / getResources().getDisplayMetrics().density + 58, 178, -1);      // Talk and Focus decide for themselves
         sky.refresh();
         body.setPadding(body.getPaddingLeft(), n == 0 ? 0 : top, body.getPaddingRight(), body.getPaddingBottom());
         if (n == 0) ((HomePage) pages[0]).room(top);
         body.removeAllViews();
         body.addView(pages[n].view, new FrameLayout.LayoutParams(-1, -1));
-        for (int i = 0; i < 5; i++) {
-            if (tabs[i] == null) continue;
-            boolean me = i == (n == 2 ? 1 : n);
-            int c = me ? Ui.TEXT : Ui.MUTED;
-            tabs[i].getChildAt(0).setBackground(Ui.press(me ? 0x33ffffff : 0, Ui.dp(this, 16), 0));
+        for (int i = 0; i < 4; i++) {
+            boolean on = TABS[i] == UNDER[n];
+            int c = on ? Ui.TEXT : 0xff8b9ac4;
             ((ImageView) tabs[i].getChildAt(0)).setImageTintList(ColorStateList.valueOf(c));
             ((TextView) tabs[i].getChildAt(1)).setTextColor(c);
-            tabs[i].setSelected(me);
+            tabs[i].setSelected(on);
         }
         pages[n].shown();
     }
 
     @Override public void changed() { if (at >= 0 && visible) pages[at].refresh(); }
-    @Override public void onBackPressed() { if (at == 2) show(1); else if (at != 0) show(0); else super.onBackPressed(); }
+    @Override public void onBackPressed() { if (at != UNDER[at]) show(UNDER[at]); else if (at != 0) show(0); else super.onBackPressed(); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("at", at); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); for (Page p : pages) p.view = null; int n = at; pages[n].hidden(); at = -1; show(n); }
     @Override protected void onStart() { super.onStart(); showing++; visible = true; App.get().watch(this); App.get().focus.tick(); Overlay.refused = false; Update.check(); Companion.screens(this); App.get().pc.soon(true); }
     @Override protected void onResume() { super.onResume(); if (at >= 0) pages[at].shown(); }
     @Override protected void onStop() { super.onStop(); showing--; visible = showing > 0; App.get().unwatch(this); if (at >= 0) pages[at].hidden(); Companion.screens(this); }
-    @Override protected void onDestroy() { ((HomePage) pages[0]).close(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (me == this) me = null; ((HomePage) pages[0]).close(); super.onDestroy(); }
+    static void askCalendar() { if (me != null) me.requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, 8); }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { Companion.update(this);
         if (code == 1) ((HomePage) pages[0]).micAnswer(r.length > 0 && r[0] == 0); else if (at >= 0) pages[at].refresh(); }
     @Override protected void onActivityResult(int code, int result, Intent d) { if (code == 5 && result == RESULT_OK) { App.get().prefs.edit().putBoolean("block_sites", true).apply(); Companion.update(this); } if (at >= 0) pages[at].refresh(); }
@@ -149,17 +152,17 @@ public final class MainActivity extends Activity implements App.OnChange {
         android.widget.ScrollView s = new android.widget.ScrollView(a);
         s.setFillViewport(true);
         FrameLayout f = new FrameLayout(a);
-        int side = Ui.dp(a, 16), wide = a.getResources().getDisplayMetrics().widthPixels;
-        content.setPadding(side, Ui.dp(a, 12), side, Ui.dp(a, 24));
+        int side = Ui.dp(a, 20), wide = a.getResources().getDisplayMetrics().widthPixels;
+        content.setPadding(side, Ui.dp(a, 12), side, Ui.dp(a, 28));
         f.addView(content, new FrameLayout.LayoutParams(Math.min(wide, Ui.dp(a, 600)), -2, Gravity.CENTER_HORIZONTAL));
         s.addView(f);
         return s;
     }
     static LinearLayout page(Activity a, String title) {
         LinearLayout l = Ui.column(a);
-        TextView t = Ui.text(a, title, 34, Ui.TEXT, true);
+        TextView t = Ui.text(a, title, 32, Ui.TEXT, true);
         if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
-        t.setPadding(Ui.dp(a, 4), Ui.dp(a, 10), 0, Ui.dp(a, 2));
+        t.setPadding(Ui.dp(a, 4), Ui.dp(a, 8), 0, Ui.dp(a, 38));
         l.addView(t);
         return l;
     }

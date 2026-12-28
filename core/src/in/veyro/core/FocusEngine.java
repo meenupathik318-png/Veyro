@@ -165,7 +165,10 @@ public final class FocusEngine {
         return finish(false);
     }
 
+    /** Told how much was studied, whenever a round ends. */
+    public java.util.function.IntConsumer studied;
     private void credit(double seconds, double at) {
+        if (studied != null) studied.accept((int) seconds);
         Map<String, Object> days = Json.map(state.get("days"));
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
         String day = f.format(new java.util.Date((long) (at * 1000)));
@@ -216,6 +219,20 @@ public final class FocusEngine {
         enter(s, WORK, now());
         s.put("stamp", now());
         commit("phase");
+    }
+    /** A little longer. Also in a hard session: that only makes it stricter. */
+    public synchronized void extend(int minutes) {
+        Map<String, Object> s = session();
+        if (s == null) throw new Refused("There's no focus timer running.");
+        if (minutes < 1 || minutes > 120) throw new Refused("Between 1 minute and 2 hours, please.");
+        if (isHard() && !WORK.equals(s.get("phase"))) throw new Refused("A break in a hard session can't get longer.");
+        if (SINGLE.equals(s.get("kind"))) {
+            if (d(s, "work") + minutes * 60 > MAX_MINUTES * 60L) throw new Refused("8 hours is the most.");
+            s.put("work", i(s, "work") + minutes * 60L); s.put("phase_len", i(s, "phase_len") + minutes * 60L);
+            if (s.get("paused_left") != null) s.put("paused_left", d(s, "paused_left") + minutes * 60);
+        } else if (s.get("paused_left") != null) s.put("paused_left", Math.min(d(s, "phase_len"), d(s, "paused_left") + minutes * 60));
+        else s.put("phase_started", Math.min(now(), d(s, "phase_started") + minutes * 60));         // the length of a round stays what the PC knows
+        commit("resumed");
     }
     public synchronized boolean harden() {
         Map<String, Object> s = session();
@@ -498,6 +515,7 @@ public final class FocusEngine {
         return false;
     }
     static String channelKey(String t) { return t.toLowerCase().replaceAll("^@+", "").replaceAll("[^\\p{L}\\p{N}]", ""); }
+    public synchronized List<String> channels() { List<String> l = new ArrayList<>(); for (Object o : list("study_channels")) l.add((String) o); return l; }
     public synchronized void addChannel(String name) {
         guard("allow new channels");
         for (Object c : list("study_channels")) if (channelKey((String) c).equals(channelKey(name))) throw new Refused(name + " is already a study channel.");

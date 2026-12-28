@@ -26,6 +26,8 @@ public final class App extends Application {
     in.veyro.core.Cloud cloud;
     in.veyro.core.Persona persona;
     PcLink pc;
+    in.veyro.core.Study study;
+    in.veyro.core.Limits limits;
     /** Everything that waits for a network, so the screen never does. */
     static final java.util.concurrent.ExecutorService WORK = java.util.concurrent.Executors.newCachedThreadPool();
     private final List<OnChange> watchers = new ArrayList<>();
@@ -49,6 +51,10 @@ public final class App extends Application {
         cloud = new in.veyro.core.Cloud(new in.veyro.core.Cloud.Keys() { @Override public String key(String provider) { return keys.get(provider); } });
         persona = new in.veyro.core.Persona(cloud);
         pc = new PcLink(this);
+        study = new in.veyro.core.Study(new File(dir, "study.json"), clock);
+        study.changed = this::tell;
+        limits = new in.veyro.core.Limits(new File(dir, "limits.json"), clock);
+        focus.studied = seconds -> { int e = limits.studied(seconds); if (e >= 60) MAIN.post(() -> Alarms.earned(App.this, e)); };
         store.changed = new Runnable() { @Override public void run() { tell(); pc.soon(false); } };
         focus.listen(new FocusEngine.Listener() { @Override public void onFocus(String event) { Alarms.onFocus(App.this, event); tell(); pc.soon(false); } });
         focus.tick();

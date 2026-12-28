@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0d0d10</color>
-    <color name="icon_bg">#0f3f8f</color>
+    <color name="bg">#0a1022</color>
     <style name="Veyro" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>
-        <item name="android:colorAccent">#8cc8ff</item>
-        <item name="android:colorPrimary">#16161a</item>
+        <item name="android:colorAccent">#7cc4ff</item>
+        <item name="android:colorPrimary">#141d38</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:alertDialogTheme">@style/Veyro.Dialog</item>
     </style>
     <style name="Veyro.Dialog" parent="android:Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#8cc8ff</item>
-        <item name="android:colorBackground">#212127</item>
+        <item name="android:colorAccent">#7cc4ff</item>
+        <item name="android:colorBackground">#131c36</item>
     </style>
     <style name="Veyro.Sheet" parent="Veyro">
         <item name="android:windowBackground">@android:color/transparent</item>

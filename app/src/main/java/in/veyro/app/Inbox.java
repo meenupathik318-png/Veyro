@@ -181,22 +181,41 @@ public final class Inbox extends NotificationListenerService {
         for (Chat c : found) { double f = c.name.equalsIgnoreCase(who) ? 2 : Names.fit(who, c.name); if (f > top) { top = f; best = c; } }
         return best;
     }
-    /** Sends them after one yes for all, and says how each one went. */
-    static Map<String, Object> send(List<Reply> l) {
+    /**
+     * One after the other: each is shown with what they wrote, and goes out after your yes; then the next one comes by itself. With together, one yes counts for all.
+     * With "Ask before sending" switched off they go out without a question.
+     */
+    static Map<String, Object> send(List<Reply> l, boolean together) {
         if (l.isEmpty()) throw new Refused("There was nothing to send.");
-        StringBuilder q = new StringBuilder(l.size() == 1 ? "Send this to " + l.get(0).who + "?\n\u201c" + l.get(0).text + "\u201d" : "Send these " + l.size() + " replies?");
-        if (l.size() > 1) for (Reply r : l) q.append("\n\n").append(r.who).append("\n\u201c").append(r.text).append('\u201d');
-        if (App.get().prefs.getBoolean("ask_send", true) && !Job.ask(q.toString(), l.size() == 1 ? "Send" : "Send all " + l.size())) return Talk.one("result", Job.declined() ? "The user said no. Nothing was sent." : "There was no answer, so nothing was sent.");
-        List<Object> sent = new ArrayList<>(), not = new ArrayList<>();
-        for (Reply r : l) {
-            if (Job.stopped()) { not.add(Talk.one(r.who, "stopped before this one")); continue; }
+        boolean ask = App.get().prefs.getBoolean("ask_send", true);
+        if (l.size() == 1) together = false;
+        if (ask && together) {
+            StringBuilder q = new StringBuilder("Send these " + l.size() + " replies?");
+            for (Reply r : l) q.append("\n\n").append(r.who).append("\n\u201c").append(r.text).append('\u201d');
+            if (!Job.ask(q.toString(), "Send all " + l.size())) return Talk.one("result", Job.declined() ? "The user said no. Nothing was sent." : "There was no answer, so nothing was sent.");
+        }
+        List<Object> sent = new ArrayList<>(), not = new ArrayList<>(), left = new ArrayList<>();
+        boolean gone = false;
+        for (int i = 0; i < l.size(); i++) {
+            Reply r = l.get(i);
+            if (Job.stopped() || gone) { not.add(Talk.one(r.who, gone ? "there was no answer any more" : "stopped before this one")); continue; }
+            if (ask && !together) {
+                String theirs = r.chat == null || r.chat.said.isEmpty() ? "" : r.chat.said.get(r.chat.said.size() - 1);
+                if (theirs.length() > 160) theirs = theirs.substring(0, 158).trim() + "\u2026";
+                if (!Job.ask("Send this to " + r.who + "?\n" + (theirs.isEmpty() ? "" : "They wrote: " + theirs + "\n\n") + "\u201c" + r.text + "\u201d" + (l.size() > 1 ? "\n\n" + (i + 1) + " of " + l.size() : ""), "Send")) {
+                    if (Job.stopped()) not.add(Talk.one(r.who, "stopped before this one")); else if (Job.declined()) left.add(r.who); else { gone = true; not.add(Talk.one(r.who, "there was no answer")); }
+                    continue;
+                }
+            }
             try {
-                Job.status("Answering " + r.who);
+                Job.status((l.size() > 1 ? i + 1 + " of " + l.size() + ": " : "") + "Answering " + r.who);
                 if (r.chat == null || r.chat.reply == null || !quick(r.chat, r.text)) Skills.send(r.who, r.text, r.chat == null ? "" : r.chat.app);
                 sent.add(r.who);
             } catch (Refused e) { not.add(Talk.one(r.who, e.getMessage())); }
         }
+        if (sent.isEmpty() && not.isEmpty()) return Talk.one("result", "The user said no. Nothing was sent.");
         Map<String, Object> m = Talk.one("sent", sent);
+        if (!left.isEmpty()) m.put("left_out_by_them", left);
         if (!not.isEmpty()) m.put("not_sent", not);
         return m;
     }
@@ -271,7 +290,7 @@ public final class Inbox extends NotificationListenerService {
                     if (r.chat != null) r.who = r.chat.name;
                     if (!r.who.isEmpty() && !r.text.isEmpty()) l.add(r);
                 }
-                return plain() ? hand(l) : send(l);
+                return plain() ? hand(l) : send(l, Boolean.TRUE.equals(a.get("all_at_once")));
             }
         }
     }
@@ -285,7 +304,7 @@ public final class Inbox extends NotificationListenerService {
         return m;
     }
 
-    /** The same without the live voice: read them all, write the answers, send them after one yes. hint: what you'd like said. */
+    /** The same without the live voice: read them all, write the answers, show them one by one. hint: what you'd like said. */
     static String answerAll(String app, String hint) {
         List<Chat> l = plain() ? read(list(app)) : unread(app, true);
         if (l.isEmpty()) return "You have no unread messages.";
