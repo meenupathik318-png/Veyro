@@ -359,7 +359,7 @@ final class Learn {
                 if (!on) { if (l.night()) throw new Refused("It's sleep time now. You can switch it off in the morning."); l.sleep("", ""); said = "Sleep mode is off."; break; }
                 String from = s(a, "from").isEmpty() ? l.sleepFrom().isEmpty() ? "22:30" : l.sleepFrom() : s(a, "from"), to = s(a, "to").isEmpty() ? l.sleepTo() : s(a, "to");
                 l.sleep(from, to);
-                said = "From " + Doer.pretty(from) + " to " + Doer.pretty(to) + ", " + endless() + " stay closed. Sleep well.";
+                said = "From " + Doer.pretty(from) + " to " + Doer.pretty(to) + ", " + (nightly().isEmpty() ? "distracting apps" : names(nightly(), 3)) + (nightly().size() == 1 ? " stays" : " stay") + " closed. Sleep well.";
                 break;
             }
             default: throw new Refused("Which limit: minutes a day, earning them, or sleep?");
@@ -369,6 +369,8 @@ final class Learn {
         return say(said + (note.isEmpty() ? "" : " " + note));
     }
     /** The endless apps on this phone, in words. */
+    /** What sleep time closes: everything distracting, and what's on your own list. */
+    static List<String> nightly() { List<String> l = app(in.veyro.core.Kinds.ALL); for (String p : App.get().focus.blockedApps()) if (!l.contains(p) && !App.get().apps.untouchable().contains(p)) l.add(p); return l; }
     static String endless() { String n = names(app(in.veyro.core.Kinds.REELS), 3); return n.isEmpty() ? "reels" : n; }
     static List<String> app(String kind) {
         List<String> l = new ArrayList<>();

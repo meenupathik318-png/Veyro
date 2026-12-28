@@ -13,6 +13,8 @@ final class Repair {
     private static final Map<String, String> HEAD = Text.table(Tables.HEADS);
     private static final List<String> VERBS = Arrays.asList(("open|close|search|play|start|launch|pause|resume|increase|decrease|minimize|maximize|switch|unmute|unblock|refresh|"
             + "restart|volume|screenshot|schedule").split("\\|"));
+    /** Real words, never "corrected": "block" looks like "unblock", "mute" like "unmute", and they mean the opposite. */
+    private static final java.util.Set<String> REAL = new java.util.HashSet<>(Arrays.asList(Tables.VERBS.split("\\|")));
     private static List<Object[]> loose, phrases;
 
     private static List<Object[]> compile(String[] rows) {
@@ -43,7 +45,7 @@ final class Repair {
             String head = HEAD.get(low);
             if (head.equals("start")) rest = rest.replaceAll("(?i)^(?:a |an |the )?(?=\\d+ minute)", "a ");
             out.add(head + " " + rest);
-        } else if (!rest.isEmpty() && !VERBS.contains(low) && low.length() > 3) {
+        } else if (!rest.isEmpty() && !VERBS.contains(low) && !REAL.contains(low) && low.length() > 3) {
             String near = Text.closest(low, VERBS, 0.78);
             if (near != null) out.add(near + " " + rest);
         }

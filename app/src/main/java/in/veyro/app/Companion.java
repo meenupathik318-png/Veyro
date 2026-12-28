@@ -175,6 +175,9 @@ public final class Companion extends Service implements Sheet.Host {
     private static java.util.List<String> reels; private static long reelsAt;
     private static boolean endless(String app) { if (reels == null || System.currentTimeMillis() - reelsAt > 60_000) { reels = Learn.app(in.veyro.core.Kinds.REELS); reelsAt = System.currentTimeMillis(); } return reels.contains(app); }
 
+    private static java.util.List<String> late; private static long lateAt;
+    private static boolean nightly(String app) { if (late == null || System.currentTimeMillis() - lateAt > 20_000) { late = Learn.nightly(); lateAt = System.currentTimeMillis(); } return late.contains(app); }
+
     private void refresh() {
         App a = App.get();
         a.focus.tick();
@@ -188,6 +191,7 @@ public final class Companion extends Service implements Sheet.Host {
         endless = seen && limits && !mine && endless(front) && (VeyroAccess.on == null || Tube.reels(front));
         long now = android.os.SystemClock.elapsedRealtime();
         if (seen && limits && !mine && endless(front)) rule = a.limits.check();
+        if (seen && limits && !mine && a.limits.night() && nightly(front)) rule = Limits.NIGHT;     // games and films too, when it's time to sleep
         if (rule == Limits.EARN && s.onBreak()) rule = Limits.FREE;
         if (rule != Limits.FREE && rule != Limits.NIGHT && VeyroAccess.on != null && !endless) rule = Limits.FREE;      // chatting in the same app is fine
         if (endless && rule == Limits.FREE && screenOn && cover == null) { if (counted > 0) spent += (int) Math.min(3000, now - counted); counted = now; if (spent >= 5000) { a.limits.used(spent / 1000); spent %= 1000; } } else { counted = 0; if (spent >= 1000) { a.limits.used(spent / 1000); spent = 0; } }

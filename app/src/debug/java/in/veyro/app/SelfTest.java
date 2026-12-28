@@ -567,6 +567,32 @@ public final class SelfTest extends Instrumentation {
         tell("turn off earning reels");
         check("sleep", tell("sleep mode from 10:30 pm to 6 am").contains("stay closed") && app.limits.sleepFrom().equals("22:30"), said);
         tell("turn off sleep mode");
+        String some = null;
+        for (String p : app.apps.all().keySet()) if (!app.apps.untouchable().contains(p) && !Learn.app(in.veyro.core.Kinds.ALL).contains(p) && !p.contains("google.android.gms") && !p.contains("chrome") && !p.contains("standin") && getTargetContext().getPackageManager().getLaunchIntentForPackage(p) != null && (some == null || p.contains("contacts") || p.contains("gallery") || p.contains("photos"))) some = p;
+        if (some != null) {
+            String name = app.apps.name(some);
+            check("block for an hour", tell("block " + name + " and all the games on my phone for 1 hour").contains(name) && app.focus.status().active && app.focus.status().left > 3500 && app.focus.blockedApps().contains(some), said);
+            check("two hours make it longer", tell("block " + name + " for 2 hours").length() > 0 && app.focus.status().left > 7000 && app.focus.status().left <= 7200, said + " " + app.focus.status().left);
+            tell("stop the timer");
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            int now = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+            app.limits.sleep(String.format(java.util.Locale.US, "%02d:%02d", (now + 1380) % 1440 / 60, now % 60), String.format(java.util.Locale.US, "%02d:%02d", (now + 60) % 1440 / 60, now % 60));
+            runOnMainSync(() -> Companion.update(getTargetContext()));
+            command("input keyevent KEYCODE_HOME");
+            rest(800);
+            getTargetContext().startActivity(getTargetContext().getPackageManager().getLaunchIntentForPackage(some).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            final String asleep = some;
+            check("closed when it's time to sleep: " + name, until(15000, () -> Companion.covering.equals(asleep)), Companion.covering);
+            rest(700);
+            picture("sleep");
+            app.limits.sleep("", "");
+            command("input keyevent KEYCODE_HOME");
+            check("and open again after it", until(8000, () -> Companion.covering.isEmpty()), Companion.covering);
+            check("block at night", tell("block " + name + " after 10 pm").contains("10") && app.limits.sleepFrom().equals("22:00"), said);
+            app.limits.sleep("", "");
+            tell("unblock " + name); tell("unblock games");
+            command("am force-stop " + some);
+        }
 
         // a class
         final int filter = app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter(), ringer = app.getSystemService(android.media.AudioManager.class).getRingerMode();

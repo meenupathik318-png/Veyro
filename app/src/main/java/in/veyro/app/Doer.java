@@ -206,6 +206,11 @@ final class Doer {
             case "start_focus": case "start_pomodoro": case "focus_preset": {
                 List<String> tasks = a.str("tasks").isEmpty() ? null : Arrays.asList(a.str("tasks").split("; "));
                 String strict = a.args.containsKey("strict") ? a.str("strict") : null;
+                if (Boolean.TRUE.equals(a.args.get("keep")) && f.status().active) {         // "block Instagram for an hour" while a round is running: it lasts at least that long
+                    int more = a.num("minutes", 25) - (f.status().left + 59) / 60;
+                    for (; more > 0; more -= 120) f.extend(Math.min(120, more));
+                    return FocusEngine.mins(f.status().left) + " to go.";
+                }
                 FocusEngine.Status s = a.is("start_focus") ? f.start((Integer) a.args.get("minutes"), strict, tasks) : a.is("focus_preset") ? f.preset(a.str("name"), strict)
                         : f.pomodoro((Integer) a.args.get("work"), (Integer) a.args.get("short"), null, (Integer) a.args.get("cycles"), strict, tasks);
                 return started(c, s);

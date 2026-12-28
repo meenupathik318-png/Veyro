@@ -23,7 +23,7 @@ final class Everyday {
     private static final Map<String, String> SPELT = new HashMap<>();
     static {
         for (String r : ("call=kol,kaul|phone=phon|whatsapp=vhaatsep,vaatsep,vhaatsaep,vhaatsaip,vatsep,vhatsep|message=maisej,mesej|messages=maisejes,maisejej|chat=chait|chats=chaits|unread=anareed,anrid|reply=riplaaee,riplai|alarm=alaarm,alaram|instagram=instaagraam,instaa|"
-                + "games=gems,gaims|game=gem,gaim|block=blok|unblock=anablok,anblok|focus=phokas|timer=taaimar|time=taaim|maths=maiths,gaint|exam=egjaam,igjaam,ekjaam|homework=homavark,homvark|page=pej|questions=kveshchan,kveshchans|quiz=kvij|minute=minat|silent=saailent|mode=mod|"
+                + "liye=lie|sirf=sirph,siraph|games=gems,gaims|game=gem,gaim|block=blok|unblock=anablok,anblok|focus=phokas|timer=taaimar|time=taaim|maths=maiths,gaint|exam=egjaam,igjaam,ekjaam|homework=homavark,homvark|page=pej|questions=kveshchan,kveshchans|quiz=kvij|minute=minat|silent=saailent|mode=mod|"
                 + "productive=prodaktiv|creative=kriyetiv,krietiv|video=veediyo|notes=nots|schedule=shedyool,shedyul|calendar=kailendar,kelendar|battery=baitaree,baitree|youtube=yootyoob,yootyub|study=stadee|school=skool|class=klaas|break=brek|science=saains|physics=phijiks,phijeeks|"
                 + "chemistry=kemistree|biology=baayolojee|history=histree|english=inglish|hindi=hindee|january=janavaree|february=pharavaree|march=maarch|april=aprail|may=maee|june=joon|july=julaaee|august=agast|september=sitambar|october=aktoobar|november=navambar|"
                 + "december=disambar|padhai=paraaee|padho=paro|padhna=paranaa|padhni=paranee|karni=karanee|karna=karanaa|kitna=kitanaa|kitni=kitanee|kitne=kitane|mujhse=mujhase|milte=milate|pucho=poochho|sawaal=savaal|somvar=somavaar|mangalvar=mangalavaar|"
@@ -37,7 +37,7 @@ final class Everyday {
     }
 
     // ---------------------------------------------------------------- clock times and days
-    private static final String PART = "subah|savere|sawere|sabere|morning|dopahar|dopeher|dopehar|afternoon|sham|shaam|evening|raat|rat|night|tonight",
+    static final String PART = "subah|savere|sawere|sabere|morning|dopahar|dopeher|dopehar|afternoon|sham|shaam|evening|raat|rat|night|tonight",
             HOUR = "\\d{1,2}|ek|do|teen|tin|char|chaar|paanch|panch|chhe|chhah|che|saat|aath|nau|das|gyarah|gyara|barah|bara|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve",
             DO = "(?:karo|kar do|kardo|kar dena|kar de|karna hai|karna|karni hai|kar lo|kar|kijiye|kar dijiye|karwa do|karke rakho)", PUT = "(?:lagao|laga do|lagado|laga dena|laga de|lagana|laga|set " + DO + "|rakho|rakh do|" + DO + ")";
     private static final Pattern AT = Text.p("\\b(?:(?<p>" + PART + ")(?: ko| ke| me| mein)? )?(?:(?<f>sadhe|saadhe|saade|sare|sava|savaa|sawa|paune|half past|quarter past|quarter to) )?(?<h>" + HOUR + ")(?:[.:](?<m>\\d{2}))? ?(?:(?<u>baje|bje|am|pm|a\\.m\\.?|p\\.m\\.?|o'?clock)(?: (?:ke |in the |at )?(?<q>" + PART + "))?|(?:in the |at )(?<r>" + PART + "))(?![a-z])"
@@ -68,11 +68,16 @@ final class Everyday {
         return a;
     }
     private static final List<String> HINDI = Arrays.asList("zero", "ek", "do", "teen", "char", "paanch", "chhe", "saat", "aath", "nau", "das", "gyarah", "barah");
+    /** The number of minutes people say in Hindi: 15=... */
+    static final String TENS = "15=|pandrah|pandra|20=|bees|bis|25=|pachees|pachis|pachchis|30=|tees|tis|35=|paintees|paintis|paitis|40=|chalees|chalis|45=|paintalees|paintalis|paitalis|50=|pachaas|pachas|pachaas|";
+    private static final String TEN = TENS.replaceAll("\\d\\d=\\|", "").replaceAll("\\|$", "");
+    static final String MANY = "(?:\\d{1,3}|" + HOUR + "|" + TEN + "|aadh[ae]|half an?|an?|dedh|dhai|dhaai)";
     private static int count(String w) {
         w = w.toLowerCase(Locale.ROOT);
         if (w.matches("\\d{1,4}")) return Integer.parseInt(w);
         w = w.equals("tin") ? "teen" : w.equals("chaar") ? "char" : w.equals("panch") ? "paanch" : w.equals("chhah") || w.equals("che") ? "chhe" : w.equals("gyara") ? "gyarah" : w.equals("bara") ? "barah" : w;
-        int i = HINDI.indexOf(w);
+        int i = HINDI.indexOf(w), k = TENS.indexOf("|" + w + "|");
+        if (k >= 0) return Integer.parseInt(TENS.substring(TENS.lastIndexOf('=', k) - 2, TENS.lastIndexOf('=', k)));
         Integer n = i >= 0 ? Integer.valueOf(i) : Text.number(w);
         return n == null ? -1 : n;
     }
@@ -112,7 +117,7 @@ final class Everyday {
         return iso(g);
     }
     private static String iso(Calendar c) { return String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DATE)); }
-    private static String hhmm(int minute) { return String.format(Locale.US, "%02d:%02d", minute / 60, minute % 60); }
+    static String hhmm(int minute) { return String.format(Locale.US, "%02d:%02d", minute / 60, minute % 60); }
 
     // ---------------------------------------------------------------- the sentences
     private static final String NAMES = "(?!(?:it|this|that|them|him|her|isko|usko|ise|use|inko|unko|yeh?|woh?|sab|mujhe)\\b)";
@@ -193,7 +198,7 @@ final class Everyday {
             UP_AT = Text.p("^(?:(?:mujhe |main |kal |aaj |parso )*(?<a>.+?) (?:uthna|uthana|jagna) (?:hai|h|padega|chahiye|chahta hu\\w*|chahti hu\\w*)|i (?:have to|need to|want to|must) (?:wake|get) up (?<b>at .+?)(?: tomorrow)?)$");
     /** The words a message often starts with: they show where the name ends. */
     private static final String STARTS = "hi+|hello|hey+|i|i'?m|i'?ll|i'?ve|we|we'?re|are|is|can|could|will|where|when|what|why|who|how|do|did|don'?t|does|let'?s|please|good|happy|congrat\\w*|call|come|ok|okay|yes|no|thanks?|sorry|kya|kab|kahan|kaha|kaise|kyun?|kal|aaj|main|mai|mein|hum|tum|aap|bhai|yaar|haan|nahi|mujhe|mera|meri|namaste|reached|pahunch\\w*|ghar|jaldi|abhi";
-    private static final Pattern
+    static final Pattern
             FREE = Text.p("^.+ (?:par|pe|ke liye|about|on|ke baare me|ka|ki) (?:ek |chhota |chota |lamba |short )*(?:essay|nibandh|paragraph|letter|patra|application|poem|kavita|speech|bhashan|story|kahani|summary|article)(?: (?:likho|likh do|likh ke do|banao|bana do|sunao|suna do|batao|chahiye))?$|^(?:(?:i want to|i wanna|i need to|let me) )?sleep$|^mujhe sona hai$|^(?:how to|kaise) .+$|^.+ kaise (?:bana\\w*|kar\\w*|ho\\w*|sikh\\w*|likh\\w*|yaad|solve|ke|kiya|rakh\\w*)(?: .*)?$|^i(?:'?ve| have)? (?:finished|done|completed) .+ (?:what|now what|ab kya)\\b.*$"
                     + "|^(?:start|do it|do that|try|once) again$|^(?:search|open|play|download|delete|save|send|share|forward) (?:this|it|that|the)(?: (?:link|video|photo|message|number|file))?(?: .+ (?:sent|sends))?(?: (?:to|with) .+)?$|^(?:focus|padhai|dhyan|man|study).* nahi .*(?:raha|rahi|lagta|lag|hota|hoti|pata|pati).*$|^.+ (?:ke liye|minutes? ke liye|min ke liye) (?:khol|kholo|chalao|open|unlock).*$|^(?:reels?|shorts?|instagram) (?:ka |ki |ke )?kitn[aei] (?:time |minutes? )?(?:bach[aei]|baki)(?: hai| hain)?$|^kitn[aei] (?:reels?|shorts?|instagram) (?:bach[aei]|baki)(?: hai| hain)?$"
                     + "|^(?:hindi|english) (?:me|mein) (?:baat|bolo|bol|batao|jawab)(?: .*)?$|^(?:speak|talk|answer|reply) in (?:hindi|english|hinglish)$|^(?:play|show) the (?:video|photo|picture) .+$"
@@ -242,7 +247,7 @@ final class Everyday {
         }
         return value;
     }
-    private static List<Act> understood(String said, long now) {
+    static List<Act> understood(String said, long now) {
         String t = latin(said).replaceAll("[.!?।]+$", "").replaceAll("\\s+", " ").trim(), low = t.toLowerCase(Locale.ROOT);
         if (low.length() != t.length()) t = low;
         if (low.isEmpty() || low.length() > 260) return null;
@@ -278,6 +283,8 @@ final class Everyday {
         if (NO_LIMIT.matcher(low).matches()) return one("limits", "what", "reels_a_day", "minutes", 0);
         if (NO_NIGHT.matcher(low).matches()) return one("limits", "what", "sleep", "on", false);
         if ((m = NIGHTLY.matcher(low)).matches()) { Integer a = m.group("a") == null ? Integer.valueOf(22 * 60) : whole(m.group("a"), true); return a == null ? null : one("limits", "what", "sleep", "on", true, "from", hhmm(a), "to", "06:00"); }
+        List<Act> close = BlockGrammar.parse(t, low, now);
+        if (close != null) return close;
         if ((m = ALLOW.matcher(t)).matches()) return all("unblock", m.group("x") != null ? m.group("x") : m.group("y"));
         if (MINE.matcher(low).matches()) return one("block", "name", "everything");
         if ((m = NOT_OPEN.matcher(t)).matches()) return all("block", m.group("x") != null ? m.group("x") : m.group("y") != null ? m.group("y") : m.group("z"));
@@ -456,7 +463,7 @@ final class Everyday {
     }
     /** "dedh ghanta" as 90 minutes; 0 when it's no length. */
     static int length(String t) {
-        Matcher m = Text.p("(\\d{1,3}|" + HOUR + "|aadh[ae]|half an?|an?|dedh|dhai|dhaai) ?(min\\w*|h\\w*|gh\\w*)").matcher(t.trim());
+        Matcher m = Text.p("(" + MANY + ") ?(min\\w*|h\\w*|gh\\w*)").matcher(t.trim());
         if (!m.matches()) return 0;
         String n = m.group(1).toLowerCase(Locale.ROOT);
         double x = n.startsWith("aadh") || n.startsWith("half") ? .5 : n.equals("dedh") ? 1.5 : n.startsWith("dha") ? 2.5 : n.equals("a") || n.equals("an") ? 1 : count(n);
@@ -472,14 +479,14 @@ final class Everyday {
     private static int count1(String w) { return w.matches("aadhe|adhe|half an|an|a") ? 1 : count(w); }
 
     /** The whole text as a time. evening: a bare number means the evening. */
-    private static Integer whole(String t, boolean evening) {
+    static Integer whole(String t, boolean evening) {
         t = t.trim();
         At a = at(t.matches("\\d{1,2}") ? t + " baje" : t);
         if (a == null || a.from != 0 || a.to < t.length()) return null;
         return a.sure ? a.minute : evening ? a.minute >= 720 ? 0 : a.minute >= 6 * 60 ? a.minute + 720 : a.minute : a.minute;
     }
     private static String cap(String s) { s = s.trim(); return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
-    private static List<Act> one(String tool, Object... pairs) {
+    static List<Act> one(String tool, Object... pairs) {
         List<Object> l = new ArrayList<>();
         for (int i = 0; i + 1 < pairs.length; i += 2) if (pairs[i + 1] != null && !"".equals(pairs[i + 1])) { l.add(pairs[i]); l.add(pairs[i + 1] instanceof String ? ((String) pairs[i + 1]).trim() : pairs[i + 1]); }
         return Collections.singletonList(new Act(tool, l.toArray()));
