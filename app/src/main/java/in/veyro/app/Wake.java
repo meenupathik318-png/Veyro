@@ -255,7 +255,7 @@ final class Wake extends Thread {
                     });
                 }
             }
-        } catch (SecurityException | IllegalStateException e) { android.util.Log.w("Veyro", "Can't listen for the name", e); }
+        } catch (RuntimeException e) { android.util.Log.w("Veyro", "Can't listen for the name", e); }      // whatever happens here, it never takes the app down
         finally { running = false; if (source != null) source.close(); }
     }
     private void rest(int ms) { try { sleep(ms); } catch (InterruptedException ignored) { } }

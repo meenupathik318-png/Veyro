@@ -124,6 +124,8 @@ final class Talk implements Live.Ear {
         App.MAIN.removeCallbacks(hang);
         stage = s;
         given = mic != null ? mic : Talk.mic;
+        gate = new Gate(App.get().prefs.getFloat("echo", 0));                              // both before it counts as active: the wake word's thread hands over its sound from that moment
+        mouth = new Mouth();
         active = true;
         muted = direct = skip = asking = quieted = lost = showing = false;
         asker = step = null;
@@ -138,8 +140,6 @@ final class Talk implements Live.Ear {
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                 .setOnAudioFocusChangeListener(c -> { if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) sound(true); else if (c == AudioManager.AUDIOFOCUS_GAIN) sound(false); }, App.MAIN).build();
         if (!s.unseen()) a.requestAudioFocus(focus);                                       // your music only stops when you really called
-        gate = new Gate(App.get().prefs.getFloat("echo", 0));
-        mouth = new Mouth();
         if (before != null) early(before); else mouth.chime(true);
         listen();
         App.MAIN.removeCallbacks(tick);
@@ -214,7 +214,7 @@ final class Talk implements Live.Ear {
     /** Sound from the wake word's microphone, until our own runs. */
     void early(short[] s) {
         synchronized (out) {
-            if (!active || direct) return;
+            if (!active || direct || gate == null) return;
             for (int i = 0; i + Gate.FRAME <= s.length; i += Gate.FRAME) live.audio(java.util.Arrays.copyOfRange(s, i, i + Gate.FRAME));
             gate.midway();
         }
