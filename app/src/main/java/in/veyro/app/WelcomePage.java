@@ -99,7 +99,7 @@ final class WelcomePage extends MainActivity.Page {
             return;
         }
         if (at == 5) {
-            LinearLayout in = Ui.column(a);
+            LinearLayout box = Ui.column(a);
             List<String> apps = Learn.app(in.veyro.core.Kinds.ALL);
             for (final String p : apps.subList(0, Math.min(14, apps.size()))) {
                 LinearLayout r = Ui.toggle(a, App.get().apps.name(p), null, App.get().focus.blockedApps().contains(p), (b, on) -> { try { if (on) App.get().focus.blockApp(p); else App.get().focus.unblockApp(p); } catch (Refused ignored) { } });
@@ -108,10 +108,10 @@ final class WelcomePage extends MainActivity.Page {
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Ui.dp(a, 32), Ui.dp(a, 32));
                 ip.rightMargin = Ui.dp(a, 14);
                 r.addView(i, 0, ip);
-                Rows.add(in, r);
+                Rows.add(box, r);
             }
-            if (apps.isEmpty()) in.addView(Ui.text(a, "I see no games or social apps here. Good for you.", 16, Ui.MUTED, false));
-            l.addView(in, Ui.wide(a, 14));
+            if (apps.isEmpty()) box.addView(Ui.text(a, "I see no games or social apps here. Good for you.", 16, Ui.MUTED, false));
+            l.addView(box, Ui.wide(a, 14));
             l.addView(Ui.button(a, s.button, true, v -> over()), Ui.wide(a, 18));
             return;
         }
