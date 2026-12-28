@@ -75,6 +75,8 @@ public final class SelfTest extends Instrumentation {
                 else if (last.contains("papa ke message ka")) say = choice("{\"actions\":[{\"tool\":\"reply_chat\",\"args\":{\"who\":\"papa\",\"hint\":\"10 minute mein call karunga\"}}],\"say\":\"\"}");
                 else if (last.contains("sabse sasta")) say = choice("{\"actions\":[{\"tool\":\"do_on_phone\",\"args\":{\"goal\":\"treatflix par sabse sasta plan dhundo\"}}],\"say\":\"\"}");
                 else if (last.contains("lofi")) say = choice("{\"actions\":[{\"tool\":\"play_youtube\",\"args\":{\"query\":\"lofi music\"}}],\"say\":\"\"}");
+                else if (t.contains("This is my list of chats")) say = choice("{\"chats\":[{\"who\":\"Papa\",\"last\":\"movie chale kya 6 baje?\"},{\"who\":\"Rahul Test\",\"last\":\"movie chale kya 6 baje?\"}]}");
+                else if (t.contains("You write the user's replies to their unread chats")) say = choice("{\"replies\":[{\"who\":\"Papa\",\"text\":\"haan papa, aata hoon\"},{\"who\":\"Rahul Test\",\"text\":\"haan, 6 baje\"}],\"ask\":\"\"}");
                 else if (t.contains("image_url")) say = choice("You're looking at the home screen.");
                 else if (last.contains("motivate")) say = choice("{\"actions\":[],\"say\":\"You've already started, and that's the hard part. Do one small page now.\"}");
                 else if (last.contains("dark in here")) say = choice("{\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}},{\"tool\":\"unlock_bank\",\"args\":{}}],\"say\":\"Made it calmer.\"}");
@@ -184,6 +186,11 @@ public final class SelfTest extends Instrumentation {
         app.cloud.at("gemini", "http://127.0.0.1:" + s.getLocalPort());
         app.keys.put("gemini", "test-key-test-key-test-key");
         Skills.chatApp = "in.veyro.standin";
+        limit = 60;
+        check("reads the list of chats through Android's own screen sharing", tell("check whatsapp").contains("Papa: movie chale kya") && said.contains("Rahul Test") && fine, said);
+        rest(900);
+        check("and stops looking right after", !Look.on(), "still on");
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
         app.prefs.edit().remove("ready").apply();
         if (android.os.Build.VERSION.SDK_INT >= 29) command("cmd role add-role-holder --user 0 android.app.role.ASSISTANT in.veyro.app");
         else { command("settings put secure assistant in.veyro.app/.Assistant"); command("settings put secure voice_recognition_service in.veyro.app/.Assistant$Ears"); command("settings put secure voice_interaction_service in.veyro.app/.Assistant"); }
@@ -220,6 +227,13 @@ public final class SelfTest extends Instrumentation {
         before = asked.size();
         tell("what's on my screen");
         check("nor at one without a name", !fine && asked.size() == before && said.contains("password"), said + " " + (asked.size() - before));
+
+        // every unread chat, one after the other: Veyro types the reply in, sending is yours
+        questions.clear();
+        limit = 120;
+        check("answers the unread chats one by one", tell("open whatsapp and read all the unread chats and answer them one by one after my approval").contains("Answered Papa and Rahul Test") && questions.size() == 2 && questions.get(0).contains("Papa"), said + " " + questions);
+        limit = 40;
+        runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); } });
 
         final boolean web = android.webkit.WebView.getCurrentWebViewPackage() != null;
         if (web) browser(); else { log.append("      no web view on this virtual phone, so no browser part\n"); check("without a web view it says so", tell("yaar do reels scroll karke dikhao").length() > 0, said); }

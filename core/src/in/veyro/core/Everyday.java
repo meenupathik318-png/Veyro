@@ -163,6 +163,9 @@ final class Everyday {
             TEXT = Text.p("^(?:open whats ?app (?:and|then|aur) )?(?:message|msg|text|whats ?app) (?!(?:my|the|a|an|to|me|him|her|them|it|all|every\\w*|about|in|on|from|app|back|group|this|that|is|not|for|pe|par|mein|ko|web|business|status)\\b)(?<w>\\p{L}+(?: \\p{L}+){0,2}?)(?: (?:that|saying|ki))?[:,]? (?<x>(?:" + STARTS + ")\\b.*)$"),
             TELL = Text.p("^(?:whats ?app (?:pe|par|me|mein) )?(?<w>" + NAMES + ".{2,30}?) ko (?:whatsapp (?:pe |par )?)?(?:bol do|bolo|bol dena|bata do|bata dena|batao|keh do|keh dena|likh do|likho|message (?:karo|kar do|kar dena|bhejo|bhej do)|msg (?:karo|kar do|bhejo|bhej do))(?: ki| ke| that)?[:,]? (?<x>.{2,})$"),
             ASK = Text.p("^(?:whats ?app (?:pe|par|me|mein) )?(?<w>" + NAMES + ".{2,30}?) se (?:whatsapp (?:pe |par )?)?(?:pucho|puchho|poocho|puch lo|puchh lo|puch ke batao)(?: ki| ke)?[:,]? (?<x>.{3,})$"),
+            REPLY = Text.p("^(?:reply|answer|respond)(?: to)? (?:this|it)(?: chat| message| msg)?$|^(?:iska|isko|is (?:chat|message|msg) ka) (?:reply|jawaa?b|answer) (?:do|de do|karo|kar do|likho|likh do)$"
+                    + "|^(?:reply|respond) to (?!(?:every\\w*|all|sab|the|my|them|messages?|whats ?app|unread|new)\\b)(?<x>" + NAMES + ".{2,30}?)(?:'s)?(?: (?:message|msg|chat|text)s?)?(?: (?:on|in) whats ?app)?(?: (?:saying|that|with) (?<h>.+))?$"
+                    + "|^(?!(?:sab|sabhi|sabka|sabko|unread|naye)\\b)(?<y>" + NAMES + ".{2,30}?) (?:ko|ke (?:message|messages|msg|chat) ka|ka) (?:reply|jawaa?b) (?:do|de do|karo|kar do|likho|likh do|bhejo|bhej do)(?: (?:ki|that|ke) (?<i>.+))?$"),
             ALL_BLOCK = Text.p("^(?:block|close|band karo) (?:everything|all(?: the| my| of the)?(?: other)? apps?|every app|sab ?kuch|sab)(?: (?:except|but|other than|apart from|chhod ?kar|chhodke|ke alawa)(?: for)? (?<x>.+))?$|^(?<y>.+?) (?:chhod ?kar|chod ?kar|chhod ?ke|chod ?ke|ke alawa|ke siwa)(?: baki)? (?:sab(?: ?kuch)?|saa?re apps?|sabhi apps?)(?: ko)? (?:block|band) " + DO + "$|^(?:sab(?: ?kuch)?|saa?re apps?|sabhi apps?|sabhi)(?: ko)? block " + DO + "$"),
             NO_BLOCK = Text.p("^unblock (?:everything|all(?: the| my)?(?: apps?)?)$|^(?:sab(?: ?kuch)?|saa?re apps?|sabhi apps?)(?: ko)? unblock " + DO + "$"),
             WHAT = Text.p("^(?:kya ?kya|kaun ?kaun ?s[ie]? apps?|kaun ?s[ie] apps?|kya) (?:block(?:ed)?|band)(?: hai| hain)?$"),
@@ -236,6 +239,7 @@ final class Everyday {
         if ((m = TO.matcher(t)).matches()) return one("exam", "action", "whatsapp", "who", m.group("x"));
         if ((m = SEND.matcher(t)).matches() && !THINGS.matcher(m.group("x")).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", m.group("a").toLowerCase(Locale.ROOT));
         if ((m = TEXT.matcher(t)).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", "whatsapp");
+        if ((m = REPLY.matcher(t)).matches()) return one("reply_chat", "who", m.group("x") != null ? m.group("x") : m.group("y"), "hint", m.group("h") != null ? m.group("h") : m.group("i"));
         if ((m = TELL.matcher(t)).matches() && !THINGS.matcher(m.group("x")).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", "whatsapp");
         if ((m = ASK.matcher(t)).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", "whatsapp");
         if ((m = SEND_HI.matcher(t)).matches() && !THINGS.matcher(m.group("x")).matches()) return one("send_text", "who", m.group("w"), "text", m.group("x"), "app", "whatsapp");

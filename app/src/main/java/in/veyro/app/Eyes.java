@@ -20,6 +20,19 @@ final class Eyes {
     /** Android's own question. The answer comes to Talk.allowed. */
     static void ask() { App.MAIN.post(() -> LookActivity.stay(App.get())); }
     static void shut() { Look.end(); }
+    static volatile boolean refused;
+    static final String NO = "To see that, I need your yes to Android's question. If you make me your assistant app on the You page, I don't have to ask again.";
+    /** Worker thread: puts Android's question and waits for your answer. After a yes the screen can be seen until shut(). */
+    static boolean allowed() {
+        if (able()) return true;
+        refused = false;
+        Job.status("Allow me to see the screen");
+        ask();
+        for (int i = 0; i < 180 && !able() && !refused; i++) { if (Job.stopped()) throw new Refused("Stopped."); Hands.rest(250); }
+        if (!able()) return false;
+        Hands.rest(900);                                                                  // the question fades out first
+        return true;
+    }
 
     /** words: also everything written on it, numbered for tapping. */
     static Sight look(boolean words) {

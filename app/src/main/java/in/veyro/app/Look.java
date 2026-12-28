@@ -63,7 +63,7 @@ public final class Look extends Service {
             reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
             display = projection.createVirtualDisplay("veyro", w, h, m.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.getSurface(), null, App.MAIN);
             me = this;
-        } catch (RuntimeException e) { android.util.Log.w("Veyro", "Screen capture failed", e); if (stays) { close(); Talk.allowed(false); } else done("Android didn't let me see the screen. Try again.", false); return START_NOT_STICKY; }
+        } catch (RuntimeException e) { android.util.Log.w("Veyro", "Screen capture failed", e); if (stays) { Eyes.refused = true; close(); Talk.allowed(false); } else done("Android didn't let me see the screen. Try again.", false); return START_NOT_STICKY; }
         if (stays) Talk.allowed(true); else App.MAIN.postDelayed(() -> take(question, 0), 1100);       // let the question box disappear first
         return START_NOT_STICKY;
     }

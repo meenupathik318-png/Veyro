@@ -261,7 +261,16 @@ final class Skills {
     /** The chat on the screen, read as the phone's assistant. The answer is put into the chat when the person is in your contacts, otherwise on the clipboard. */
     private static String suggest(String who, String hint) {
         if (!App.get().cloud.configured()) throw new Refused("I need my AI brain for that. It's free: add your key on the You page.");
-        if (!Assistant.on()) throw new Refused("To read a chat, I have to be your phone's assistant app. Open Veyro's You page and choose me there.");
+        if (!Assistant.on()) {                                                            // one look through Android's screen sharing instead
+            boolean asked = !Eyes.able();
+            if (asked && !Eyes.allowed()) throw new Refused(Eyes.NO);
+            byte[] p;
+            try { p = Eyes.look(false).jpeg; } finally { if (asked) Eyes.shut(); }
+            if (p == null) throw new Refused("I couldn't get a picture of the chat.");
+            Job.status("Writing a reply");
+            String name = who.isEmpty() ? "them" : who;
+            return hand(name, App.get().cloud.look("This is my open chat with " + name + ". My own messages are on the right." + (hint.isEmpty() ? "" : " What I want to say: " + hint), android.util.Base64.encodeToString(p, android.util.Base64.NO_WRAP), WRITER).replaceAll("^[\"\u201c]|[\"\u201d]$", "").trim(), chatApp());
+        }
         Assistant.Sight see = Assistant.look();
         String app = see == null || see.seen == null ? "" : see.seen.app;
         if (!app.equals(chatApp != null ? chatApp : WHATSAPP[0]) && !app.equals(WHATSAPP[1])) throw new Refused("Open the chat" + (who.isEmpty() ? "" : " with " + who) + " first, then ask me again.");
@@ -277,6 +286,10 @@ final class Skills {
             Job.status("Writing a reply");
             text = App.get().cloud.look("This is my open chat with " + name + ". My own messages are on the right." + (hint.isEmpty() ? "" : " What I want to say: " + hint), Hands.jpeg(see.picture), WRITER).replaceAll("^[\"\u201c]|[\"\u201d]$", "").trim();
         } else throw new Refused("I can't read any messages in this chat.");
+        return hand(name, text, app);
+    }
+    /** The finished reply goes into the chat of someone you know, or onto the clipboard. */
+    private static String hand(String name, String text, String app) {
         halted();
         String[] person = null;
         if (chatApp == null && !name.equals("them")) try { person = Doer.contact(name); } catch (Refused several) { person = null; }

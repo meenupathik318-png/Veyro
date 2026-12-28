@@ -26,7 +26,7 @@ public final class LookActivity extends Activity {
     @Override protected void onActivityResult(int code, int result, Intent data) {
         boolean stay = getIntent().getBooleanExtra("stay", false);
         if (result == RESULT_OK && data != null) startForegroundService(new Intent(this, Look.class).putExtra("data", data).putExtra("stay", stay).putExtra("question", getIntent().getStringExtra("question")));
-        else if (stay) Talk.allowed(false); else TalkActivity.answer(this, "Okay, I won't look.", false);
+        else if (stay) { Eyes.refused = true; Talk.allowed(false); } else TalkActivity.answer(this, "Okay, I won't look.", false);
         finish();
         overridePendingTransition(0, 0);
     }
