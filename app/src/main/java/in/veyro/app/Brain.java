@@ -32,12 +32,13 @@ final class Brain {
     /** It just asked for the chapters of an exam, so a list of them is the answer. */
     static void wantsChapters(String subject, String date) { exam = new Act("exam", "action", "add", "subject", subject, "date", date); chapters = System.currentTimeMillis() + 120_000; }
     private static final Pattern NOT_NOW = Pattern.compile("(?i)(?:i don'?t know|not sure|skip|later|none|nothing|baad (?:me|mein)|pata nahi|abhi nahi)\\b.*");
-    private static boolean onlyApps(String t) {
-        if (t.split("\\s+").length > 14) return false;
-        List<String> l = in.veyro.core.Kinds.parts(t.replaceFirst("(?i)^(?:please )?(?:close|block|just|only)\\s+", ""));
-        int known = 0;
-        for (String p : l) if (!in.veyro.core.Kinds.of(p).isEmpty() || App.get().apps.find(p) != null) known++;
-        return known > 0 && known * 2 >= l.size();
+    /** "Instagram and games", "everything except WhatsApp", "just YouTube", "nothing": null when it was about something else. */
+    private static List<Act> toClose(String t) {
+        List<Act> l = in.veyro.core.Understander.toClose(t);
+        if (l == null || l.isEmpty()) return l;
+        int known = 0, all = 0;
+        for (Act x : l) if (x.is("block")) { all++; if (!in.veyro.core.Kinds.of(x.str("name")).isEmpty() || App.get().apps.find(x.str("name")) != null) known++; }
+        return known > 0 && known * 2 >= all ? l : null;
     }
     static Boolean yesNo(String t) { t = t.trim(); return YES.matcher(t).matches() ? Boolean.TRUE : NO.matcher(t).matches() ? Boolean.FALSE : null; }
     static boolean isStop(String t) { return STOP.matcher(t.trim()).matches(); }
@@ -79,7 +80,10 @@ final class Brain {
             if (yes != null) { pending = null; if (yes) run(from, text, p, "", true, screen); else end(text, "Okay, cancelled.", true, screen); return; }
         }
         pending = null;
-        if (System.currentTimeMillis() < apps && onlyApps(text)) { apps = 0; run(from, text, Collections.singletonList(new Act("block", "name", text)), "", true, screen); return; }
+        if (System.currentTimeMillis() < apps) {
+            List<Act> close = toClose(text);
+            if (close != null) { apps = 0; if (close.isEmpty()) end(text, "Okay, everything stays open.", true, screen); else run(from, text, close, "", true, screen); return; }
+        }
         apps = 0;
         List<Act> read;
         try { read = a.mind.read(text); } catch (Refused e) { end(text, e.getMessage(), false, screen); return; }

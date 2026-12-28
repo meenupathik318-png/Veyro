@@ -225,7 +225,10 @@ final class Doer {
             case "set_focus_strictness": f.setPref("strict", a.str("strict")); return "New sessions will be " + a.str("strict") + ".";
             case "set_mode": f.setMode(a.str("mode")); return a.str("mode").equals(FocusEngine.CREATIVE) ? "Creative mode. Nothing is blocked." : "Productivity mode is on." + blockNote(c);
             case "add_task": return "Added: " + f.addTask(a.str("task")) + ".";
-            case "complete_task": return "Done: " + f.completeTask(a.str("task"), true) + ".";
+            case "complete_task": {                                                        // a chapter of the exam plan, a task of this round, or both
+                String chapter = Learn.chapterDone(a.str("task"));
+                try { return "Done: " + f.completeTask(a.str("task"), true) + "."; } catch (in.veyro.core.Refused e) { if (chapter.isEmpty()) throw e; return chapter; }
+            }
             case "uncomplete_task": return "Unticked: " + f.completeTask(a.str("task"), false) + ".";
             case "remove_task": return "Removed: " + f.removeTask(a.str("task")) + ".";
             case "clear_tasks": f.clearTasks(); return "Your task list is empty.";

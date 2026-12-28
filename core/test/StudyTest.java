@@ -66,6 +66,10 @@ public class StudyTest {
         check("what you missed moves on", !what.isEmpty() && moved, what);
         s.didChapter(exam, what, true); moved = false; for (Study.Step x : s.plan()) if (x.what.equals(what)) moved = true;
         check("what you did is gone", !moved, what);
+        s.exam("Geography", s.today() + 20, Arrays.asList("Chapter 1", "Chapter 2", "Chapter 3", "Rivers and lakes"));
+        check("chapter 3 is chapter 3", s.chapter("", "chapter 3")[1].equals("Chapter 3") && s.chapter("", "chapter three")[1].equals("Chapter 3") && s.chapter("", "chapter 7") == null && s.chapter("geography", "chapter 1")[1].equals("Chapter 1")
+                && s.chapter("", "rivers and lakes")[1].equals("Rivers and lakes") && s.chapter("", "gravity")[1].equals("Gravity") && s.chapter("maths", "chapter 3") == null && s.chapter("", "my room") == null, "");
+        for (Study.Exam e : s.exams()) if (e.subject.equals("Geography")) s.remove("exams", e.id);
         s.exam("Biology", s.today() + 2, Arrays.asList("A", "B", "C", "D", "E", "F", "G", "H"));
         check("says when it's too tight", s.tight().startsWith("Biology is tight"), s.tight());
         System.out.println(s.text());
@@ -79,6 +83,17 @@ public class StudyTest {
                 {"study with a friend", "[friend{action=start}]"}, {"study with my friend for 45 minutes", "[friend{action=start, minutes=45}]"}, {"study with Rahul", "[friend{action=start, who=Rahul}]"}, {"join K7MP-Q2XA", "[friend{action=join, code=K7MPQ2XA}]"}, {"join k7mp q2xa", "[friend{action=join, code=K7MPQ2XA}]"}, {"class mode for 40 minutes", "[class_mode{minutes=40}]"}, {"class mode until 2 pm", "[class_mode{until=14:00}]"}, {"class mode monday to friday from 8 to 2", "[class_mode{days=0,1,2,3,4, from=08:00, until=14:00}]"}, {"I'm in class until 1:30", "[class_mode{until=13:30}]"}, {"mock test on chemical bonding", "[mock_test{topic=chemical bonding}]"}, {"no homework today", "[reply{text=Good. Then today is yours.}]"},
                 {"message mummy that my homework is done", "[send_text{who=mummy, text=my homework is done, app=whatsapp}]"}, {"open instagram", "[open_website{site=instagram}]"}, {"play lofi on youtube", "[play_youtube{query=lofi}]"}, {"call papa", "[call{who=papa}]"}, {"what is homework in hindi", "[]"}, {"explain newton's first law", "[]"}};
         for (String[] x : say) check("\u201c" + x[0] + "\u201d", String.valueOf(u.read(x[0])).equals(x[1]), u.read(x[0]));
+        // after "What should I close?"
+        String[][] close = {{"Instagram and games.", "[block{name=Instagram}, block{name=games}]"}, {"Just Instagram", "[block{name=Instagram}]"}, {"Only Instagram and YouTube please", "[block{name=Instagram}, block{name=YouTube}]"}, {"Everything except WhatsApp.", "[block{name=everything}]"}, {"everything", "[block{name=everything}]"},
+                {"Umm, Instagram, Snapchat and all the games on my phone", "[block{name=Instagram}, block{name=Snapchat}, block{name=all the games}]"}, {"block Instagram for one hour", "[start_focus{minutes=60, keep=true}, block{name=Instagram}]"}, {"Instagram aur games band karo", "[block{name=Instagram}, block{name=games}]"},
+                {"nothing", "[]"}, {"No, thanks.", "[]"}, {"kuch nahi", "[]"}, {"Yeah, YouTube", "[block{name=YouTube}]"}, {"इंस्टाग्राम और गेम्स", "[block{name=instagram}, block{name=games}]"}, {"what is the capital of France and why is it called that by the people", "null"}};
+        for (String[] x : close) check("\u201c" + x[0] + "\u201d as an answer", String.valueOf(Understander.toClose(x[0])).equals(x[1]), Understander.toClose(x[0]));
+        // "it" is the plan, right after the plan
+        Understander w = new Understander(new LocalStore(File.createTempFile("mem", ".json"), clock), clock);
+        w.read("my maths exam is on 10 january"); w.read("algebra and geometry");
+        check("send it on WhatsApp", String.valueOf(w.read("send it on WhatsApp")).equals("[exam{action=whatsapp}]"), w.read("send it on WhatsApp"));
+        check("send it to Rahul", String.valueOf(w.read("send it to Rahul")).equals("[exam{action=whatsapp, who=Rahul}]"), w.read("send it to Rahul"));
+        check("put it in my calendar", String.valueOf(w.read("now put it in my calendar")).equals("[exam{action=calendar}]"), w.read("now put it in my calendar"));
         check("homework with its day", u.read("maths homework page 42 due tomorrow").get(0).str("due").matches("\\d{4}-\\d\\d-\\d\\d") && u.read("maths homework page 42 due tomorrow").get(0).str("what").equals("page 42"), u.read("maths homework page 42 due tomorrow"));
         check("kinds of apps", Kinds.of("all games").equals(Kinds.GAMES) && Kinds.of("social media apps").equals(Kinds.SOCIAL) && Kinds.of("reels").equals(Kinds.REELS) && Kinds.of("sab kuch").equals(Kinds.ALL) && Kinds.of("Instagram").isEmpty() && Kinds.parts("Instagram, YouTube aur games").size() == 3, Kinds.parts("Instagram, YouTube aur games"));
         check("which app is which", Kinds.fits(Kinds.GAMES, "com.some.game", 0, true) && !Kinds.fits(Kinds.SOCIAL, "com.whatsapp", 4, false) && Kinds.fits(Kinds.ALL, "com.instagram.android", 4, false) && !Kinds.fits(Kinds.ALL, "com.google.android.apps.maps", 6, false), "");

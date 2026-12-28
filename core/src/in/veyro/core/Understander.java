@@ -36,6 +36,12 @@ public final class Understander {
 
     public Understander(Memory store, Clock clock) { this.store = store; this.clock = clock; }
 
+    /** An answer to "What should I close?": what to block. Null when it's about something else, empty for "nothing". */
+    public static List<Act> toClose(String said) { return BlockGrammar.answer(said, System.currentTimeMillis()); }
+
+    private static final java.util.regex.Pattern
+            SEND_PLAN = Text.p("^(?:(?:please|now|and|then|ok(?:ay)?|also|yes|yeah)[, ]+)*(?:send|share|put|paste|forward|copy|post) (?:it|this|that|them)(?: to (?<w>(?!whats ?app\\b).+?))?(?<a> (?:on|in|to|into|via|over|through) (?:my )?whats ?app)?$|^(?:(?:ise|isko|ye|yeh|ab|haan)[, ]+)*whats ?app (?:pe|par|me|mein) (?:bhejo|bhej do|bhej|daalo|daal do|dalo|dal do|share karo|share kar do|copy karo|copy kar do|paste karo|paste kar do)$");
+
     public synchronized List<Act> read(String text) {
         learned = null; sure = false;
         List<Act> found = inner(text);
@@ -70,6 +76,11 @@ public final class Understander {
         if (follow != null) return follow;
         Act spoken = PhoneGrammar.spoken(Hinglish.romanise(said));
         if (spoken != null) return one(spoken);
+        Act before = last();
+        if (before != null && before.is("exam")) {                                          // the plan is what "it" means now
+            Matcher p = SEND_PLAN.matcher(Text.strip(Everyday.latin(said), " .,!?"));
+            if (p.matches() && (p.group("w") != null || p.group("a") != null || !p.group().toLowerCase(java.util.Locale.ROOT).matches("(?:.*\\W)?(?:send|share|put|paste|forward|copy|post) (?:it|this|that|them)"))) { sure = true; return one(p.group("w") == null ? new Act("exam", "action", "whatsapp") : new Act("exam", "action", "whatsapp", "who", p.group("w"))); }
+        }
         List<Act> day = Everyday.parse(said, clock.now());
         if (day != null) { sure = !day.isEmpty(); return day; }
         String hindi = Hinglish.translate(Hinglish.DEVA.matcher(said).find() ? said : text);
@@ -82,6 +93,7 @@ public final class Understander {
         List<Act> mind = changedMind(said);
         if (mind != null) return mind;
         List<Act> found = plain(said);
+        if (PlainEnglish.misread(said, found)) found = new ArrayList<>();
         if (found.isEmpty() && store != null) {
             String about = SkillsGrammar.aboutMe(said);
             if (about != null && !store.recall(about, 1).isEmpty()) return one(new Act("recall", "about", about));

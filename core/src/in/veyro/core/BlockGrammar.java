@@ -28,6 +28,7 @@ final class BlockGrammar {
             THAT = Text.p("^(?:it|this|that|them|isko|usko|ise|use|inko|unko|yeh?|woh?) (?:one|app|game|site|website|for|until|till|after|at|from|while|when|too|also|now)\\b.*$"),
             ASKS = Text.p(".*\\b(?:videos?|permissions?|settings?|access|mic|microphone|camera|location|restricted)\\b.*"),
             EXCEPT = Text.p(".*\\b(?:except|but|other than|apart from|chhod\\w*|chod ?kar|ke alawa|ke siwa)\\b.*"),
+            LET_HI = Text.p("^(?:(?:roz|din|ek din|daily|har din)(?: me| mein| ke| ka)? )?" + ONLY + "*(?<n>" + LEN + ") (?:hi |tak |ki |ka |ke liye )*" + ENDLESS + " (?:hi )?(?:ko )?(?:chalne|chalane|dekhne|use karne|kholne|khulne) (?:dena|do)$"),
             LET = Text.p("^(?<x>.+?)(?: ko)? (?:(?:roz|din|ek din|daily|har din)(?: me| mein| ke| ka)? )?" + ONLY + "*(?<n>" + LEN + ") (?:hi |tak |ke liye )*(?:chalne|chalane|dekhne|use karne|kholne|khulne) (?:dena|do)$"),
             LIMIT = Text.p("^(?:(?:only )?(?:allow|give|let)(?: me)?(?: to)?(?: (?:watch|use|scroll|see|have|open))? )?" + ONLY + "*(?<n>" + LEN + ")(?: of| for| ki| ka)? " + ENDLESS + EACH + "?$"
                     + "|^(?:only )?(?:let me|allow me to|i (?:only )?(?:should|want to|wanna|can|may|will)(?: only)?) (?:only |just )?(?:watch|use|scroll|open|see|be on|go on) (?:only )?" + ENDLESS + " (?:for )?" + ONLY + "*(?<m>" + LEN + ")" + EACH + "$"
@@ -36,9 +37,11 @@ final class BlockGrammar {
             WHAT = Text.p("^(?:(?<u>unblock|allow)|(?<v>block|(?:don'?t|do not|never) let me (?:open|use|watch|see|play|scroll|go on|go to|touch|check)|(?:stop|prevent|keep) me from (?:opening|using|watching|scrolling|playing|going on|going to|seeing|checking)|keep me (?:off|away from|out of)|lock me out of)|(?<c>close|shut|lock|stop)) (?<x>.+)$"
                     + "|^keep (?<k>.+?) (?:blocked|closed|locked|shut)(?<r>(?: .+)?)$"
                     + "|^(?<y>.+?)(?: ko)? (?:(?<z>un ?block|block)|(?<b>band|bandh|lock)) (?:rakho|rakhna|rakh do|" + Everyday.DO + ")(?<q>(?: .+)?)$"),
+            BLOCKED = Text.p("^(?:which|what|kaun ?s[aie]|kon ?s[aie]) (?:apps?|games?|sites?|websites?|things)? ?(?:are|is|have (?:i|you)|did (?:i|you)|do i have|hai|hain)? ?(?:blocked|closed|block|band)(?: (?:right now|now|currently|hai|hain|at the moment))?$"),
+            VAGUE = Text.p("^(?:(?:some|more|other|another|a few|few|any|an|one|certain|the|some more|a few more|one more|some other) )*(?:apps?|things?|stuff|sites?|websites?|something(?: else)?|more|kuch|kuch apps?|kuch aur)$"),
             LIST = Text.p("^(?:(?:open|show(?: me)?|see|check|read|what(?:'?s| is) (?:on|in)) )?(?:my |the )?block(?:ed)? ?list(?: (?:dikhao|dikha do|dikha|kholo|khol do|batao|bata do|kya hai|me kya hai|mein kya hai))?$"),
             FREE = Text.p("^(?:take|get|delete|remove|cut) (?<a>.+?) (?:off|from|out of) (?:the |my )?block(?:ed)? ?list$|^(?:stop|quit|no more) (?:blocking|closing) (?<b>.+)$|^let me (?:use|open|watch|see|play|go on) (?<c>.+)$"),
-            PHONE = Text.p(" (?:on|from|in) (?:my|the|this) (?:whole )?(?:phone|mobile|device)(?= )| (?:mere |apne |is )?(?:phone|mobile) (?:me|mein|se|pe|par)(?= )"),
+            PHONE = Text.p(" (?:on|from|in) (?:my|the|this) (?:whole )?(?:phone|mobile|device)(?= )| (?:mere |apne |is )?(?:phone|mobile) (?:me|mein|se|pe|par|ke|ka|ki)(?= )"),
             SOON = Text.p(" (?:right now|right away|immediately|at once|for me|for now|please|abhi(?: ke liye)?|from now(?: on)?|now|today|aaj|again|as well|completely|fully)(?= )"),
             STUDY = Text.p(" (?:while|when|whenever|if|during|as long as) (?:i(?:'?m| am| will)? )?(?:be )?(?:my |the |a |this |our )?(?:study(?:ing)?|studies|focus(?:s?ing|sed)?|working|learning|reading|revising|doing (?:my )?(?:homework|studies|study|work)|homework|in class|class(?:es)?|exams?|session|round|timer|pomodoro)(?: (?:time|hours?|sessions?|mode|rounds?|timer|is (?:on|running)))?(?: for(?: my| the| a)?(?: \\w+){0,2} (?:exams?|tests?|boards?|finals?|papers?|quiz))?(?= )"
                     + "| for (?:my |the |this |a )?(?:whole )?(?:study(?:ing)?|studies|focus(?:ing)?|session|round|homework|pomodoro)(?: (?:time|session|mode))?(?= )| in (?:my |the )?(?:study|focus) (?:time|mode|session)s?(?= )"
@@ -64,6 +67,7 @@ final class BlockGrammar {
         Matcher m = TILL.matcher(low);
         if (m.matches()) { int n = until(m.group("a") != null ? m.group("a") : m.group("b"), now); return n < 1 ? Collections.<Act>emptyList() : Everyday.one("start_focus", "minutes", n); }
         if ((m = LIMIT.matcher(low)).matches()) { int n = Everyday.length(m.group("n") != null ? m.group("n") : m.group("m") != null ? m.group("m") : m.group("o") != null ? m.group("o") : m.group("p")); return n < 1 ? null : Everyday.one("limits", "what", "reels_a_day", "minutes", n); }
+        if ((m = LET_HI.matcher(low)).matches() && Everyday.length(m.group("n")) > 0) return Everyday.one("limits", "what", "reels_a_day", "minutes", Everyday.length(m.group("n")));
         if ((m = LET.matcher(low)).matches()) return Everyday.length(m.group("n")) > 0 && Text.p(ENDLESS + "(?: (?:ko|roz|din(?: me| mein)?))*").matcher(m.group("x")).matches() ? Everyday.one("limits", "what", "reels_a_day", "minutes", Everyday.length(m.group("n"))) : Collections.<Act>emptyList();
         if (ROUND.matcher(low).matches()) {                                                 // "start a study session and block Instagram and games", "study for an hour with Instagram blocked"
             Matcher j = JOIN.matcher(t);
@@ -74,6 +78,7 @@ final class BlockGrammar {
                 String rest = t.substring(j.end());
                 Matcher c = CLOSED.matcher(rest);
                 List<Act> close = c.matches() ? names(c.group("x"), "block") : one(rest, now);
+                if (close == null && Everyday.ALL_BLOCK.matcher(rest).matches()) close = Everyday.understood(rest, now);
                 if (close == null || close.isEmpty()) continue;
                 List<Act> all = new ArrayList<>(start);
                 for (Act a : close) if (a.is("block")) all.add(a); else if (!a.is("start_focus")) return Collections.emptyList();
@@ -84,7 +89,7 @@ final class BlockGrammar {
     }
 
     private static List<Act> one(String t, long now) {
-        if (LIST.matcher(t).matches()) return Everyday.one("show_block_list");
+        if (LIST.matcher(t).matches() || BLOCKED.matcher(t).matches()) return Everyday.one("show_block_list");
         Matcher m = FREE.matcher(t);
         if (m.matches()) {
             List<Act> l = names(m.group("a") != null ? m.group("a") : m.group("b") != null ? m.group("b") : m.group("c"), "unblock");
@@ -124,6 +129,7 @@ final class BlockGrammar {
             for (String x : new String[]{"block " + c.s.trim(), c.s.trim() + " block karo"}) if (Everyday.ALL_BLOCK.matcher(x).matches()) { close = Everyday.understood(x, now); break; }
             if (close == null || close.isEmpty()) return Collections.emptyList();
         }
+        if (VAGUE.matcher(c.s.trim()).matches()) return loose ? null : off ? Everyday.one("show_block_list") : Collections.singletonList(new Act("block", "name", ""));      // "block some apps": which ones?
         List<Act> start = null;
         List<String> names = new ArrayList<>();
         for (String p : close != null ? Collections.singletonList("everything") : Kinds.parts(c.s)) {
@@ -149,6 +155,23 @@ final class BlockGrammar {
         if (minutes > 0) out.add(new Act("start_focus", "minutes", minutes, "keep", true)); else if (start != null) out.addAll(start);
         out.addAll(close);
         return out;
+    }
+
+    private static final Pattern
+            LEAD = Text.p("^(?:(?:just|only|please|close|block|also|and|maybe|umm?|uh+|hmm+|ok(?:ay)?|yes|yeah|yep|haan|sirf|bas|well|so|i think|let'?s say|you can (?:close|block)|(?:i want (?:you )?to|can you|could you) (?:close|block)|hey veyro|veyro)[, ]+)+"),
+            TRAIL = Text.p("(?:[, ]+(?:please|only|bhi|hi|too|also|as well|for now|is enough|will do|(?:ko )?(?:band|block|close) " + Everyday.DO + "|bas))+$"),
+            NOTHING = Text.p("^(?:no|nope|nah|no thanks?|no thank you|nothing|nothing(?: else| now| for now)?|none|none of them|not now|skip|skip it|leave it|don'?t(?: block| close)?(?: anything)?|kuch nahi|kuch nahin|nahi|nahin|rehne do|mat karo|koi nahi|i(?:'?m| am) (?:fine|good|okay))$");
+    /** What was said after "What should I close?". Null: that was something else. Empty: nothing. */
+    static List<Act> answer(String said, long now) {
+        String t = Text.strip(Everyday.latin(said).replaceAll("[.!?]+", " ").replaceAll("\\s+", " "), " ,");
+        if (t.isEmpty() || t.split(" ").length > 18) return null;
+        if (NOTHING.matcher(t.replace(",", "")).matches()) return Collections.emptyList();
+        t = TRAIL.matcher(LEAD.matcher(t).replaceFirst("")).replaceFirst("").trim();
+        if (t.isEmpty()) return null;
+        List<Act> l = Everyday.ALL_BLOCK.matcher("block " + t).matches() ? Everyday.understood("block " + t, now) : one("block " + t, now);
+        if (l == null || l.isEmpty()) return null;
+        for (Act a : l) if (!a.is("block", "unblock", "start_focus") || a.str("name").split(" ").length > 4) return null;
+        return l;
     }
 
     /** null when there's no name in it, empty when it isn't about apps or there's more to it than names. */

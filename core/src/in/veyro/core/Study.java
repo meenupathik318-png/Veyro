@@ -315,6 +315,29 @@ public final class Study {
         Collections.sort(l, new java.util.Comparator<Exam>() { @Override public int compare(Exam a, Exam b) { return Long.compare(a.day, b.day); } });
         return l;
     }
+    /** Which chapter is meant: the closest name, and "chapter 3" is never chapter 4. Null when there's none like it. */
+    public synchronized Object[] chapter(String subject, String said) {
+        Object[] best = null;
+        double top = .6;
+        String want = plainly(said), no = want.replaceAll("\\D+", " ").trim();
+        if (want.isEmpty()) return null;
+        for (Exam e : exams()) {
+            if (!subject.trim().isEmpty() && Text.ratio(e.subject.toLowerCase(java.util.Locale.ROOT), subject.trim().toLowerCase(java.util.Locale.ROOT)) <= .6) continue;
+            for (String c : e.chapters) {
+                String have = plainly(c), nr = have.replaceAll("\\D+", " ").trim();
+                if (!no.isEmpty() && !nr.isEmpty() && !no.equals(nr)) continue;
+                double r = Text.ratio(have, want);
+                if (have.length() > 3 && (" " + want + " ").contains(" " + have + " ")) r = Math.max(r, .95);
+                if (r > top) { top = r; best = new Object[]{e, c}; }
+            }
+        }
+        return best;
+    }
+    private static String plainly(String s) {
+        StringBuilder b = new StringBuilder();
+        for (String w : s.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]", " ").trim().split("\\s+")) { Integer n = w.isEmpty() ? null : Text.number(w); b.append(b.length() > 0 ? " " : "").append(n == null ? w : String.valueOf(n)); }
+        return b.toString();
+    }
     public synchronized void didChapter(long exam, String chapter, boolean done) {
         Map<String, Object> m = find("exams", exam);
         if (m == null) return;

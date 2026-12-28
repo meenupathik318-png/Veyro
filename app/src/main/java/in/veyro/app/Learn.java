@@ -75,6 +75,15 @@ final class Learn {
     private static Map<String, Object> with(Map<String, Object> m, Object... kv) { for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]); return m; }
     private static void page(String p) { App.MAIN.post(() -> App.open(App.get(), p)); }
 
+    /** "Chapter 3 is done": ticked off in the exam plan. "" when there's no such chapter. */
+    static String chapterDone(String said) {
+        Study st = App.get().study;
+        Object[] hit = st.chapter("", said);
+        if (hit == null) return "";
+        st.didChapter(((Study.Exam) hit[0]).id, (String) hit[1], true);
+        return String.valueOf(plan("Ticked off: " + hit[1] + ". ").get("result"));
+    }
+
     /** Typed, or planned by the AI: the answer as a sentence. */
     static String typed(Act a) { return String.valueOf(run(a.tool, a.args, false).get("result")); }
 
@@ -311,8 +320,10 @@ final class Learn {
                 return with(plan("Your " + s(a, "subject") + " exam is " + st.when(day) + ". "), "note", s(a, "chapters").isEmpty() ? "Ask which chapters are in it, then call this again with them." : "Offer to put the plan into their calendar, or to send it to them on WhatsApp.");
             }
             case "chapter_done": {
-                for (Study.Exam e : st.exams()) for (String c : e.chapters) if ((s(a, "subject").isEmpty() || in.veyro.core.Text.ratio(e.subject.toLowerCase(), s(a, "subject").toLowerCase()) > .6) && in.veyro.core.Text.ratio(c.toLowerCase(), s(a, "chapters").toLowerCase()) > .6) { st.didChapter(e.id, c, true); return plan("Ticked off: " + c + ". "); }
-                throw new Refused("I couldn't find that chapter in your plan.");
+                Object[] hit = st.chapter(s(a, "subject"), s(a, "chapters"));
+                if (hit == null) throw new Refused("I couldn't find that chapter in your plan.");
+                st.didChapter(((Study.Exam) hit[0]).id, (String) hit[1], true);
+                return plan("Ticked off: " + hit[1] + ". ");
             }
             case "remove": {
                 for (Study.Exam e : st.exams()) if (in.veyro.core.Text.ratio(e.subject.toLowerCase(), s(a, "subject").toLowerCase()) > .6) { st.remove("exams", e.id); return say("Removed the " + e.subject + " exam."); }
@@ -388,6 +399,7 @@ final class Learn {
     /** "Instagram and games": closes each of them during focus and says which ones that are. */
     static String block(String said) {
         App app = App.get();
+        if (said.trim().isEmpty()) { Brain.wantsApps(); return "What should I close? Say the names, like Instagram and games."; }
         List<String> done = new ArrayList<>(), not = new ArrayList<>();
         String never = "";
         for (String part : in.veyro.core.Kinds.parts(said)) {
