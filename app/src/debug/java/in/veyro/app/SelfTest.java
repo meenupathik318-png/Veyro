@@ -361,7 +361,7 @@ public final class SelfTest extends Instrumentation {
                 if (y.is("remind_me")) b.append("remind_me ").append(y.str("about")).append(' ').append(new java.text.SimpleDateFormat("EEE HH:mm", java.util.Locale.ENGLISH).format(new java.util.Date(now + y.num("seconds", 0) * 1000L))).append(y.str("days").isEmpty() ? "" : " days " + y.str("days"));
                 else b.append(y);
             }
-            all++;
+            if (++all == 1) log.append("      the first sentence took ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
             String got = b.length() == 0 ? "ai" : b.toString();
             if (got.equals(row.get(1))) good++; else log.append("      miss ").append(row.get(0)).append(" got ").append(got).append('\n');
         }
@@ -573,7 +573,9 @@ public final class SelfTest extends Instrumentation {
             String name = app.apps.name(some);
             check("block for an hour", tell("block " + name + " and all the games on my phone for 1 hour").contains(name) && app.focus.status().active && app.focus.status().left > 3500 && app.focus.blockedApps().contains(some), said);
             check("two hours make it longer", tell("block " + name + " for 2 hours").length() > 0 && app.focus.status().left > 7000 && app.focus.status().left <= 7200, said + " " + app.focus.status().left);
-            tell("stop the timer");
+            tell("stop the timer"); tell("unblock " + name);
+            check("asks which apps", tell("block some apps").contains("What should I close") && tell("umm, just " + name + " please").contains(name) && app.focus.blockedApps().contains(some), said);
+            check("or none", tell("block more apps").contains("What should I close") && tell("nothing").contains("stays open"), said);
             java.util.Calendar c = java.util.Calendar.getInstance();
             int now = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
             app.limits.sleep(String.format(java.util.Locale.US, "%02d:%02d", (now + 1380) % 1440 / 60, now % 60), String.format(java.util.Locale.US, "%02d:%02d", (now + 60) % 1440 / 60, now % 60));

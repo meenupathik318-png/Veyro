@@ -11,6 +11,8 @@ Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hin
 | You say | What happens |
 |---|---|
 | "I want to study", then "Instagram and games" | A round starts, and those stay closed |
+| "Block Instagram and all the games for one hour" | An hour of focus with those closed |
+| "Block reels after 20 minutes a day", "Block Instagram after 10 pm" | A limit for the day, and quiet nights |
 | "Kal subah 8 baje yaad dilana maths ka test hai" | A reminder for tomorrow, 8:00 |
 | "My maths exam is on 10 January", then "algebra, circles and statistics" | A plan for every day, for your calendar or WhatsApp |
 | "Photo se questions banao", then "quiz me" | Your notes become questions |

@@ -41,7 +41,8 @@ final class PlainEnglish {
                     + "|^(?:make|create|prepare|build|write|give)(?: me)? (?:a |an |my |the )?(?:good |new |daily )?(?:study |exam |revision )?(?:time ?table|schedule|plan)(?: for (?:my |the )?(?:\\p{L}+ ){0,3}(?:exams?|tests?|papers?|boards?|finals))?$"),
             CHANGE = Text.p("^(?:change|move|shift|reschedule|update) (?:my |the )?(?<s>\\p{L}[\\p{L} ]{1,30}?) (?:exam|test|paper)(?:'?s)?(?: date)? to (?:the )?(?<d>.+)$|^(?:my |the )?(?<t>\\p{L}[\\p{L} ]{1,30}?) (?:exam|test|paper) (?:is |has been |got |was )?(?:moved|shifted|postponed|preponed|changed|rescheduled) to (?:the )?(?<e>.+)$"),
             TEACH = Text.p("^(?:i(?:'?ll| will| want to| can| am going to|'?m going to)|let me|can i|may i) (?:teach|explain) (?:to )?(?:you )?(?:about )?(?<x>.+?)(?: to you| now)?$"),
-            VAGUE = Text.p("^(?:it|this|that|something|you|my|your|the (?:plan|problem|situation|reason)|what (?:i|happened)|why i|how i|myself|everything|again)\\b.*"),
+            LET_ME = Text.p("^(?:please )?(?:don'?t|do not|never) let me\\b.*"),
+            VAGUE = Text.p("^(?:it|this|that|something|you|my|your|a lesson|a trick|the (?:plan|problem|situation|reason)|what (?:i|happened)|why i|how i|myself|everything|again)\\b.*"),
             LEFT = Text.p("^how (?:many|much) (?:more )?(?:minutes?|time|mins?|longer)?(?: (?:is|are|do i have|have i got))?(?: still)? ?(?:left|to go|remaining)(?: (?:on|in) (?:the|my) (?:timer|round|session))?$|^how much longer$"),
             CLOSE = Text.p("^(?:close|exit|quit|leave|get out of) (?:this|the|the current|current) app$|^(?:is|ye|yeh|iss) app (?:ko |se )?(?:band|bahar) (?:" + Everyday.DO + "|niklo|jao)$"),
             FIVE = Text.p("^(?:ask|give)(?: me)? (?:my )?(?:5|five|a few|some) questions(?: please| now)?$|^(?:5|five) questions(?: (?:a|per|every) day| daily| please)?$"),
@@ -71,7 +72,7 @@ final class PlainEnglish {
         if ((m = ROOM.matcher(t)).matches()) return Everyday.one("friend", "action", "start", "who", m.group("w"));
         if (JOIN.matcher(low).matches()) return Everyday.one("reply", "text", "What's the code in your friend's message? Say join and the code.");
         if ((m = SPEAK.matcher(low)).matches()) return Everyday.one("study", "mode", "language", "topic", first(m, "x", "y", "z"));
-        if ((m = WORK.matcher(t)).matches()) { String d = Everyday.date(m.group("d"), now); if (!d.isEmpty()) return Everyday.one("homework", "action", "add", "what", m.group("x"), "due", d); }
+        if ((m = WORK.matcher(t)).matches() && !m.group("x").matches("(?i)(?:it|this|that|them|these|those|so|something|everything|dishes|laundry|shopping|bed|money)")) { String d = Everyday.date(m.group("d"), now); if (!d.isEmpty()) return Everyday.one("homework", "action", "add", "what", m.group("x"), "due", d); }
         if ((m = POMODORO.matcher(low)).matches()) { int a = Integer.parseInt(first(m, "a", "c")), b = Integer.parseInt(first(m, "b", "d")); return a < 1 || a > 240 || b < 1 || b > 60 ? null : Everyday.one("start_pomodoro", "work", a, "short", b); }
         if (TUBE.matcher(low).matches()) return Everyday.one("study_youtube", "action", "search");
         if ((m = GOOGLE.matcher(t)).matches()) { String x = first(m, "x", "y"); return x.matches("(?i).* and (?:tell|say|open|find|compare|then|show|read|send|give|let|write|copy).*|(?:maps|drive|photos|play|docs|meet|translate|pay|classroom)\\b.*") ? Collections.<Act>emptyList() : Everyday.one("web_search", "query", x, "engine", "google"); }
@@ -80,7 +81,8 @@ final class PlainEnglish {
         if ((m = FIRST.matcher(low)).matches()) { String x = first(m, "x", "y"); return Everyday.one("start_focus", "tasks", Character.toUpperCase(x.charAt(0)) + x.substring(1)); }
         if (PLAN.matcher(low).matches() && !low.matches(".*\\b(?:blood|eye|driving|speed|covid|medical|screen|mock|practice)\\b.*")) return Everyday.one("exam", "action", "plan");
         if ((m = CHANGE.matcher(t)).matches()) { String s = first(m, "s", "t"), d = Everyday.date(first(m, "d", "e"), now); if (!d.isEmpty()) return Everyday.one("exam", "action", "add", "subject", Character.toUpperCase(s.charAt(0)) + s.substring(1), "date", d); }
-        if ((m = TEACH.matcher(t)).matches() && !VAGUE.matcher(m.group("x")).matches()) return Everyday.one("study", "mode", "teach_back", "topic", m.group("x"));
+        if ((m = TEACH.matcher(t)).matches()) return VAGUE.matcher(m.group("x")).matches() ? Collections.<Act>emptyList() : Everyday.one("study", "mode", "teach_back", "topic", m.group("x"));
+        if (LET_ME.matcher(low).matches()) return Collections.emptyList();
         if (LEFT.matcher(low).matches()) return Everyday.one("focus_status");
         if (CLOSE.matcher(low).matches()) return Everyday.one("phone_key", "key", "home");
         if (FIVE.matcher(low).matches()) return Everyday.one("study", "mode", "daily_5");
@@ -98,7 +100,8 @@ final class PlainEnglish {
         for (Act a : acts) {
             if (a.is("play_youtube") && SWITCH.matcher(said).matches() && !MUSIC.matcher(said).matches()) return true;
             if (a.is("open_application", "switch_window", "close_application") && NO_NAME.matcher(a.str("name").isEmpty() ? a.str("app") : a.str("name")).matches()) return true;
-            if (a.is("web_search") && MY_OWN.matcher(said).matches()) return true;
+            if (a.is("switch_window") && a.str("app").trim().split("\\s+").length > 3) return true;
+            if (a.is("web_search") && (MY_OWN.matcher(said).matches() || a.str("query").matches("(?i)(?:is|was|are|were|isn'?t|not|doesn'?t|does|did|has|had|can'?t|won'?t|will|keeps|ko|ka|ke|ki|me|mein|hai|nahi)\\b.*") && said.toLowerCase(Locale.ROOT).startsWith(a.str("engine")))) return true;
         }
         return false;
     }

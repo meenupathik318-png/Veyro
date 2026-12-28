@@ -62,6 +62,18 @@ public final class App extends Application {
         focus.tick();
     }
 
+    private static boolean warmed;
+    /** Gets the sentence rules ready in the background, so the first thing you say isn't the slow one. Only once Veyro is really used: waiting costs nothing. */
+    static void warm() {
+        if (warmed) return;
+        warmed = true;
+        Thread t = new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            try { new Understander(null, System::currentTimeMillis).read("so what about that then"); } catch (RuntimeException ignored) { }
+        }, "warm");
+        t.start();
+    }
+
     void watch(OnChange w) { if (!watchers.contains(w)) watchers.add(w); }
     void unwatch(OnChange w) { watchers.remove(w); }
     void tell() {

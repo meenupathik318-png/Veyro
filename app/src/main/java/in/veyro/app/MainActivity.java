@@ -34,6 +34,7 @@ public final class MainActivity extends Activity implements App.OnChange {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         me = this;
+        App.warm();
         edgeToEdge(this);
         build();
         show(b != null ? b.getInt("at") : !getIntent().hasExtra("page") && WelcomePage.needed() ? 13 : index(getIntent()));

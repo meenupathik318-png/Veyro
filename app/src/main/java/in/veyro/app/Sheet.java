@@ -68,6 +68,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
 
     Sheet(Context c, Host h) {
         super(c);
+        App.warm();
         host = h;
         voice = new Voice(c, this);
         setOrientation(VERTICAL);

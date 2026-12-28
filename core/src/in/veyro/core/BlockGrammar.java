@@ -102,6 +102,7 @@ final class BlockGrammar {
         String thing = m.group("x") != null ? m.group("x") : m.group("k") != null ? m.group("k") + m.group("r") : m.group("y") + m.group("q");
         thing = thing.replaceAll("(?i)(?:,| but| and)+ (?:not|don'?t (?:block|close)|leave) .+$", "");
         if (off) thing = thing.replaceAll("(?i)^me to (?:use|open|watch|see|go on|play) ", "");
+        if (off && thing.matches("(?i)me\\b.*")) return Collections.emptyList();
         if (off && ASKS.matcher(thing).matches()) return Collections.emptyList();
         if (THAT.matcher(thing).matches()) return Collections.emptyList();
         if (SKIP.matcher(thing).matches()) return null;
@@ -181,6 +182,7 @@ final class BlockGrammar {
             String x = p.replaceAll("(?i)^(?:(?:the|my|this) )?(?:apps?|web ?sites?|sites?|games?) (?:called |named |like )", "").replaceAll("(?i)^(?:(?:the|my) )?web ?sites? ", "").trim();
             if (Kinds.of(x).isEmpty()) x = x.replaceAll("(?i)^(?:the|my) ", "").replaceAll("(?i) (?:apps?|web ?sites?|ko|wala|wale|wali)$", "").trim();
             if (x.isEmpty()) continue;
+            if (x.matches("(?i)(?:my |the )?(?:phone|mobile)")) x = "everything";                // "don't let me use my phone"
             if (x.split(" ").length > 5 || (Kinds.of(x).isEmpty() && (OTHER.matcher(x).matches() || LOOSE.matcher(x).matches()))) return Collections.emptyList();
             l.add(new Act(tool, "name", x));
         }
