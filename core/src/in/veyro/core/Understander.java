@@ -31,11 +31,13 @@ public final class Understander {
     public String meant = "";
     /** Set when a correction just became a habit. */
     public String learned;
+    /** The whole sentence was one of the everyday ones: nothing in it is left to guess. */
+    public boolean sure;
 
     public Understander(Memory store, Clock clock) { this.store = store; this.clock = clock; }
 
     public synchronized List<Act> read(String text) {
-        learned = null;
+        learned = null; sure = false;
         List<Act> found = inner(text);
         turns.add(new Turn(text, copy(found), clock.now()));
         if (turns.size() > 12) turns.remove(0);
@@ -69,7 +71,7 @@ public final class Understander {
         Act spoken = PhoneGrammar.spoken(Hinglish.romanise(said));
         if (spoken != null) return one(spoken);
         List<Act> day = Everyday.parse(said, clock.now());
-        if (day != null) return day;
+        if (day != null) { sure = !day.isEmpty(); return day; }
         String hindi = Hinglish.translate(Hinglish.DEVA.matcher(said).find() ? said : text);
         if (Hinglish.NEGATED.equals(hindi) || Rx.at("u._NEG", said) != null) return one(new Act("reply", "text", "Okay, I won't."));
         if (hindi != null) {

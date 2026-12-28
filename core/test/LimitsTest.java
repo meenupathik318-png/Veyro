@@ -38,6 +38,8 @@ public class LimitsTest {
         check("a round gets longer", e.status().left == 1200 && e.status().total == 1500, e.status().left);
         e.pause(); e.extend(5); check("also while paused", e.status().left == 1500, e.status().left); e.resume(); now += 1500_000L; e.tick();
         check("then the break", e.status().onBreak() && got[0] == 1500, e.status().phase);
+        FocusEngine y = new FocusEngine(File.createTempFile("mode", ".json"), clock);
+        y.setMode("Productive"); check("productive is a mode", y.status().blocking, y.status().blocking); y.setMode("creative"); check("creative is one, too", !y.status().blocking, "");
         FocusEngine k = new FocusEngine(File.createTempFile("class", ".json"), clock);
         k.addTask("maths"); k.start(40, null, Arrays.asList("Class")); k.stop(); k.dropTask("Class"); k.start(25, null, null);
         check("a class doesn't stay behind as a task", k.status().tasks.size() == 1 && String.valueOf(k.status().tasks).contains("maths"), k.status().tasks); k.stop();

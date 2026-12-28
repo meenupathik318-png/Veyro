@@ -341,6 +341,7 @@ public final class FocusEngine {
 
     // ---------------------------------------------------------------- modes and preferences
     public synchronized void setMode(String mode) {
+        mode = mode != null && mode.toLowerCase(java.util.Locale.ROOT).startsWith("prod") ? PRODUCTIVE : CREATIVE;      // "productive" is what people say
         if (CREATIVE.equals(mode) && session() != null) {
             if (isHard()) throw new Refused("You're in a hard focus session. Creative mode comes back in " + mins(status().sessionLeft) + ".");
             finish(false);

@@ -215,7 +215,7 @@ final class Everyday {
         if (WHAT.matcher(low).matches()) return one("show_block_list");
         if ((m = WITH_ME.matcher(low)).matches()) { Integer n = m.group("n") == null ? null : Text.minutes(m.group("n")); return m.group("n") != null && n == null ? null : one("start_focus", "minutes", n); }
         if (LEFT.matcher(low).matches()) return one("focus_status");
-        if ((m = MODE.matcher(low)).matches()) return one("set_mode", "mode", m.group("m").startsWith("p") ? "productive" : "creative");
+        if ((m = MODE.matcher(low)).matches()) return one("set_mode", "mode", m.group("m").startsWith("p") ? FocusEngine.PRODUCTIVE : FocusEngine.CREATIVE);
         if (NOMODE.matcher(low).matches()) return one("set_mode", "mode", "creative");
         if (HOLD.matcher(low).matches()) return one("media_control", "action", "play_pause", "timer", true);
         if (BREAK.matcher(low).matches()) return one("pause_focus");

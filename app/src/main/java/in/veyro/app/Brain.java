@@ -79,7 +79,7 @@ final class Brain {
         final List<Act> acts;
         try { acts = a.mind.read(text); } catch (Refused e) { end(text, e.getMessage(), false, screen); return; }
         boolean chat = acts.isEmpty() || (acts.size() == 1 && acts.get(0).is("reply") && !acts.get(0).str("text").startsWith("Okay, I won"));
-        if (!chat && !(a.cloud.configured() && unsure(text, acts))) { run(from, text, acts, "", false, screen); return; }
+        if (!chat && (a.mind.sure || !a.cloud.configured() || !unsure(text, acts))) { run(from, text, acts, "", false, screen); return; }
         if (!a.cloud.configured()) {
             if (!acts.isEmpty()) run(from, text, acts, "", false, screen);
             else if (QUESTION.matcher(text).matches()) run(from, text, Collections.singletonList(new Act("web_search", "query", text, "why", "answer")), "", true, screen);

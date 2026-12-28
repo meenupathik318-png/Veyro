@@ -105,7 +105,7 @@ final class Doer {
                 return "Here are your downloads.";
             case "show_desktop": case "minimize_window": go(c, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)); return "";
             case "phone_key":
-                if (a.str("key").equals("recents")) throw new Refused(NEEDS);
+                if (!a.str("key").equals("home")) throw new Refused(NEEDS);
                 go(c, new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
                 return "";
             case "close_application": case "close_window":
