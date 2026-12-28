@@ -88,7 +88,7 @@ echo.
 "%A%" %T% shell am start -n in.veyro.app/.MainActivity >nul 2>nul
 "%A%" kill-server >nul 2>nul
 echo.
-echo   Done. Veyro is open on your phone. In Settings there, tap "Check that everything works".
+echo   Done. Veyro is open on your phone. On its You page, tap "Check that everything works".
 echo   You can switch USB or wireless debugging off again now.
 echo.
 pause

@@ -66,7 +66,7 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
     private void aloud() {
         if (!Voice.allowed(a)) { a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 6); return; }
         Study.Card c = Learn.round == null ? null : Learn.round.now();
-        if (!Talk.can() || c == null) { said.setText(App.get().cloud.has("gemini") ? "The live voice isn't reachable right now. Type your answer." : "Answering aloud needs your free Google key. Add it under You."); return; }
+        if (!Talk.can() || c == null) { said.setText(App.get().cloud.has("gemini") ? "The live voice isn't reachable right now. Type your answer." : "Answering aloud needs your free Google key. Add it on the You page."); return; }
         live = Talk.start(this, null, null);
         Companion.update(a);
         Learn.mode("quiz", "");

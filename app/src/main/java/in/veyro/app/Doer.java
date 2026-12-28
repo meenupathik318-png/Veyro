@@ -42,7 +42,7 @@ import java.util.Map;
 final class Doer {
     private Doer() {}
     private static int depth;
-    static final String NEEDS = BuildConfig.HANDS ? "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d in Settings, then ask again." : "I can't tap inside other apps in this version. I can work on websites in my own browser, look at your screen when I'm your assistant app, and get messages ready to send.";
+    static final String NEEDS = BuildConfig.HANDS ? "I need my hands for that. Switch on \u201cVeyro hands and eyes\u201d on the You page, then ask again." : "I can't tap inside other apps in this version. I can work on websites in my own browser, look at your screen when I'm your assistant app, and get messages ready to send.";
 
     /** A yes is needed first for things that delete more than one item. */
     static String question(Act a) {

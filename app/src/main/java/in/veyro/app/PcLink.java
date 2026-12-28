@@ -77,7 +77,7 @@ final class PcLink {
     /** Worker thread. */
     String command(String text) {
         Link.Pc p = pc();
-        if (p == null) throw new Refused("No PC is paired yet. Pair it in Settings.");
+        if (p == null) throw new Refused("No PC is paired yet. Pair it on the You page.");
         try (Link l = Link.connect(p, clock)) { return l.command(text); }
         catch (IOException e) { throw new Refused("I can't reach your PC. It must be on, with Veyro open and on the same Wi-Fi."); }
     }

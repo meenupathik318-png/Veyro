@@ -23,7 +23,7 @@ final class Skills {
     static String chatApp;                                                                // tests point this at a stand-in
     private static final Pattern RISKY = Pattern.compile("(?i)\\b(?:send|post|publish|share now|pay|buy|purchase|place order|order now|book now|delete|remove|uninstall|erase|transfer|confirm|submit|subscribe|unfollow|unfriend|block|report|log ?out|sign ?out|sign ?in|log ?in|accept|agree|allow|call|video call|voice call|donate|bid|checkout|proceed)\\b|भेजें|हटाएं|मिटाएं|भुगतान");
 
-    private static void go(Intent i) { if (!Maker.mayOpen(App.get())) throw new Refused("Your phone doesn't let me open other apps yet. Open Veyro, then Settings, and allow \u201cOpen other apps\u201d."); App.get().startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); }
+    private static void go(Intent i) { if (!Maker.mayOpen(App.get())) throw new Refused("Your phone doesn't let me open other apps yet. Open Veyro's You page and allow \u201cOpen other apps\u201d."); App.get().startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)); }
     /** The screen as a picture in the gallery, from the phone's own assistant view. */
     static String screenshot() {
         if (android.os.Build.VERSION.SDK_INT < 29 || !Assistant.on()) throw new Refused("I can't take screenshots here. Press power and volume down together.");
@@ -260,8 +260,8 @@ final class Skills {
     }
     /** The chat on the screen, read as the phone's assistant. The answer is put into the chat when the person is in your contacts, otherwise on the clipboard. */
     private static String suggest(String who, String hint) {
-        if (!App.get().cloud.configured()) throw new Refused("I need my AI brain for that. It's free: add your key in Settings.");
-        if (!Assistant.on()) throw new Refused("To read a chat, I have to be your phone's assistant app. Open Veyro, then Settings, and choose me there.");
+        if (!App.get().cloud.configured()) throw new Refused("I need my AI brain for that. It's free: add your key on the You page.");
+        if (!Assistant.on()) throw new Refused("To read a chat, I have to be your phone's assistant app. Open Veyro's You page and choose me there.");
         Assistant.Sight see = Assistant.look();
         String app = see == null || see.seen == null ? "" : see.seen.app;
         if (!app.equals(chatApp != null ? chatApp : WHATSAPP[0]) && !app.equals(WHATSAPP[1])) throw new Refused("Open the chat" + (who.isEmpty() ? "" : " with " + who) + " first, then ask me again.");
@@ -486,7 +486,7 @@ final class Skills {
     private static final Pattern SHOP = Pattern.compile("(?i)t(?:r|w)(?:ea|ee|i|e)t[ -]?fli(?:x|cks|ks)|ट्(?:र|व)ीट ?फ्लिक्स");
     static String task(String goal, String context) {
         if (SHOP.matcher(goal).find()) context += "\n\"Treatflix\" (also misheard as Tweetflix) is the user's own shop at treatflix.in. Open exactly that address, no other site with a similar name.";
-        if (!App.get().cloud.configured()) throw new Refused("I need my AI brain to work through that. It's free: add your key in Settings.");
+        if (!App.get().cloud.configured()) throw new Refused("I need my AI brain to work through that. It's free: add your key on the You page.");
         final boolean web = !Hands.ready();
         if (web) Web.open();
         final Hands.Seen[] now = {null};

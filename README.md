@@ -49,7 +49,7 @@ If Android says "Restricted setting" when you switch something on by hand: open 
 - The calendar is touched only when you ask for your plan in it.
 - When you study with a friend, the two phones leave each other short encrypted notes (your first name, "joined", "done") on [ntfy.sh](https://ntfy.sh), a free public message board. The key is in the code you send your friend.
 - The name "Veyro" is recognised on the phone, and the sound is forgotten at once. When something only sounded like the name, Veyro listens along for up to five seconds to be sure, without showing itself; set *How easily the name wakes it* to Strict to avoid that. If you teach it your voice, what it keeps are numbers, not recordings, and they stay on the phone.
-- Twice a day at most, Veyro looks on this page whether there's a newer version. Switch that off under You.
+- Twice a day at most, Veyro looks on this page whether there's a newer version. Switch that off on the You page.
 
 ## What Android doesn't allow, or this version doesn't do
 

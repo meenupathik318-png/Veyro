@@ -199,7 +199,7 @@ public final class Live {
     }
     static String plain(String kind) {
         switch (kind) {
-            case "key": return "Google didn't accept your key. Check it in Settings.";
+            case "key": return "Google didn't accept your key. Check it on the You page.";
             case "quota": return "Google's free live allowance is used up for now.";
             case "place": return "Google doesn't offer its live voice where you are.";
             case "internet": return "I can't reach the internet right now.";

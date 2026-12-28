@@ -643,7 +643,7 @@ public final class SelfTest extends Instrumentation {
     private static boolean resolves(String host) { try { return java.net.InetAddress.getAllByName(host).length > 0; } catch (java.io.IOException e) { return false; } }
 
     private void brain(App app) throws Exception {
-        check("without a key it says how to get one", tell("motivate me a little").contains("Settings") && !fine, said);
+        check("without a key it says how to get one", tell("motivate me a little").contains("You page") && !fine, said);
         page("settings");
         java.net.ServerSocket s = pretend(200);
         String at = "http://127.0.0.1:" + s.getLocalPort();

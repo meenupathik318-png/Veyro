@@ -118,10 +118,10 @@ final class Voice implements RecognitionListener {
         switch (code) {
             case SpeechRecognizer.ERROR_NO_MATCH: case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: ear.failed(""); break;
             case SpeechRecognizer.ERROR_NETWORK: case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: case SpeechRecognizer.ERROR_SERVER:
-                ear.failed("Speech needs the internet right now. You can type, or turn on offline speech in Settings."); break;
+                ear.failed("Speech needs the internet right now. You can type, or turn on offline speech on the You page."); break;
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: ear.failed("The microphone isn't allowed for Veyro or for the phone's speech service."); break;
             case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: close(); ear.failed("The microphone was busy. Try again."); break;
-            case 12: case 13: ear.failed("The phone's speech service doesn't have this language offline. Turn off offline speech in Settings, or download the language."); break;
+            case 12: case 13: ear.failed("The phone's speech service doesn't have this language offline. Turn off offline speech on the You page, or download the language."); break;
             default: close(); ear.failed("The speech service stopped (error " + code + "). Try again.");
         }
     }

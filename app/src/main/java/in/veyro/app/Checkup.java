@@ -111,7 +111,7 @@ final class Checkup {
             x.end();
         }
         boolean over = Overlay.allowed(a);
-        l.add(new Line("Orb on the screen", over ? app.ready() ? "Allowed and switched on." : "Allowed, but switched off in Settings." : "Not allowed yet, so the orb can't float.", over && app.ready(), over ? "Switch on" : "Allow", v -> { app.prefs.edit().putBoolean("ready", true).apply(); if (!Overlay.allowed(a)) BlockPage.overlay(a); else Companion.update(a); }));
+        l.add(new Line("Orb on the screen", over ? app.ready() ? "Allowed and switched on." : "Allowed, but switched off on the You page." : "Not allowed yet, so the orb can't float.", over && app.ready(), over ? "Switch on" : "Allow", v -> { app.prefs.edit().putBoolean("ready", true).apply(); if (!Overlay.allowed(a)) BlockPage.overlay(a); else Companion.update(a); }));
         boolean ears = Companion.listeningForName();
         if (app.ready()) l.add(new Line("Listening for \u201cVeyro\u201d", ears ? Wake.marks() != null ? "On, and it knows your voice." : "On. It hears you better once you've taught it your voice." : !app.wakes() ? "Switched off in Settings." : !Wake.available() ? "This phone can't do it." : "Not running right now.", ears, "Settings", v -> a.open("settings")));
         boolean me = Assistant.chosen(a);

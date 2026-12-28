@@ -237,7 +237,7 @@ public final class Inbox extends NotificationListenerService {
     private static boolean plain() { return !Hands.ready() && me == null; }
     /** WhatsApp's list of chats, looked at once. */
     private static Eyes.Sight list(String app) {
-        if (!Eyes.able()) throw new Refused("To see your chats, I have to be your phone's assistant app. Open Veyro, then Settings, and choose me there.");
+        if (!Eyes.able()) throw new Refused("To see your chats, I have to be your phone's assistant app. Open Veyro's You page and choose me there.");
         Skills.launch(app.toLowerCase(java.util.Locale.ROOT).contains("business") && Skills.chats().contains(Skills.WHATSAPP[1]) ? Skills.WHATSAPP[1] : Skills.chatApp());
         Hands.rest(1900);
         return Eyes.look(true);

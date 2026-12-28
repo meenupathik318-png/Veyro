@@ -83,7 +83,7 @@ final class Brain {
         if (!a.cloud.configured()) {
             if (!acts.isEmpty()) run(from, text, acts, "", false, screen);
             else if (QUESTION.matcher(text).matches()) run(from, text, Collections.singletonList(new Act("web_search", "query", text, "why", "answer")), "", true, screen);
-            else end(text, "I need my AI brain for that. It's free: open Settings and add your key.", false, screen);
+            else end(text, "I need my AI brain for that. It's free: open the You page and add your key.", false, screen);
             return;
         }
         if (known != null) { answer(from, text, acts, known, screen); return; }             // it already thought about it while listening
@@ -189,7 +189,7 @@ final class Brain {
         List<String> said = new ArrayList<>();
         for (Act x : acts) {
             if (looks(x)) {                                                               // without hands, Android asks each time
-                if (!App.get().cloud.has("gemini")) { said.add("Looking at the screen needs the free Gemini key. Add it in Settings."); finish(text, acts, "", said, false, screen); return; }
+                if (!App.get().cloud.has("gemini")) { said.add("Looking at the screen needs the free Gemini key. Add it on the You page."); finish(text, acts, "", said, false, screen); return; }
                 LookActivity.start(from, question(x, text));
                 return;
             }
@@ -300,7 +300,7 @@ final class Brain {
             run(from, "Summarise this video", Collections.singletonList(new Act("summarise_video")), "", true, screen);
             return;
         }
-        if (!App.get().cloud.configured()) { screen.you("Shared text"); screen.veyro("I need my AI brain for that. It's free: open Settings and add your key.", false); return; }
+        if (!App.get().cloud.configured()) { screen.you("Shared text"); screen.veyro("I need my AI brain for that. It's free: open the You page and add your key.", false); return; }
         String t = text.length() > 6000 ? text.substring(0, 6000) : text;
         App.get().persona.note("I'm sharing this text with you:\n" + t, "Got it. What should I do with it?");
         screen.you(t.length() > 120 ? t.substring(0, 120) + "…" : t);

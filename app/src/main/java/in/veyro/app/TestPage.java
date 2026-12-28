@@ -79,6 +79,7 @@ final class TestPage extends MainActivity.Page {
         for (Tutor.Item x : p.items) if (x.chosen != x.right) missed.add(new String[]{x.q, x.options.get(x.right) + (x.why.isEmpty() ? "" : ". " + x.why)});
         if (!missed.isEmpty()) c.addView(Ui.button(a, "Put the " + (missed.size() == 1 ? "one" : missed.size()) + " I missed into my revision", true, v -> { App.get().study.add(p.title, missed); ((TextView) v).setText("They'll come back"); v.setEnabled(false); }), Ui.wide(a, 16));
         l.addView(c, 1, Ui.wide(a, 60));
+        ((LinearLayout.LayoutParams) l.getChildAt(2).getLayoutParams()).topMargin = Ui.dp(a, 30);      // the questions stood below the clouds; now the result does
         for (Tutor.Item x : p.items) { paint(x, (List<TextView>) x.view); if (!x.why.isEmpty()) { TextView last = ((List<TextView>) x.view).get(3); LinearLayout in = (LinearLayout) last.getParent(); TextView w = Ui.text(a, x.why, 15, Ui.MUTED, false); in.addView(w, in.indexOfChild(last) + 1, Ui.wide(a, 8)); } }
         View end = l.getChildAt(l.getChildCount() - 1);
         ((TextView) end).setText("Another test");

@@ -138,7 +138,7 @@ public final class Cloud {
             boolean day = Text.p("per ?day|RPD|TPD|daily").matcher(a.body).find();
             rest(model, day ? 3600 : 25);
             why = day ? "Today's free " + name + " allowance is used up. It comes back tomorrow." : name + " is busy for a few seconds. Try again shortly.";
-        } else if (a.code == 401 || a.code == 403) { rest(provider, 600); why = name + " didn't accept your key. Check it in Settings."; }
+        } else if (a.code == 401 || a.code == 403) { rest(provider, 600); why = name + " didn't accept your key. Check it on the You page."; }
         else if (a.code == 400 || a.code == 404 || a.code == 410) { rest(model, 86400); why = name + " doesn't offer the model I tried."; }
         else { rest(model, 30); why = name + " has a problem right now. Try again in a minute."; }
     }
@@ -147,7 +147,7 @@ public final class Cloud {
 
     /** The first available model's answer. Throws Refused, with a plain reason, when none could. */
     public String chat(List<Map<String, Object>> messages, boolean json, String job, int most) {
-        if (!configured()) throw new Refused("My AI brain isn't set up yet. Open Settings and add your free key.");
+        if (!configured()) throw new Refused("My AI brain isn't set up yet. Open the You page and add your free key.");
         discover();
         for (String[] pm : choices(job)) {
             Map<String, Object> body = new LinkedHashMap<>();
@@ -189,7 +189,7 @@ public final class Cloud {
 
     /** Ask about one picture (JPEG, base64). */
     public String look(String question, String jpeg, String system) {
-        if (!has("gemini")) throw new Refused("Looking at the screen needs a free Gemini key. Add it in Settings.");
+        if (!has("gemini")) throw new Refused("Looking at the screen needs a free Gemini key. Add it on the You page.");
         Map<String, Object> t = new LinkedHashMap<>(), i = new LinkedHashMap<>();
         t.put("type", "text"); t.put("text", question);
         i.put("type", "image_url"); i.put("image_url", Collections.singletonMap("url", "data:image/jpeg;base64," + jpeg));
@@ -198,7 +198,7 @@ public final class Cloud {
 
     /** Gemini watches a public YouTube video, picture and sound, and answers. */
     public String watch(String url, String question) {
-        if (!has("gemini")) throw new Refused("Watching videos needs a free Gemini key. Add it in Settings.");
+        if (!has("gemini")) throw new Refused("Watching videos needs a free Gemini key. Add it on the You page.");
         discover();
         for (String[] pm : choices("vision")) {
             if (!pm[0].equals("gemini")) continue;

@@ -352,7 +352,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         if (echo != null) echo.veyro(t, ok);
         lastBusy = System.currentTimeMillis();
         orb.setPalette(ok ? "speaking" : "error");
-        boolean settings = !ok && ((BuildConfig.HANDS && t.contains(Doer.NEEDS)) || t.contains("in Settings") || t.contains("open Settings"));
+        boolean settings = !ok && ((BuildConfig.HANDS && t.contains(Doer.NEEDS)) || t.contains("You page"));
         if (settings) { caption("", 0); card("", t, Ui.button(getContext(), "Open Veyro's settings", true, v -> { App.open(getContext(), "settings"); host.close(); })); }      // it says where to go, so it takes you there
         else if (t.length() > 190) { caption("", 0); card("", t, Ui.button(getContext(), "Close", false, v -> { Voice.hush(); host.close(); })); }
         else caption(t, -1);
