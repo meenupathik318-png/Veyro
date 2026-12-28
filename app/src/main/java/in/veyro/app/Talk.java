@@ -317,7 +317,7 @@ final class Talk implements Live.Ear {
         App.MAIN.post(() -> { if (!active) return; fresh = true; her.append(t); line.append(t); if (stage != null) stage.caption(line.toString().trim(), false); });
     }
     @Override public void cut() { final Mouth m = mouth; m.cut(); ducked = 0; App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append("… "); }); }
-    @Override public void over() { skip = false; mouth.done(); App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append(' '); note(); }); }
+    @Override public void over() { skip = false; mouth.done(); App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append(' '); note(); missed(); }); }
     @Override public void dropped(List<String> ids) { gone.addAll(ids); for (Relay o : open) if (!o.began && ids.contains(o.id)) open.remove(o); }      // taken back before it started: it may be asked for again
     @Override public void closed(final String kind, final String why) {
         trouble = why + " (" + live.last + ")";
@@ -327,6 +327,35 @@ final class Talk implements Live.Ear {
             tired = SystemClock.elapsedRealtime() + (kind.equals("internet") ? 5_000 : kind.equals("quota") ? 120_000 : kind.equals("trouble") ? 30_000 : 3_600_000);
             if (active) finish(kind, why); else hang();
         });
+    }
+    private volatile int calls;                                                           // since it last finished speaking
+    private final Map<String, Long> did = new java.util.concurrent.ConcurrentHashMap<>();
+    private String judged = "";
+    private static final Set<String> PLAIN = new HashSet<>(java.util.Arrays.asList("start_focus", "start_pomodoro", "end_focus", "extend_focus", "pause_focus", "block", "unblock", "set_alarm", "remind_me", "limits", "class_mode", "set_mode", "do_not_disturb", "torch", "set_volume", "change_volume", "set_mute", "homework", "doubt", "focus_goal", "add_schedule"));
+    /** It answered but did nothing, although what you said was one of the plain everyday requests: then the phone does it, and tells the voice. */
+    private void missed() {
+        int n = calls;
+        calls = 0;
+        String said = you.toString().trim();
+        boolean seen = said.isEmpty() || said.equals(judged);
+        judged = said;
+        if (n > 0 || seen || !active || asking || step != null || jobs > 0 || Learn.chatting()) return;
+        in.veyro.core.Understander u = new in.veyro.core.Understander(null, System::currentTimeMillis);
+        List<Act> acts;
+        try { acts = u.read(said); } catch (RuntimeException e) { return; }
+        if (!u.sure) return;
+        boolean asks = her.toString().trim().endsWith("?");                                // it wants to know something first; a round starts anyway
+        long t = SystemClock.elapsedRealtime();
+        for (Act x : acts) {
+            Long at = did.get(x.tool);
+            if (!PLAIN.contains(x.tool) || (x.is("homework", "doubt") && !x.str("action").matches("add|done")) || (asks && !x.is("start_focus", "block")) || (at != null && t - at < 30_000)) return;
+        }
+        for (Act x : acts) did.put(x.tool, t);
+        Relay r = new Relay("self" + t, acts.get(0).tool, new LinkedHashMap<String, Object>());
+        gone.add(r.id);                                                                   // the voice didn't ask for this, so it hears about it in words
+        r.began = true;
+        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "It only talked, so the phone does " + acts);
+        Brain.live(acts, said, r);
     }
     /** One exchange goes into the history, so the other ways of talking know about it too. */
     private void note() {
@@ -343,6 +372,8 @@ final class Talk implements Live.Ear {
     @Override public void call(final String id, final String name, final Map<String, Object> args) {
         touched = SystemClock.elapsedRealtime();
         stopped = 0;
+        calls++;
+        did.put(name, touched);
         if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Call " + name + " " + args);
         final Relay r = new Relay(id, name, args), q = asker != null ? asker : step;
         if (AT_ONCE.contains(name) || (name.equals("look") && q != null)) { App.WORK.execute(r); App.MAIN.postDelayed(r::wait_, 3500); return; }      // looking is fine while a question is open
@@ -396,6 +427,7 @@ final class Talk implements Live.Ear {
             try {
                 List<Act> acts = LiveTools.acts(name, args);
                 if (acts == null) { finish("That call isn't complete. Check what it needs, or ask the user.", false); return; }
+                for (Act x : acts) did.put(x.tool, SystemClock.elapsedRealtime());
                 if (acts.isEmpty()) { Object o = own(this, name, args); if (o != null) synchronized (this) { finished = true; if (!silent && !answer(o)) phone("Result of " + name + ": " + in.veyro.core.Json.write(o) + " Go on with what they asked."); } return; }
                 String words = you.toString().trim();
                 final String what = words.isEmpty() ? name.replace('_', ' ') : words;

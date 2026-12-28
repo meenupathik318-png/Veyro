@@ -829,7 +829,7 @@ public final class SelfTest extends Instrumentation {
 
     // ---------------------------------------------------------------- the live conversation
     private volatile Live_ part = Live_.VOLUME;
-    private enum Live_ { VOLUME, LONG, SEND, UNREAD, LOOK, NOTHING, NAME, BYE }
+    private enum Live_ { VOLUME, LONG, SEND, UNREAD, LOOK, NOTHING, NAME, FORGET, BYE }
     private final List<String> results = java.util.Collections.synchronizedList(new ArrayList<String>()), notes = java.util.Collections.synchronizedList(new ArrayList<String>());
     private final java.util.Set<String> once = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
     /** The pretend model does each thing once. */
@@ -896,6 +896,7 @@ public final class SelfTest extends Instrumentation {
                     case UNREAD: l.heard("Read all my unread messages and answer them"); if (first("unread")) { l.call("c3", "unread_messages", "everywhere", true); l.call("c3b", "unread_messages"); } break;
                     case LOOK: l.heard("What's this?"); l.call("c5", "look"); break;
                     case NAME: l.heard("Vero, set the volume to 20"); l.call("c6", "set", "what", "volume", "value", "20"); break;
+                    case FORGET: l.heard("I want to "); l.heard("study"); l.speak("Good idea, studying helps.", shortly); break;
                     case BYE: l.heard("That's all, bye"); l.call("c7", "bye"); break;
                     default: l.heard("and then he went home");
                 }
@@ -966,6 +967,17 @@ public final class SelfTest extends Instrumentation {
         finger(Companion.at());
         check("a tap on the orb unmutes", until(1500, () -> Talk.on() != null && !Talk.on().muted()), "still muted");
         rest(800);
+
+        // the voice only talks, and does nothing: then the phone does it
+        until(9000, () -> !Talk.on().speaking());
+        notes.clear();
+        part = Live_.FORGET;
+        mic.say(speech);
+        check("does what the voice forgot", until(25000, () -> app.focus.status().active && notes.toString().contains("Finished start focus")), app.focus.status().active + " " + notes);
+        check("once", app.focus.status().active && notes.toString().split("start focus", -1).length == 2, notes);
+        if (app.focus.status().active) app.focus.stop();
+        until(9000, () -> !Talk.on().speaking());
+        rest(600);
 
         // sending needs a yes
         results.clear(); notes.clear();
