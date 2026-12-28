@@ -4,6 +4,22 @@ A voice assistant for your Android phone that helps you study. Small, private an
 
 Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hindi or both at once. It hears you while you speak, answers right away with a voice, and you can interrupt it. While you talk it does things: opens and plays, sets alarms and reminders, writes your messages, looks at your screen when you ask, compares prices on websites with its own pointer, blocks distracting apps while you focus. With the version with hands it also taps and types in your apps, reads your unread chats and answers them one by one, each after your yes.
 
+![Veyro on a phone: the home page, the floating timer, the focus page, the study page, a quiz, and a reply waiting for a yes](docs/veyro.webp)
+
+## Things to say
+
+| You say | What happens |
+|---|---|
+| "I want to study", then "Instagram and games" | A round starts, and those stay closed |
+| "Kal subah 8 baje yaad dilana maths ka test hai" | A reminder for tomorrow, 8:00 |
+| "My maths exam is on 10 January", then "algebra, circles and statistics" | A plan for every day, for your calendar or WhatsApp |
+| "Photo se questions banao", then "quiz me" | Your notes become questions |
+| "Open WhatsApp and answer all unread chats one by one" | Each reply is shown and waits for your yes |
+| "Reels ki limit 20 minutes karo" | After 20 minutes they close for the day |
+| "Raat 11 baje se subah 6 baje tak sab band karo" | The distracting apps sleep, too |
+
+Sentences like these work in English, Hinglish and Hindi, and most of them also without the AI.
+
 ## Studying
 
 - **Focus.** "I want to study" starts a round at once and asks what to close: "Instagram and games". The orb turns into the timer; tap it to pause, add five minutes, or talk. In the app, the sun crosses the sky while you work. Also Pomodoro, and rounds that can't be stopped early.
@@ -19,7 +35,7 @@ Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hin
 
 Android 8 or newer, about 1.5 MB.
 
-[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk), open it on the phone, and allow your browser to install apps if Android asks. Then open Veyro: it takes you through the first steps, one at a time, and finds the key you copied by itself. *Check that everything works*, under You, tries the microphone and the live connection for real and tells you what's missing. New versions install over the old one and keep your data; Veyro tells you when there is one.
+[**Download Veyro.apk**](https://github.com/meenupathik318-png/Veyro/raw/main/download/Veyro.apk), open it on the phone, and allow your browser to install apps if Android asks. Then open Veyro: it takes you through the first steps, one at a time, and finds the key you copied by itself. *Check that everything works*, on the You page, tries the microphone and the live connection for real and tells you what's missing. New versions install over the old one and keep your data; Veyro tells you when there is one.
 
 Talking live needs your own free Google key ([aistudio.google.com/apikey](https://aistudio.google.com/apikey), no card). Without it, or when the free allowance is used up, Veyro goes on with the phone's own speech service.
 

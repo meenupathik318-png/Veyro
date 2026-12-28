@@ -158,6 +158,7 @@ public final class Persona {
         return r;
     }
 
+    private static final java.util.regex.Pattern STUDYING = Text.p("\\b(?:stud(?:y|ying|ies)|focus\\w*|padh\\w*|revis\\w*|homework|exams?|concentrat\\w*|pomodoro|deep work|work session|maths?|physics|chemistry|biology|science)\\b");
     /** Only known tools with complete, sensible arguments get through. */
     static Act act(String tool, Map<String, Object> args) {
         String[] spec = SPEC.get(tool);
@@ -176,6 +177,7 @@ public final class Persona {
         if (a.is("set_volume", "set_brightness") && (a.num("level", 0) < 0 || a.num("level", 0) > 100)) return null;
         if (a.is("set_alarm", "add_schedule") && !a.str("at").matches("(?:[01]\\d|2[0-3]):[0-5]\\d")) return null;
         if (a.is("set_timer") && (a.num("seconds", 0) < 1 || a.num("seconds", 0) > 86400)) return null;
+        if (a.is("set_timer") && STUDYING.matcher(a.str("label")).find()) return new Act("start_focus", "minutes", Math.max(1, Math.min(480, (a.num("seconds", 1500) + 30) / 60)));      // a timer for studying is always our own
         if (a.is("remind_me") && (a.num("seconds", 0) < 1 || a.num("seconds", 0) > 400 * 86400)) return null;
         if (a.is("open_website") && Grammar.siteUrl(a.str("site")) == null) return new Act("web_search", "query", a.str("site"));
         if (a.args.containsKey("strict") && !Text.set("easy|hard").contains(a.str("strict"))) a.args.remove("strict");
