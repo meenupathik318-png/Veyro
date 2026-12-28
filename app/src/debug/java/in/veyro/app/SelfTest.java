@@ -853,6 +853,11 @@ public final class SelfTest extends Instrumentation {
         runOnMainSync(new Runnable() { @Override public void run() { Companion.shut(); Companion.ears(); } });
         rest(1500);
         log.append("      microphone ear: ").append(Companion.listeningForName()).append('\n');
+        if (Companion.listeningForName()) {
+            runOnMainSync(Companion::unplug);
+            check("the microphone was taken", until(4000, () -> !Companion.listeningForName()), "");
+            check("and it listens for its name again", until(12_000, Companion::listeningForName), "");
+        }
     }
 
     // ---------------------------------------------------------------- the live conversation

@@ -187,7 +187,7 @@ final class FocusPage extends MainActivity.Page {
         b.addView(Rows.choice(a, new String[]{"Never", "10 pm", "10:30", "11 pm"}, at, null), Ui.wide(a, 8));
         final LinearLayout c2 = (LinearLayout) b.getChildAt(b.getChildCount() - 1);
         for (int i = 0; i < from.length; i++) { final int k = i; c2.getChildAt(i).setOnClickListener(v -> { if (k == 0 && l.night()) { android.widget.Toast.makeText(a, "It's sleep time now. Switch it off in the morning.", android.widget.Toast.LENGTH_LONG).show(); return; } l.sleep(from[k], "06:00"); Rows.choose(c2, k); done.run(); }); }
-        b.addView(Ui.text(a, "They open again at 6 in the morning. You can also just say it, like \u201csleep mode from 9:30 to 6\u201d.", 14.5f, Ui.MUTED, false), Ui.wide(a, 10));
+        b.addView(Ui.text(a, "Games and video apps close too, and open again at 6 in the morning. You can also just say it, like \u201cblock games after 9 pm\u201d.", 14.5f, Ui.MUTED, false), Ui.wide(a, 10));
         Ui.ask(a, "Reels and sleep", b, "Done", null, "", null, false);
     }
     private void week(FocusEngine f) {

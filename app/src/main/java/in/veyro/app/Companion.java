@@ -221,10 +221,14 @@ public final class Companion extends Service implements Sheet.Host {
     private void ear() {
         Talk t = Talk.on();
         boolean want = App.get().ready() && App.get().wakes() && mic && screenOn && !Voice.busy() && !Wake.lesson && Wake.available() && canOverlay(this) && (t == null || (wake != null && !t.direct() && Build.VERSION.SDK_INT >= 29));
-        if (want && wake == null) { wake = new Wake(hearing); wake.start(); }
+        if (want && wake == null) { wake = new Wake(hearing); wakeAt = android.os.SystemClock.elapsedRealtime(); wake.start(); }
         else if (!want && wake != null) { wake.close(); wake = null; }
     }
     static void ears() { if (me != null) me.ear(); }
+    private long wakeAt, pause;
+    private final Runnable listenAgain = this::ear;
+    /** For the tests: the microphone is gone. */
+    static void unplug() { if (me != null && me.wake != null) me.wake.gone = true; }
     /** A setting for the name changed. */
     static void relearn() { if (me != null && me.wake != null) { me.wake.close(); me.wake = null; } ears(); }
     static Wake.Ear hearing() { return me == null ? null : me.hearing; }
@@ -250,6 +254,14 @@ public final class Companion extends Service implements Sheet.Host {
         @Override public void level(float v) { if (sheet != null && !sheet.working() && !sheet.live()) sheet.level(v); }
         @Override public void nothingMore() { if (sheet != null && !sheet.working() && !sheet.live()) sheet.afterName(); }
         @Override public void request(byte[] wav) { if (sheet != null) sheet.request(wav); }
+        /** A call, a voice message or another assistant had the microphone. Without this the name would stay unheard until the screen goes off and on. */
+        @Override public void over(Wake w) {
+            if (wake != w) return;
+            wake = null;
+            pause = android.os.SystemClock.elapsedRealtime() - wakeAt > 30_000 ? 1500 : Math.min(30_000, Math.max(1500, pause * 2));
+            App.MAIN.removeCallbacks(listenAgain);
+            App.MAIN.postDelayed(listenAgain, pause);
+        }
         @Override public void blocked() { if (!mic) return; android.util.Log.w("Veyro", "The microphone only gives silence"); mic = false; tried = false; ear(); App.MAIN.postDelayed(again, 3000); }
     };
     private void feel() { View v = sheet != null ? sheet : bubble; if (v != null) v.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK); }
@@ -594,6 +606,7 @@ public final class Companion extends Service implements Sheet.Host {
         ticking = false;
         me = null;
         App.MAIN.removeCallbacks(tick);
+        App.MAIN.removeCallbacks(listenAgain);
         unregisterReceiver(screen);
         if (wake != null) wake.close();
         if (sheet != null) { sheet.shut(); Overlay.remove(sheet); }

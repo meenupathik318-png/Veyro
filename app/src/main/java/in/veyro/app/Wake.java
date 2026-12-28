@@ -25,6 +25,8 @@ final class Wake extends Thread {
         void request(byte[] wav);
         /** Android gives us silence instead of the microphone. */
         void blocked();
+        /** It stopped by itself: another app took the microphone, or it broke. */
+        default void over(Wake w) { }
     }
     /** What happens with the words after the name: nothing, they're kept as one request, or they go into a live conversation. */
     enum How { NO, KEEP, LIVE }
@@ -36,6 +38,8 @@ final class Wake extends Thread {
     private final Ear ear;
     private Source source;
     private volatile boolean on = true, running, end;
+    /** For the tests: as if the microphone had been taken away. */
+    volatile boolean gone;
     private volatile Request request;
     private final Object lock = new Object();
     private volatile boolean live;
@@ -215,7 +219,7 @@ final class Wake extends Thread {
             Judge j = new Judge(need(), marks());
             running = true;
             for (int n = 0; on; n++) {
-                if (!source.read(b) || !on) return;
+                if (!source.read(b) || !on || gone) return;
                 if (n % 25 == 0 && request == null && audio.getMode() != AudioManager.MODE_NORMAL) { rest(2000); continue; }       // you're on a call
                 float p, s;
                 synchronized (Wake.class) { p = feed(b); s = speech(); }
@@ -256,7 +260,7 @@ final class Wake extends Thread {
                 }
             }
         } catch (RuntimeException e) { android.util.Log.w("Veyro", "Can't listen for the name", e); }      // whatever happens here, it never takes the app down
-        finally { running = false; if (source != null) source.close(); }
+        finally { running = false; if (source != null) source.close(); if (on) App.MAIN.post(() -> ear.over(this)); }
     }
     private void rest(int ms) { try { sleep(ms); } catch (InterruptedException ignored) { } }
 }
