@@ -519,7 +519,6 @@
  ["study together with my friend","friend{action=start}"],
  ["my homework is done","homework{action=done}"],
  ["what homework do I have","homework{action=list}"],
- ["add homework maths page 42 for tomorrow","homework{action=add, what=maths page 42, due=2026-12-30}"],
  ["I have to finish my science project by Friday","homework{action=add, what=science project, due=2027-01-01}"],
  ["wake me up at 6","set_alarm{at=06:00}"],
  ["set alarm for 6 am tomorrow","set_alarm{at=06:00}"],

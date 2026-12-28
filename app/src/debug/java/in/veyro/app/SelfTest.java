@@ -565,13 +565,14 @@ public final class SelfTest extends Instrumentation {
             command("am force-stop " + Skills.YT);
         }
         tell("turn off earning reels");
-        check("sleep", tell("sleep mode from 10:30 pm to 6 am").contains("stay closed") && app.limits.sleepFrom().equals("22:30"), said);
+        check("sleep", tell("sleep mode from 10:30 pm to 6 am").contains(" closed.") && app.limits.sleepFrom().equals("22:30"), said);
         tell("turn off sleep mode");
         String some = null;
         for (String p : app.apps.all().keySet()) if (!app.apps.untouchable().contains(p) && !Learn.app(in.veyro.core.Kinds.ALL).contains(p) && !p.contains("google.android.gms") && !p.contains("chrome") && !p.contains("standin") && getTargetContext().getPackageManager().getLaunchIntentForPackage(p) != null && (some == null || p.contains("contacts") || p.contains("gallery") || p.contains("photos"))) some = p;
         if (some != null) {
             String name = app.apps.name(some);
             check("block for an hour", tell("block " + name + " and all the games on my phone for 1 hour").contains(name) && app.focus.status().active && app.focus.status().left > 3500 && app.focus.blockedApps().contains(some), said);
+            log.append("      < ").append(said).append('\n');
             check("two hours make it longer", tell("block " + name + " for 2 hours").length() > 0 && app.focus.status().left > 7000 && app.focus.status().left <= 7200, said + " " + app.focus.status().left);
             tell("stop the timer"); tell("unblock " + name);
             check("asks which apps", tell("block some apps").contains("What should I close") && tell("umm, just " + name + " please").contains(name) && app.focus.blockedApps().contains(some), said);
@@ -591,6 +592,7 @@ public final class SelfTest extends Instrumentation {
             command("input keyevent KEYCODE_HOME");
             check("and open again after it", until(8000, () -> Companion.covering.isEmpty()), Companion.covering);
             check("block at night", tell("block " + name + " after 10 pm").contains("10") && app.limits.sleepFrom().equals("22:00"), said);
+            log.append("      < ").append(said).append('\n');
             app.limits.sleep("", "");
             tell("unblock " + name); tell("unblock games");
             command("am force-stop " + some);

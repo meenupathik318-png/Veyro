@@ -451,7 +451,7 @@ public final class Companion extends Service implements Sheet.Host {
         String app = a.apps.name(front), head, note, yes;
         Runnable go = null;
         View.OnClickListener more = null;
-        if (rule == Limits.NIGHT) { head = "It's sleep time"; note = app + " opens again at " + Doer.pretty(a.limits.sleepTo()) + ". The reels will still be there."; yes = "Good night"; }
+        if (rule == Limits.NIGHT) { head = "It's sleep time"; note = app + " opens again at " + Doer.pretty(a.limits.sleepTo()) + (endless(front) ? ". The reels will still be there." : ". It can wait until then."); yes = "Good night"; }
         else if (rule == Limits.EARN) { head = "Earn it first"; note = "25 minutes of study give you 5 minutes of " + app + "."; yes = "Start 25 minutes"; go = () -> { try { a.focus.start(25, null, null); } catch (in.veyro.core.Refused ignored) { } }; }
         else if (rule == Limits.SPENT) { head = "That's all for today"; note = "Your " + a.limits.daily() + " minutes of reels are used up."; yes = "Close"; more = v -> { if (a.limits.more()) cover(false, 0, null); else ((TextView) v).setText("That was already the second time today"); }; }
         else { head = app + " is closed"; note = (s.active ? FocusEngine.mins(s.left) + " of focus left." : "Productive mode is on.") + (s.task.isEmpty() ? "" : "\nYou're working on: " + s.task); yes = "Back to work"; if (front.equals(Skills.YT)) more = v -> { leave(); Tube.search(""); }; }
