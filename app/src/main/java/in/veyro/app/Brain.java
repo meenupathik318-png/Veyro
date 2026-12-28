@@ -165,7 +165,9 @@ final class Brain {
         App a = App.get();
         List<Act> out = new ArrayList<>();
         for (Act x : acts) {
-            if (x.is("close_tabs") && a.apps.find(x.str("match")) != null) out.add(new Act("close_application", "name", x.str("match")));
+            if (x.is("close_tabs") && a.apps.find(x.str("match")) != null) x = new Act("close_application", "name", x.str("match"));
+            if (x.is("close_application") && !Hands.ready() && a.focus.status().active && a.apps.find(x.str("name")) != null) x = new Act("block", "name", x.str("name"));      // "Instagram band karo" while studying
+            if (x.is("close_application")) out.add(x);
             else if (x.is("press_shortcut") && (x.str("shortcut").equals("copy") || x.str("shortcut").equals("paste"))) out.add(new Act("clipboard", "action", x.str("shortcut")));
             else if (x.is("run_routine") && depth < 2 && a.store.routine(x.str("name")) != null) {
                 List<Act> steps;

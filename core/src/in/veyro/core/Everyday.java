@@ -27,7 +27,7 @@ final class Everyday {
                 + "productive=prodaktiv|creative=kriyetiv,krietiv|video=veediyo|notes=nots|schedule=shedyool,shedyul|calendar=kailendar,kelendar|battery=baitaree,baitree|youtube=yootyoob,yootyub|study=stadee|school=skool|class=klaas|break=brek|science=saains|physics=phijiks,phijeeks|"
                 + "chemistry=kemistree|biology=baayolojee|history=histree|english=inglish|hindi=hindee|january=janavaree|february=pharavaree|march=maarch|april=aprail|may=maee|june=joon|july=julaaee|august=agast|september=sitambar|october=aktoobar|november=navambar|"
                 + "december=disambar|padhai=paraaee|padho=paro|padhna=paranaa|padhni=paranee|karni=karanee|karna=karanaa|kitna=kitanaa|kitni=kitanee|kitne=kitane|mujhse=mujhase|milte=milate|pucho=poochho|sawaal=savaal|somvar=somavaar|mangalvar=mangalavaar|"
-                + "budhvar=budhavaar|guruvar=guruvaar|shukravar=shukravaar|shanivar=shanivaar|ravivar=ravivaar|yaad=yaad|raat=raat|saat=saat|aath=aath|aaj=aaj|baad=baad|shaam=shaam|paanch=paanch|aadhe=aadhe|reels=reels|reel=reel|mummy=mammee,mammi|papa=paapaa|bhai=bhaaee|didi=deedee|naam=naam|kaam=kaam|baat=baat|naye=naye|saare=saare").split("\\|")) { int at = r.indexOf('='); for (String w : r.substring(at + 1).split(",")) SPELT.put(w, r.substring(0, at)); }
+                + "budhvar=budhavaar|guruvar=guruvaar|shukravar=shukravaar|shanivar=shanivaar|ravivar=ravivaar|yaad=yaad|raat=raat|saat=saat|aath=aath|aaj=aaj|baad=baad|shaam=shaam|paanch=paanch|aadhe=aadhe|reels=reels|reel=reel|mummy=mammee,mammi|papa=paapaa|bhai=bhaaee|didi=deedee|naam=naam|kaam=kaam|baat=baat|naye=naye|saare=saare|roz=roj,roz|rozana=rojaanaa|session=seshan|start=staart|kholne=kholane|dekhne=dekhane|chalane=chalaane|karne=karane|padhne=parane|chahta=chaahataa|chahti=chaahatee|hu=hoon,hun|likho=likho|bhejo=bhejo").split("\\|")) { int at = r.indexOf('='); for (String w : r.substring(at + 1).split(",")) SPELT.put(w, r.substring(0, at)); }
     }
     static String latin(String said) {
         if (!Hinglish.DEVA.matcher(said).find()) return said;
@@ -162,7 +162,7 @@ final class Everyday {
             END = Text.p("^(?:the |my )?(?:focus|padhai|session|study(?: session)?|timer|round|class)(?: ko| mode)? (?:khatam|khatm|finish|end|stop|over|is over)(?: (?:ho gay[ai]|ho g[ay]yi|hai|" + DO + "))?$|^(?:padhai|study|padh) (?:ho|kar) (?:gay[ai]|li|liya|chuka|chuki)(?: hai)?$|^(?:i'?m |i am )?done (?:studying|with (?:studying|my studies))(?: for (?:today|now))?$"),
             MORE = Text.p("^(?:(?:timer|focus|session)(?: ko| me| mein)? )?(?<n>\\d{1,3}) ?min\\w* (?:aur )?(?:badha do|badhao|badha dena|extend " + DO + "|aur (?:do|de do|add " + DO + "|badhao|badha do)|add " + DO + "|zyada " + DO + ")$|^(?:timer|focus|session)(?: ko)? (?:badhao|badha do|extend " + DO + ")$"),
             HARD = Text.p("^(?:hard|strict) mode (?:me |mein |ke saath |with |on )?(?:" + STUDY + "|timer)(?: (?:session|timer))?(?: (?:start|shuru|on|chalu))?(?: " + DO + "| karte hain)?(?: (?<n>" + LONG + ")(?: ke liye)?)?$|^(?:(?<m>" + LONG + ") )?(?:ka |ke liye )?(?:" + STUDY + "|timer)(?: (?:start|shuru|on))?(?: " + DO + ")? (?:in )?(?:hard|strict) mode(?: me| mein)?(?: " + DO + ")?$"),
-            LEARN = Text.p("^(?:mujhe |mereko |main |mai |ab |chalo |hum |humein )*(?:(?<d>" + LONG + ") (?:ke liye |tak )?)?(?:study|padhai|padhna|padhne|focus) ?(?:(?:karni|karna|karne|shuru|start) ?)?(?:hai|he|h|" + DO + "|karte hain|baithna hai|baith raha hu\\w*|baith rahi hu\\w*)(?: (?<e>" + LONG + ")(?: ke liye| tak)?)?$|^(?:main |mai )?(?<f>" + LONG + ") (?:padhunga|padhungi|study karunga|study karungi|padhte hain)$"),
+            LEARN = Text.p("^(?:mujhe |mereko |main |mai |ab |chalo |hum |humein )*(?:(?<d>" + LONG + ") (?:ke liye |tak )?)?(?:study|padhai|padhna|padhne|focus) ?(?:(?:karni|karna|karne|shuru|start) ?)?(?:hai|he|h|" + DO + "|karte hain|baithna hai|baith raha hu\\w*|baith rahi hu\\w*)(?: (?<e>" + LONG + ")(?: ke liye| tak)?)?$|^(?:main |mai |mein )?(?:padhna|padhai karna|study karna|study) (?:chahta|chahti|chah raha|chah rahi) (?:hu|hoon|hun)$|^i(?: wanna| gotta|'?m gonna) (?:study|focus)(?: now)?$|^(?:study|padhai|padhne) (?:ka )?time(?: ho gaya| hai)?$|^(?:main |mai )?(?<f>" + LONG + ") (?:padhunga|padhungi|study karunga|study karungi|padhte hain)$"),
             NOT_OPEN = Text.p("^(?:jab tak .{0,40}? (?:tab tak )?)?(?:mujhe |mereko )?(?<x>" + NAMES + ".+?)(?: ko)? (?:mat|nahi) (?:kholne|chalane|dekhne|use karne|khulne|chalne|open karne) (?:dena|do)(?: jab .*)?$|^don'?t let me (?:open|use|watch|play|see|go on|scroll) (?<y>.+?)(?: (?:while|when|until|till|during) .*)?$|^keep me (?:away from|off) (?<z>.+?)(?: (?:while|when|until|till|during) .*)?$"),
             MINE = Text.p("^(?:mere |meri |mera |my |saa?re |sab |all (?:the |my )?)*distract\\w*(?: apps?)?(?: ko)? (?:band|block|close) " + DO + "$|^(?:block|close) (?:all )?(?:the |my )?distract\\w*(?: apps?)?$"),
             TUBE = Text.p("^study (?:youtube|yt) (?:pe|par|me|mein) (?<x>.+?)(?: (?:search|dhundo|dhoondo|chalao|dikhao|lagao|khojo|find))?(?: " + DO + ")?$|^(?:youtube|yt) (?:pe|par|me|mein) (?:sirf |only )?(?:padhai|study)(?: (?:wali|wale|ki|ke))? videos?(?: .*)?$|^(?:sirf|only) (?:padhai|study)(?: (?:wali|wale|ki|ke))? videos?(?: .*)?$"),
@@ -225,6 +225,24 @@ final class Everyday {
     private static final Pattern READS = Text.p("\\b(?:read|check|show|see|tell|what|what's|whats|any|sunao|suna|padho|padh|batao|bata|dikhao|dekho|dekh|kya|koi)\\b"), ANSWERS = Text.p("\\b(?:reply|replies|replying|answer|answering|respond|jawaa?b|javaa?b)\\b"), CHATS = Text.p("\\b(?:messages?|msgs?|chats?)\\b"), UNREAD = Text.p("\\b(?:unread|unseen|pending|new|naye|nayi|naya)\\b"), EVERY = Text.p("\\b(?:all|every|each|sab|sabhi|saa?re|sabka|sabko|sabke|jitne)\\b");
 
     static List<Act> parse(String said, long now) {
+        List<Act> l = understood(said, now);
+        if (l == null || !Hinglish.DEVA.matcher(said).find()) return l;
+        String[] theirs = said.trim().split("\\s+"), ours = latin(said).toLowerCase(Locale.ROOT).split("\\s+");
+        List<Act> out = new ArrayList<>();
+        for (Act a : l) { for (String k : new String[]{"text", "about", "what", "fact", "topic", "hint"}) if (a.args.get(k) instanceof String && theirs.length == ours.length) a = a.with(k, back(a.str(k), theirs, ours)); out.add(a); }
+        return out;
+    }
+    /** What you said in Hindi letters stays in Hindi letters: a message has to go out the way you said it. */
+    private static String back(String value, String[] theirs, String[] ours) {
+        String[] w = value.toLowerCase(Locale.ROOT).split("\\s+");
+        for (int i = 0; i + w.length <= ours.length; i++) {
+            int k = 0;
+            while (k < w.length && ours[i + k].replaceAll("[.!?,।]+$", "").equals(w[k].replaceAll("[.!?,।]+$", ""))) k++;
+            if (k == w.length) return String.join(" ", Arrays.copyOfRange(theirs, i, i + k)).replaceAll("[।.]+$", "");
+        }
+        return value;
+    }
+    private static List<Act> understood(String said, long now) {
         String t = latin(said).replaceAll("[.!?।]+$", "").replaceAll("\\s+", " ").trim(), low = t.toLowerCase(Locale.ROOT);
         if (low.length() != t.length()) t = low;
         if (low.isEmpty() || low.length() > 260) return null;
@@ -361,7 +379,7 @@ final class Everyday {
         if (low.matches("(?:(?:can|do) you )?hear me|are you (?:listening|there)|(?:kya )?(?:tum |tu |aap )?(?:mujhe )?sun (?:rahe|raha|rahi|sakte|sakti) (?:ho|hai|hain)")) return one("reply", "text", "Yes, I hear you.");
         if (BYE.matcher(low).matches()) return one("reply", "text", "Bye. I'm here when you need me.");
         if (GN.matcher(low).matches()) return one("reply", "text", "Good night. Sleep well.");
-        return null;
+        return t.equals(said) || !Hinglish.DEVA.matcher(said).find() ? null : StudyGrammar.parse(t);      // the study sentences, too, from Hindi letters
     }
 
     private static List<Act> chats(String low) {
