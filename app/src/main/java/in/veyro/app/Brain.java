@@ -27,6 +27,11 @@ final class Brain {
     private static long apps;
     /** It just asked which apps to close, so a bare list of names is the answer. */
     static void wantsApps() { apps = System.currentTimeMillis() + 60_000; }
+    private static volatile Act exam;
+    private static volatile long chapters;
+    /** It just asked for the chapters of an exam, so a list of them is the answer. */
+    static void wantsChapters(String subject, String date) { exam = new Act("exam", "action", "add", "subject", subject, "date", date); chapters = System.currentTimeMillis() + 120_000; }
+    private static final Pattern NOT_NOW = Pattern.compile("(?i)(?:i don'?t know|not sure|skip|later|none|nothing|baad (?:me|mein)|pata nahi|abhi nahi)\\b.*");
     private static boolean onlyApps(String t) {
         if (t.split("\\s+").length > 14) return false;
         List<String> l = in.veyro.core.Kinds.parts(t.replaceFirst("(?i)^(?:please )?(?:close|block|just|only)\\s+", ""));
@@ -78,6 +83,9 @@ final class Brain {
         apps = 0;
         final List<Act> acts;
         try { acts = a.mind.read(text); } catch (Refused e) { end(text, e.getMessage(), false, screen); return; }
+        final Act open = System.currentTimeMillis() < chapters ? exam : null;
+        chapters = 0;
+        if (open != null && acts.isEmpty() && text.length() < 400 && yesNo(text) == null && !text.endsWith("?") && !QUESTION.matcher(text).matches() && !NOT_NOW.matcher(text).matches()) { run(from, text, Collections.singletonList(open.with("chapters", text)), "", true, screen); return; }
         boolean chat = acts.isEmpty() || (acts.size() == 1 && acts.get(0).is("reply") && !acts.get(0).str("text").startsWith("Okay, I won"));
         if (!chat && (a.mind.sure || !a.cloud.configured() || !unsure(text, acts))) { run(from, text, acts, "", false, screen); return; }
         if (!a.cloud.configured()) {
@@ -251,7 +259,7 @@ final class Brain {
     private static void finish(String text, List<Act> acts, String say, List<String> said, boolean ok, Screen screen) {
         String reply = !say.isEmpty() && !Persona.resultIsAnswer(acts) ? say : String.join(" ", said);
         if (ok && !say.isEmpty() && reply.equals(say)) for (Act x : acts) if (x.is("start_focus", "start_pomodoro", "block")) reply += Doer.blockNote(App.get());
-        if (ok && apps > System.currentTimeMillis()) screen.ask();                         // "What should I close?"
+        if (ok && Math.max(apps, chapters) > System.currentTimeMillis()) screen.ask();     // "What should I close?", "Which chapters?"
         String learned = App.get().mind.learned;
         end(text, learned == null ? reply.isEmpty() ? "Done." : reply : reply + " " + learned, ok, screen);
     }

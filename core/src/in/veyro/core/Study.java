@@ -274,6 +274,21 @@ public final class Study {
         commit();
         return Json.num(m, "id", 0);
     }
+    /** "algebra, light and sound, and chapter 5 to 7" as five chapters. */
+    public static List<String> chapters(String said) {
+        List<String> out = new ArrayList<>();
+        String t = said.trim().replaceAll("(?i)^(?:the )?(?:chapters?|topics?) (?:are|is|hai|hain)[: ]+|[.!]+$", "").replaceAll("(?i) (?:hai|hain|he)$", "");
+        boolean list = t.matches("(?s).*[;,\\n].*");
+        for (String p : t.split(t.contains(";") ? "\\s*;\\s*" : list ? "\\s*[,\\n]\\s*(?:(?i:and|aur|or) )?" : "(?i)\\s+(?:and|aur|&|\\+)\\s+")) {
+            java.util.regex.Matcher m = Text.p("(chapters?|ch\\.?|lessons?|units?)? ?(\\d{1,2}) ?(?:to|se|till|until|-|–) ?(\\d{1,2})(?: tak)?").matcher(p.trim());
+            if (m.matches() && Integer.parseInt(m.group(2)) < Integer.parseInt(m.group(3)) && Integer.parseInt(m.group(3)) - Integer.parseInt(m.group(2)) < 30) {
+                String kind = m.group(1) == null || m.group(1).toLowerCase(java.util.Locale.ROOT).startsWith("ch") ? "Chapter " : m.group(1).toLowerCase(java.util.Locale.ROOT).startsWith("l") ? "Lesson " : "Unit ";
+                for (int i = Integer.parseInt(m.group(2)); i <= Integer.parseInt(m.group(3)); i++) out.add(kind + i);
+            } else if (p.trim().matches("\\d{1,2}")) out.add("Chapter " + p.trim());
+            else if (p.trim().length() > 1) out.add(p.trim());
+        }
+        return out;
+    }
     /** Exams that are still to come, the next one first. */
     public synchronized List<Exam> exams() {
         List<Exam> l = new ArrayList<>();

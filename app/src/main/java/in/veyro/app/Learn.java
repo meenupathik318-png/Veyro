@@ -302,8 +302,9 @@ final class Learn {
             case "add": {
                 long day = Study.day(s(a, "date"));
                 if (day == 0) throw new Refused("When is the exam? I need the date.");
-                st.exam(s(a, "subject"), day, Arrays.asList(s(a, "chapters").split("\\s*;\\s*")));
+                st.exam(s(a, "subject"), day, Study.chapters(s(a, "chapters")));
                 if (!voice) page("exams");
+                if (!voice && s(a, "chapters").isEmpty() && open(st, s(a, "subject"))) { Brain.wantsChapters(s(a, "subject"), s(a, "date")); return say("Your " + s(a, "subject") + " exam is " + st.when(day) + ". Which chapters are in it? I'll make you a plan."); }
                 return with(plan("Your " + s(a, "subject") + " exam is " + st.when(day) + ". "), "note", s(a, "chapters").isEmpty() ? "Ask which chapters are in it, then call this again with them." : "Offer to put the plan into their calendar, or to send it to them on WhatsApp.");
             }
             case "chapter_done": {
@@ -327,6 +328,8 @@ final class Learn {
                 return plan("");
         }
     }
+    /** No chapters yet for this exam. */
+    private static boolean open(Study st, String subject) { for (Study.Exam e : st.exams()) if (e.subject.equalsIgnoreCase(subject.trim())) return e.chapters.isEmpty(); return true; }
     private static Map<String, Object> plan(String head) {
         Study st = App.get().study;
         StringBuilder today = new StringBuilder();

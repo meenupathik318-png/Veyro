@@ -411,6 +411,11 @@ public final class SelfTest extends Instrumentation {
         check("a doubt is kept", tell("I have a doubt about why ice floats on water").contains("doubt box") && app.study.doubts(true).size() == 1, said);
         long day = app.study.today() + 9;
         Map<String, Object> plan = Learn.run("exam", with("action", "add", "subject", "Chemistry", "date", in.veyro.core.Study.date(day, "yyyy-MM-dd"), "chapters", "Chemical bonding; Acids and bases; Metals; Carbon compounds"), true);
+        check("an exam by one sentence, and it asks for the chapters", tell("my biology exam is on " + in.veyro.core.Study.date(day + 3, "d MMMM")).contains("Which chapters"), said);
+        check("a plain list is the answer", tell("cells, tissues and plants").contains("Your Biology exam is") && fine, said);
+        for (in.veyro.core.Study.Exam x : app.study.exams()) if (x.subject.equals("Biology")) { check("three chapters", x.chapters.size() == 3, x.chapters); app.study.remove("exams", x.id); }
+        check("several apps, one answer", tell("chat stand-in aur games block karo").contains("Chat stand-in") && !said.contains(". Chat"), said);
+        check("a mode by its everyday name", tell("turn on productive mode").contains("roductiv") && app.focus.status().blocking && !tell("switch to creative mode").isEmpty() && !app.focus.status().blocking, said);
         check("an exam gets a plan", String.valueOf(plan.get("whole_plan")).contains("Chemistry: Chemical bonding") && String.valueOf(plan.get("whole_plan")).contains("Chemistry exam"), plan);
         app.study.note("Laws of motion in one shot", "\u2022 A body stays at rest or in uniform motion unless a force acts on it.\n\u2022 F = ma", "x");
         front();
