@@ -1,0 +1,13 @@
+Failed to write while dumping service package: Broken pipe
+  [x] Microphone
+Failed to write while dumping service package: Broken pipe
+  [x] Contacts
+  [x] Orb over other apps
+  [x] Seeing which app is open
+Failed to write while dumping service package: Broken pipe
+  [x] Hands: tapping and typing in apps
+  [x] Reading and answering messages
+  [x] Battery saver leaves it alone
+  [x] Assistant app
+  Everything is on.
+  Everything is on.

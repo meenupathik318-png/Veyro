@@ -1,0 +1,12 @@
+24 AI and lookup checks passed, 200,000 damaged packets survived
+functions: 48 with hands (3343 tokens or so), 42 without (3006)
+instructions: 1061 tokens or so
+echo 0.02: spoken over after 520 ms
+echo 0.10: spoken over after 520 ms
+echo 0.40: spoken over after 520 ms
+ALL 161 LIVE TESTS PASSED
+ALL 17 CHAT SCREEN TESTS PASSED
+ALL 99 STUDY TESTS PASSED
+ALL 46 LIMITS TESTS PASSED
+ALL 12 ROOM TESTS PASSED
+ALL 954 EVERYDAY SENTENCES UNDERSTOOD

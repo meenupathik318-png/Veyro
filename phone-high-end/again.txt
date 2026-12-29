@@ -1,0 +1,22 @@
+/tmp/settings.xml: 1 file pushed, 0 skipped. 2.9 MB/s (141 bytes in 0.000s)
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="ready" value="true" /><boolean name="wake" value="true" /></map>
+Starting: Intent { cmp=in.veyro.app/.MainActivity }
+first start: isForeground=true types=0x40000080  orb at        437 141  642 346 
+restarted after 2 s: process 7663 -> 7736, isForeground=true types=0x40000080  (0x80 is the microphone)
+12-29 09:31:04:375 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0 oldIndex:5) from in.veyro.app
+12-29 09:33:52:362 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0 oldIndex:5) from in.veyro.app
+12-29 09:35:00:430 setStreamVolume(stream:STREAM_MUSIC index:3 flags:0x0 oldIndex:5) from in.veyro.app
+--------- beginning of main
+12-29 09:36:24.563  7736  7736 I Veyro   : Microphone for the service
+12-29 09:36:22.823   682   794 I WindowManager: WINDOW DIED Window{1705a62 u0 in.veyro.app}
+12-29 09:36:22.823   682  1073 I ActivityManager: Process in.veyro.app (pid 7663) has died: fg +50 FGS 
+12-29 09:36:22.824   682  1073 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 1000ms for start-requested
+12-29 09:36:23.931   682  2137 W ActivityManager: FGS type change for in.veyro.app/.Companion from 1073741952 to 1073741824
+12-29 09:36:24.563   682  1073 W ActivityManager: FGS type change for in.veyro.app/.Companion from 1073741824 to 1073741952
+orb at 437 141 642 346
+/sdcard/s.png: 1 file pulled, 0 skipped. 223.6 MB/s (1432709 bytes in 0.006s)
+/sdcard/s.png: 1 file pulled, 0 skipped. 168.5 MB/s (1416676 bytes in 0.008s)
+after the tap: isForeground=true types=0x40000080 
+       382 346  698 460 
+       298 141  782 346 
+RESTART PASSED

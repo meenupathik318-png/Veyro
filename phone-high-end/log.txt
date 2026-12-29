@@ -1,0 +1,30 @@
+--------- beginning of system
+12-29 09:36:22.824   682  1073 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 1000ms for start-requested
+12-29 09:36:22.829   682   707 W ActivityManager: setHasOverlayUi called on unknown pid: 7663
+12-29 09:36:22.829   682   707 W ActivityManager: setHasOverlayUi called on unknown pid: 7663
+12-29 09:36:23.931   682  2137 W ActivityManager: FGS type change for in.veyro.app/.Companion from 1073741952 to 1073741824
+12-29 09:36:24.563   682  1073 W ActivityManager: FGS type change for in.veyro.app/.Companion from 1073741824 to 1073741952
+--------- beginning of main
+12-29 09:36:24.563  7736  7736 I Veyro   : Microphone for the service
+12-29 09:36:35.546   682   707 W ActivityManager: setHasOverlayUi called on unknown pid: 7736
+12-29 09:36:35.550   682   707 W ActivityManager: setHasOverlayUi called on unknown pid: 7736
+12-29 09:36:35.550   682   707 W ActivityManager: setHasOverlayUi called on unknown pid: 7736
+12-29 09:36:35.691   682  1305 W ActivityManager: pid 682 system sent binder code 6 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.479   682  1225 E ActivityManager: Unable to freeze binder for 4587: -11
+12-29 09:36:38.511   682  1225 E ActivityManager: Unable to freeze binder for 4864: -11
+12-29 09:36:38.547   682  1225 E ActivityManager: Unable to freeze binder for 4669: -11
+12-29 09:36:38.549   682  1225 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.frameworks.client.data.android.server.tiktok.SearchProcessEndpointService in 1000ms for connection
+12-29 09:36:38.557   682  2131 W ActivityManager: Slow operation: 103ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-29 09:36:38.557   682  2131 W ActivityManager: Slow operation: 103ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-29 09:36:38.639   682   682 W ActivityManager: pid 682 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.648   682   682 W ActivityManager: pid 682 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.650   682   682 W ActivityManager: pid 682 system sent binder code 3 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.650   682   682 W ActivityManager: pid 682 system sent binder code 3 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.651   682   682 W ActivityManager: pid 682 system sent binder code 4 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.651   682   682 W ActivityManager: pid 682 system sent binder code 4 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.674   682  1008 W ActivityManager: pid 682 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.674   682  1008 W ActivityManager: pid 682 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-29 09:36:38.707  7998  7998 I Veyro   : Microphone for the service
+12-29 09:36:38.788  7998  7998 I Veyro   : Microphone for the service
+12-29 09:36:40.369   682  2387 W ActivityManager: pid 682 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-29 09:36:40.437   682   707 W ActivityManager: setHasOverlayUi called on unknown pid: 7998

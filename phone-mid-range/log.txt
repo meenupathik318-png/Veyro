@@ -1,0 +1,37 @@
+--------- beginning of system
+12-29 09:35:49.130   524   611 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 1000ms for start-requested
+12-29 09:35:49.136   524   559 W ActivityManager: setHasOverlayUi called on unknown pid: 9320
+12-29 09:35:49.136   524   559 W ActivityManager: setHasOverlayUi called on unknown pid: 9320
+--------- beginning of main
+12-29 09:35:51.117  9386  9386 I Veyro   : Microphone for the service
+12-29 09:36:02.457   524   559 W ActivityManager: setHasOverlayUi called on unknown pid: 9386
+12-29 09:36:02.457   524   559 W ActivityManager: setHasOverlayUi called on unknown pid: 9386
+12-29 09:36:02.457   524   559 W ActivityManager: setHasOverlayUi called on unknown pid: 9386
+12-29 09:36:02.507   524   567 W ActivityManager: Error canceling notification for service
+12-29 09:36:02.507   524   567 W ActivityManager: java.lang.SecurityException: Caller in.veyro.app:10147 cannot post for pkg in.veyro.app in user 0
+12-29 09:36:02.507   524   567 W ActivityManager: 	at com.android.server.notification.NotificationManagerService.resolveNotificationUid(NotificationManagerService.java:6614)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at com.android.server.notification.NotificationManagerService.cancelNotificationInternal(NotificationManagerService.java:6198)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at com.android.server.notification.NotificationManagerService$12.cancelNotification(NotificationManagerService.java:6138)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at com.android.server.am.ServiceRecord$2.run(ServiceRecord.java:1064)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at android.os.Looper.loop(Looper.java:288)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-29 09:36:02.507   524   567 W ActivityManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+12-29 09:36:03.107   524   552 W ActivityManager: Slow operation: 122ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-29 09:36:05.525  9733  9733 I Veyro   : Microphone for the service
+12-29 09:36:06.017   524   567 W ActivityManager: Error canceling notification for service
+12-29 09:36:06.017   524   567 W ActivityManager: java.lang.SecurityException: Caller in.veyro.app:10148 cannot post for pkg in.veyro.app in user 0
+12-29 09:36:06.017   524   567 W ActivityManager: 	at com.android.server.notification.NotificationManagerService.resolveNotificationUid(NotificationManagerService.java:6614)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at com.android.server.notification.NotificationManagerService.cancelNotificationInternal(NotificationManagerService.java:6198)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at com.android.server.notification.NotificationManagerService$12.cancelNotification(NotificationManagerService.java:6138)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at com.android.server.am.ServiceRecord$2.run(ServiceRecord.java:1064)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at android.os.Looper.loop(Looper.java:288)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-29 09:36:06.017   524   567 W ActivityManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+12-29 09:36:06.037   524   559 W ActivityManager: setHasOverlayUi called on unknown pid: 9733
+12-29 09:36:06.645   524  1233 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found

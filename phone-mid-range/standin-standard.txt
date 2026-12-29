@@ -1,0 +1,10 @@
+--------- beginning of main
+12-29 09:28:29.470  5446  5446 I StandIn : SHARED haan papa, aata hoon
+12-29 09:28:32.807  5446  5446 I StandIn : SENT to Amritansh Test: haan papa, aata hoon
+12-29 09:28:36.154  5446  5446 I StandIn : SHARED haan, 6 baje
+12-29 09:28:39.524  5446  5446 I StandIn : SENT to Amritansh Test: haan, 6 baje
+12-29 09:29:02.247  5446  5446 I StandIn : SHARED hi kya kar raha hai
+12-29 09:29:05.785  5446  5446 I StandIn : SENT to Amritansh Test: hi kya kar raha hai
+12-29 09:33:15.921  5446  5446 I StandIn : SHARED Buy a compass and graph paper
+12-29 09:33:58.127  8790  8790 I StandIn : SHARED 10 minute mein call karta hoon
+12-29 09:34:00.059  8790  8790 I StandIn : SHARED Yes, at 6

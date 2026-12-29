@@ -1,0 +1,306 @@
+--------- beginning of main
+12-29 09:27:56.812 I/Veyro   ( 3600): ok everyday sentences
+12-29 09:27:57.808 I/Veyro   ( 3600): ok sentences: dev 103/103
+12-29 09:27:58.580 I/Veyro   ( 3600): ok sentences: holdout 64/65
+12-29 09:28:02.474 I/Veyro   ( 3600): ok no accessibility service inside
+12-29 09:28:02.475 I/Veyro   ( 3600): ok newer version numbers
+12-29 09:28:06.343 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:06.819 I/Veyro   ( 3600): ok no screenshot before it's the assistant
+12-29 09:28:07.940 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:08.912 I/Veyro   ( 3600): ok other apps are out of reach, and it says so
+12-29 09:28:09.774 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:15.776 I/Veyro   ( 3600): ok reads the list of chats through Android's own screen sharing
+12-29 09:28:16.676 I/Veyro   ( 3600): ok and stops looking right after
+12-29 09:28:17.118 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:17.510 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:17.709 I/Veyro   ( 3600): ok it can be the phone's assistant
+12-29 09:28:19.209 I/Veyro   ( 3600): ok the orb is on, with the microphone
+12-29 09:28:19.210 I/Veyro   ( 3600): ok speech goes to the phone's real service
+12-29 09:28:20.599 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:22.930 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:23.380 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:24.760 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 0 ms
+12-29 09:28:24.769 I/Veyro   ( 3600): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 9 ms
+12-29 09:28:25.715 I/Veyro   ( 3600): ok sees the app underneath, without a popup
+12-29 09:28:27.531 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:28.362 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 17 ms
+12-29 09:28:28.429 I/Veyro   ( 3600): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 84 ms
+12-29 09:28:29.274 I/Veyro   ( 3600): ok answers the open chat
+12-29 09:28:29.274 I/Veyro   ( 3600): ok it read the chat first
+12-29 09:28:31.571 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:33.375 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 3 ms
+12-29 09:28:33.711 I/Veyro   ( 3600): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 339 ms
+12-29 09:28:35.146 I/Veyro   ( 3600): ok takes a screenshot
+12-29 09:28:38.447 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:41.120 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:41.270 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:41.927 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 136 ms
+12-29 09:28:41.950 I/Veyro   ( 3600): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 160 ms
+12-29 09:28:42.712 I/Veyro   ( 3600): ok looks away from passwords
+12-29 09:28:43.998 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:45.411 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:46.263 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:46.760 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1 ms
+12-29 09:28:46.860 I/Veyro   ( 3600): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 101 ms
+12-29 09:28:47.538 I/Veyro   ( 3600): ok nor at one without a name
+12-29 09:28:48.143 I/Veyro   ( 3600): Microphone for the service
+12-29 09:28:50.319 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1 ms
+12-29 09:28:50.356 I/Veyro   ( 3600): Looked: in.veyro.standin 29 items, secret false, unsure false, picture, 37 ms
+12-29 09:28:50.512 I/StandIn ( 5152): SHARED haan papa, aata hoon
+12-29 09:28:53.919 I/StandIn ( 5152): SENT to Amritansh Test: haan papa, aata hoon
+12-29 09:28:57.203 I/StandIn ( 5152): SHARED haan, 6 baje
+12-29 09:29:00.610 I/StandIn ( 5152): SENT to Amritansh Test: haan, 6 baje
+12-29 09:29:04.103 I/Veyro   ( 3600): ok answers the unread chats one by one
+12-29 09:29:05.521 I/Veyro   ( 3600): Microphone for the service
+12-29 09:29:07.363 I/Veyro   ( 3600): ok reads a page
+12-29 09:29:09.082 I/Veyro   ( 3600): ok types and submits
+12-29 09:29:10.192 I/Veyro   ( 3600): ok the pointer taps
+12-29 09:29:12.277 I/Veyro   ( 3600): ok scrolls
+12-29 09:29:14.644 I/Veyro   ( 3600): ok knows the end of the page
+12-29 09:29:15.560 I/Veyro   ( 3600): ok picks from a list
+12-29 09:29:16.536 I/Veyro   ( 3600): ok ticks a box
+12-29 09:29:16.537 I/Veyro   ( 3600): ok a card number box is off limits
+12-29 09:29:16.672 I/Veyro   ( 3600): ok takes a picture of the page
+12-29 09:29:17.955 I/Veyro   ( 3600): ok sees a popup, not what's behind it
+12-29 09:29:18.826 I/Veyro   ( 3600): ok and puts it away
+12-29 09:29:19.801 I/Veyro   ( 3600): ok notices a password box
+12-29 09:29:19.819 I/Veyro   ( 3600): Page error -2 net::ERR_NAME_NOT_RESOLVED https://nothing.veyro.invalid/
+12-29 09:29:20.207 I/Veyro   ( 3600): ok a wrong address is said plainly
+12-29 09:29:20.408 I/Veyro   ( 3600): ok closes
+12-29 09:29:20.602 I/Veyro   ( 3600): Microphone for the service
+12-29 09:29:21.459 I/StandIn ( 5152): SHARED hi kya kar raha hai
+12-29 09:29:22.783 I/Veyro   ( 3600): Microphone for the service
+12-29 09:29:25.050 I/StandIn ( 5152): SENT to Amritansh Test: hi kya kar raha hai
+12-29 09:29:29.387 I/Veyro   ( 3600): Microphone for the service
+12-29 09:29:40.201 I/Veyro   ( 3600): Short 1 https://m.youtube.com/shorts/CsymqnYSN4M plays false 0,0,false,0,,0 UNPLAYABLE Video unavailable avc true vp9 true ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36
+12-29 09:29:43.860 I/Veyro   ( 3600): Microphone for the service
+12-29 09:29:48.620 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:36.011 I/Veyro   ( 3600): ok the message part
+12-29 09:30:36.011 I/Veyro   ( 3600): ok the Shorts part
+12-29 09:30:36.011 I/Veyro   ( 3600): ok the website part
+12-29 09:30:37.817 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:40.641 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:42.355 I/Veyro   ( 3600): ok the page can be talked about
+12-29 09:30:42.887 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:47.312 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:57.763 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:57.838 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:58.828 I/Veyro   ( 3600): Microphone for the service
+12-29 09:30:59.568 I/Veyro   ( 3600): ok Shorts stay blocked in its own browser
+12-29 09:31:00.384 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:00.559 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:00.593 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:00.603 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:04.407 I/Veyro   ( 3600): ok name and request in one breath
+12-29 09:31:04.407 I/Veyro   ( 3600): ok the AI got the sound of it
+12-29 09:31:06.227 I/Veyro   ( 3600): ok the microphone was taken
+12-29 09:31:07.729 I/Veyro   ( 3600): ok and it listens for its name again
+12-29 09:31:07.744 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.747 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.749 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.750 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.752 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.753 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.755 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.756 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.758 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.759 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.761 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:07.769 I/Veyro   ( 3600): ok the orb is there first
+12-29 09:31:08.775 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:08.830 I/Veyro   ( 3600): ok studying starts a round, and asks what to close
+12-29 09:31:09.420 I/Veyro   ( 3600): ok the timer takes the orb's place
+12-29 09:31:13.348 I/Veyro   ( 3600): ok a list of names is the answer
+12-29 09:31:13.348 I/Veyro   ( 3600): ok opens the page for the switch that's missing
+12-29 09:31:13.354 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:15.956 I/Veyro   ( 3600): ok knows why Android refused the switch
+12-29 09:31:16.507 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:18.681 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:18.742 I/Veyro   ( 3600): ok and notices that it's on
+12-29 09:31:18.865 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:22.446 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:23.333 I/Veyro   ( 3600): ok a tap opens it
+12-29 09:31:25.233 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:25.280 I/Veyro   ( 3600): ok five more minutes
+12-29 09:31:25.464 I/Veyro   ( 3600): ok pause
+12-29 09:31:25.521 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:25.792 I/Veyro   ( 3600): ok and on
+12-29 09:31:25.854 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:25.955 I/Veyro   ( 3600): ok a closed app is covered
+12-29 09:31:29.636 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:35.096 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:36.109 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:38.346 I/Veyro   ( 3600): ok then the orb is back
+12-29 09:31:38.859 I/Veyro   ( 3600): ok makes questions from a topic
+12-29 09:31:38.864 I/Veyro   ( 3600): ok and from a photo
+12-29 09:31:38.870 I/Veyro   ( 3600): ok homework by one sentence
+12-29 09:31:38.874 I/Veyro   ( 3600): ok a doubt is kept
+12-29 09:31:38.884 I/Veyro   ( 3600): ok a reminder for every day
+12-29 09:31:38.891 I/Veyro   ( 3600): ok an exam by one sentence, and it asks for the chapters
+12-29 09:31:38.905 I/Veyro   ( 3600): ok a plain list is the answer
+12-29 09:31:38.905 I/Veyro   ( 3600): ok three chapters
+12-29 09:31:38.921 I/Veyro   ( 3600): ok several apps, one answer
+12-29 09:31:39.747 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:39.757 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:39.800 I/Veyro   ( 3600): ok a mode by its everyday name
+12-29 09:31:39.800 I/Veyro   ( 3600): ok an exam gets a plan
+12-29 09:31:39.822 I/Veyro   ( 3600): Microphone for the service
+12-29 09:31:51.358 I/Veyro   ( 3600): ok today's five
+12-29 09:31:51.555 I/Veyro   ( 3600): ok the answer can be shown
+12-29 09:31:53.181 I/Veyro   ( 3600): ok not yet
+12-29 09:31:57.465 I/Veyro   ( 3600): ok missed ones come back, then it's done
+12-29 09:31:58.480 I/Veyro   ( 3600): ok the voice gets one question after the other
+12-29 09:32:01.085 I/Veyro   ( 3600): ok a test can be handed in
+12-29 09:32:02.372 I/Veyro   ( 3600): ok with one left open it asks
+12-29 09:32:05.509 I/Veyro   ( 3600): ok and it's marked
+12-29 09:32:05.577 I/Veyro   ( 3600): ok the plan goes into the calendar, once
+12-29 09:32:05.630 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:06.251 I/Veyro   ( 3600): ok study YouTube opens
+12-29 09:32:06.422 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:08.161 I/Veyro   ( 3600): ok shows results
+12-29 09:32:12.453 I/Veyro   ( 3600): ok games are taken out, and so is YouTube's own menu
+12-29 09:32:12.558 I/Veyro   ( 3600): ok a lesson plays
+12-29 09:32:16.131 I/Veyro   ( 3600): ok a vlog doesn't
+12-29 09:32:17.877 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:17.894 I/Veyro   ( 3600): ok unless you say so
+12-29 09:32:19.235 I/Veyro   ( 3600): ok the AI decides what the words don't
+12-29 09:32:19.337 I/Veyro   ( 3600): ok no Shorts
+12-29 09:32:20.328 I/Veyro   ( 3600): ok reels have to be earned
+12-29 09:32:20.329 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:20.552 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:22.372 I/Veyro   ( 3600): ok nothing earned, nothing opens
+12-29 09:32:25.507 I/Veyro   ( 3600): ok after studying it does
+12-29 09:32:26.375 I/Veyro   ( 3600): ok sleep
+12-29 09:32:26.382 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:26.424 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:26.453 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:26.591 I/Veyro   ( 3600): ok block for an hour
+12-29 09:32:26.672 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:26.879 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:26.921 I/Veyro   ( 3600): ok two hours make it longer
+12-29 09:32:27.115 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:27.144 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:27.629 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:27.714 I/Veyro   ( 3600): ok asks which apps
+12-29 09:32:27.724 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:27.746 I/Veyro   ( 3600): ok or none
+12-29 09:32:27.761 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:30.028 I/Veyro   ( 3600): ok closed when it's time to sleep: Photos
+12-29 09:32:35.263 I/Veyro   ( 3600): ok and open again after it
+12-29 09:32:35.670 I/Veyro   ( 3600): ok block at night
+12-29 09:32:35.684 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:35.941 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:36.110 I/Veyro   ( 3600): ok class mode
+12-29 09:32:36.112 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:39.231 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:39.243 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:40.160 I/Veyro   ( 3600): ok afterwards it asks for the homework
+12-29 09:32:40.166 I/Veyro   ( 3600): ok and the next round isn't a class
+12-29 09:32:40.169 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:40.171 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:40.872 I/Veyro   ( 3600): ok and rings again as before
+12-29 09:32:42.136 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:44.843 I/Veyro   ( 3600): ok it wears light
+12-29 09:32:55.061 I/Veyro   ( 3600): ok everything can be read, light
+12-29 09:32:55.977 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:57.298 I/Veyro   ( 3600): Microphone for the service
+12-29 09:32:58.534 I/Veyro   ( 3600): ok it wears dark
+12-29 09:33:08.687 I/Veyro   ( 3600): ok everything can be read, dark
+12-29 09:33:09.581 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:11.535 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:13.687 I/Veyro   ( 3600): ok it wears big
+12-29 09:33:16.693 I/Veyro   ( 3600): ok everything can be read, big
+12-29 09:33:17.408 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:19.612 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:24.245 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:24.359 I/Veyro   ( 3600): ok joining a friend's round
+12-29 09:33:26.038 I/Veyro   ( 3600): ok one day together
+12-29 09:33:28.542 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:40.333 I/Veyro   ( 3600): ok a note is written
+12-29 09:33:40.341 I/StandIn ( 5152): SHARED Buy a compass and graph paper
+12-29 09:33:41.548 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:43.409 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:43.417 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:43.567 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:43.718 I/Veyro   ( 3600): ok the orb floats
+12-29 09:33:43.719 I/Veyro   ( 3600): Live with gemini-4-live, settings 0 without 
+12-29 09:33:44.206 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:45.292 I/Veyro   ( 3600): Microphone for the service
+12-29 09:33:46.485 I/Veyro   ( 3600): ok a tap opens the bar
+12-29 09:33:46.586 I/Veyro   ( 3600): ok and connects
+12-29 09:33:46.587 I/Veyro   ( 3600): ok the key stays out of the address, the setup is whole
+12-29 09:33:46.592 I/Veyro   ( 3600): ok offers hands only when it has them
+12-29 09:33:52.308 I/Veyro   ( 3600): Call set {what=volume, value=30}
+12-29 09:33:52.483 I/Veyro   ( 3600): ok a spoken request is carried out
+12-29 09:33:52.484 I/Veyro   ( 3600): ok and answered aloud
+12-29 09:33:58.409 I/Veyro   ( 3600): ok a long answer
+12-29 09:33:59.360 I/Veyro   ( 3600): ok a tap makes it stop talking
+12-29 09:34:00.053 I/Veyro   ( 3600): ok the button mutes
+12-29 09:34:03.116 I/Veyro   ( 3600): ok nothing goes out while muted
+12-29 09:34:03.127 I/Veyro   ( 3600): ok a tap on the orb unmutes
+12-29 09:34:08.334 I/Veyro   ( 3600): It only talked, so the phone does [set_mode{mode=creative}]
+12-29 09:34:09.265 I/Veyro   ( 3600): ok Urdu letters are written again and understood
+12-29 09:34:11.361 I/Veyro   ( 3600): ok the languages are fixed
+12-29 09:34:15.126 I/Veyro   ( 3600): It only talked, so the phone does [start_focus]
+12-29 09:34:15.395 I/Veyro   ( 3600): Microphone for the service
+12-29 09:34:16.728 I/Veyro   ( 3600): ok does what the voice forgot
+12-29 09:34:16.728 I/Veyro   ( 3600): ok once
+12-29 09:34:17.048 I/Veyro   ( 3600): Microphone for the service
+12-29 09:34:22.807 I/Veyro   ( 3600): Call unread_messages {everywhere=true}
+12-29 09:34:22.807 I/Veyro   ( 3600): Call unread_messages {}
+12-29 09:34:25.206 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 10 ms
+12-29 09:34:25.349 I/Veyro   ( 3600): Looked: in.veyro.standin 29 items, secret false, unsure false, picture, 154 ms
+12-29 09:34:25.367 I/Veyro   ( 3600): Call send_replies {replies=[{who=Papa, text=10 minute mein call karta hoon}, {who=Rahul Test, text=Yes, at 6}]}
+12-29 09:34:25.370 I/Veyro   ( 3600): ok looks at the list of chats
+12-29 09:34:25.372 I/Veyro   ( 3600): ok the picture isn't in the words
+12-29 09:34:25.383 I/StandIn ( 7122): SHARED 10 minute mein call karta hoon
+12-29 09:34:28.184 I/StandIn ( 7122): SHARED Yes, at 6
+12-29 09:34:30.470 I/Veyro   ( 3600): ok puts the replies in, one after the other
+12-29 09:34:32.071 I/Veyro   ( 3600): ok other words don't count as done
+12-29 09:34:33.580 I/Veyro   ( 3600): ok saying that it's done is enough
+12-29 09:34:33.580 I/Veyro   ( 3600): ok and tells the voice
+12-29 09:34:39.686 I/Veyro   ( 3600): Call look {}
+12-29 09:34:40.035 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 21 ms
+12-29 09:34:40.157 I/Veyro   ( 3600): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 142 ms
+12-29 09:34:40.193 I/Veyro   ( 3600): ok sees the screen when asked
+12-29 09:34:40.193 I/Veyro   ( 3600): ok with a picture
+12-29 09:34:41.806 I/Veyro   ( 3600): ok the eye button is there
+12-29 09:34:43.285 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1 ms
+12-29 09:34:43.426 I/Veyro   ( 3600): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 142 ms
+12-29 09:34:43.512 I/Veyro   ( 3600): ok with the eye on, it sees what you see while you talk
+12-29 09:34:45.253 I/Veyro   ( 3600): Live with gemini-4-live, settings 0 without 
+12-29 09:34:45.301 I/Veyro   ( 3600): ok a dropped line comes back by itself
+12-29 09:34:45.301 I/Veyro   ( 3600): ok with its memory
+12-29 09:34:45.748 I/Veyro   ( 3600): Microphone for the service
+12-29 09:34:48.007 I/Veyro   ( 3600): ok goes on inside the app
+12-29 09:34:49.907 I/Veyro   ( 3600): Microphone for the service
+12-29 09:34:49.931 I/Veyro   ( 3600): Microphone for the service
+12-29 09:34:49.970 I/Veyro   ( 3600): ok and comes along when you leave
+12-29 09:34:53.727 I/Veyro   ( 3600): Call bye {}
+12-29 09:34:55.037 I/Veyro   ( 3600): Microphone for the service
+12-29 09:34:55.182 I/Veyro   ( 3600): ok bye ends it
+12-29 09:34:55.389 I/Veyro   ( 3600): ok the orb is back
+12-29 09:34:58.430 I/Veyro   ( 3600): Live with gemini-4-live, settings 0 without 
+12-29 09:34:58.460 I/Veyro   ( 3600): ok the name opens it
+12-29 09:34:58.973 I/Veyro   ( 3600): ok the words around the name arrive too
+12-29 09:35:00.399 I/Veyro   ( 3600): Call set {what=volume, value=20}
+12-29 09:35:02.058 I/Veyro   ( 3600): Microphone for the service
+12-29 09:35:05.357 I/Veyro   ( 3600): Live with gemini-4-live, settings 0 without 
+12-29 09:35:05.413 I/Veyro   ( 3600): ok something like the name only makes it listen
+12-29 09:35:06.514 I/Veyro   ( 3600): ok until it hears that it was
+12-29 09:35:07.009 I/Veyro   ( 3600): Microphone for the service
+12-29 09:35:08.108 W/Veyro   ( 3600): Live ended: key, 1007 API key not valid. Please pass a valid API key.
+12-29 09:35:08.411 I/Veyro   ( 3600): ok a refused key is said plainly
+12-29 09:35:09.101 I/Veyro   ( 3600): Microphone for the service
+12-29 09:35:12.082 I/Veyro   ( 3600): ok the check-up connects
+12-29 09:35:12.822 I/Veyro   ( 3600): Microphone for the service
+12-29 09:35:29.421 I/Veyro   ( 3600): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 10 ms
+12-29 09:35:31.046 I/Veyro   ( 3600): ok the assistant gesture opens it
+12-29 09:35:32.305 I/Veyro   ( 3600): ok and sees what was there
+12-29 09:36:08.338 I/Veyro   ( 3600): ok works on in its own browser without floating
+12-29 09:36:14.154 I/Veyro   ( 7663): Microphone for the service
+12-29 09:36:14.251 I/Veyro   ( 7663): Microphone for the service
+12-29 09:36:19.163 I/Veyro   ( 7663): Microphone for the service
+12-29 09:36:24.563 I/Veyro   ( 7736): Microphone for the service
+12-29 09:36:38.707 I/Veyro   ( 7998): Microphone for the service
+12-29 09:36:38.788 I/Veyro   ( 7998): Microphone for the service

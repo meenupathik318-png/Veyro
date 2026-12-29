@@ -1,0 +1,16 @@
+--------- beginning of main
+--------- beginning of system
+12-29 09:32:40.776  1622  1828 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 1000ms
+12-29 09:32:40.780  1622  1667 W ActivityManager: setHasOverlayUi called on unknown pid: 4340
+12-29 09:32:40.780  1622  1667 W ActivityManager: setHasOverlayUi called on unknown pid: 4340
+12-29 09:32:52.920  1622  1655 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 4000ms
+12-29 09:32:52.969  1622  1667 W ActivityManager: setHasOverlayUi called on unknown pid: 4403
+12-29 09:32:52.974  1622  1667 W ActivityManager: setHasOverlayUi called on unknown pid: 4403
+12-29 09:32:52.975  1622  1667 W ActivityManager: setHasOverlayUi called on unknown pid: 4403
+12-29 09:32:55.481  1622  1655 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Inbox in 1000ms
+12-29 09:32:55.481  1622  1655 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Assistant in 11000ms
+12-29 09:32:55.481  1622  1655 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 21000ms
+12-29 09:32:55.481  1622  1655 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.VeyroAccess in 31000ms
+12-29 09:32:55.539  1622  1667 W ActivityManager: setHasOverlayUi called on unknown pid: 4604
+--------- beginning of main
+--------- beginning of system

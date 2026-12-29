@@ -1,0 +1,10 @@
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+12-29 09:28:14.038  3362  3362 I StandIn : SHARED haan papa, aata hoon
+12-29 09:28:20.726  3362  3362 I StandIn : SHARED haan, 6 baje
+12-29 09:28:33.948  3362  3362 I StandIn : SHARED hi kya kar raha hai
+12-29 09:28:34.860  3362  3362 I StandIn : SENT to Amritansh Test: hi kya kar raha hai
+12-29 09:30:48.822  3362  3362 I StandIn : SHARED Buy a compass and graph paper
+12-29 09:31:26.773  3876  3876 I StandIn : SHARED 10 minute mein call karta hoon
+12-29 09:31:28.503  3876  3876 I StandIn : SHARED Yes, at 6

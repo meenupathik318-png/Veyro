@@ -1,0 +1,166 @@
+      the first sentence took 174 ms
+      954 everyday sentences in 2650 ms
+ok    everyday sentences
+ok    sentences: dev 103/103
+      miss [search flights to goa, and to mumbai] got []
+ok    sentences: holdout 64/65
+      195 sentences in 3600 ms
+ok    no accessibility service inside
+ok    newer version numbers
+ok    no screenshot before it's the assistant
+ok    other apps are out of reach, and it says so
+      . Allow me to see the screen
+      . Opening Chat stand-in
+ok    reads the list of chats through Android's own screen sharing
+ok    and stops looking right after
+ok    it can be the phone's assistant
+ok    the orb is on, with the microphone
+ok    speech goes to the phone's real service
+      speech service: null
+ok    sees the app underneath, without a popup
+ok    answers the open chat
+ok    it read the chat first
+ok    looks away from passwords
+ok    nor at one without a name
+      . Opening Chat stand-in
+      . Writing the replies
+      . 1 of 2: Writing to Papa
+      . 2 of 2: Writing to Rahul Test
+ok    answers the unread chats one by one
+      no web view on this virtual phone, so no browser part
+ok    without a web view it says so
+      . 1 of 4: Writing to Amritansh
+      THE BIG ONE, own browser (7 s): Your message to Amritansh was ready to send. This phone has no Android System WebView, which my browser needs. Get it from the Play Store. I've left YouTube. Taking it out of the recent apps is up to you. This phone has no Android System WebView, which my browser needs. Get it from the Play Store.
+      asked: [YOURS 1 of 4: Pick Amritansh and press send, then tap Done.]
+      prices: {}
+ok    the message part
+      no internet on this virtual phone
+ok    the page can be talked about
+ok    name and request in one breath
+ok    the AI got the sound of it
+      microphone ear: true
+ok    the microphone was taken
+ok    and it listens for its name again
+      --- study
+ok    the orb is there first
+ok    studying starts a round, and asks what to close
+ok    the timer takes the orb's place
+ok    a list of names is the answer
+ok    opens the page for the switch that's missing
+ok    and notices that it's on
+ok    a tap opens it
+ok    five more minutes
+ok    pause
+ok    and on
+ok    a closed app is covered
+ok    then the orb is back
+      . Making questions
+ok    makes questions from a topic
+ok    and from a photo
+ok    homework by one sentence
+ok    a doubt is kept
+ok    a reminder for every day
+ok    an exam by one sentence, and it asks for the chapters
+ok    a plain list is the answer
+ok    three chapters
+ok    several apps, one answer
+ok    a mode by its everyday name
+ok    an exam gets a plan
+ok    today's five
+ok    the answer can be shown
+ok    not yet
+ok    missed ones come back, then it's done
+ok    the voice gets one question after the other
+ok    a test can be handed in
+ok    with one left open it asks
+ok    and it's marked
+ok    the plan goes into the calendar, once
+      no web view here, so no study YouTube
+ok    reels have to be earned
+ok    sleep
+ok    block for an hour
+      < Focus started: 1 hour. Closed: Chat stand-in. Gallery is closed until this ends. I couldn't find any games.
+ok    two hours make it longer
+ok    asks which apps
+ok    or none
+ok    closed when it's time to sleep: Gallery
+ok    and open again after it
+ok    block at night
+      < Gallery is closed during focus. From 10:00 PM to 6:00 AM, Chat stand-in and Gallery stay closed. Sleep well.
+ok    class mode
+ok    afterwards it asks for the homework
+ok    and the next round isn't a class
+ok    and rings again as before
+ok    it wears light
+ok    everything can be read, light
+ok    it wears dark
+ok    everything can be read, dark
+ok    it wears big
+ok    everything can be read, big
+ok    joining a friend's round
+ok    one day together
+ok    a note is written
+      --- study done
+      --- live
+ok    the orb floats
+ok    a tap opens the bar
+ok    and connects
+      from tap to line: 237 ms
+ok    the key stays out of the address, the setup is whole
+ok    offers hands only when it has them
+      < set {"result":"Volume 30 percent."}
+ok    a spoken request is carried out
+ok    and answered aloud
+ok    a long answer
+ok    a tap makes it stop talking
+ok    the button mutes
+ok    nothing goes out while muted
+ok    a tap on the orb unmutes
+      < [phone] Finished set mode: Creative mode. Nothing is blocked.
+ok    Urdu letters are written again and understood
+      from speaking to done: 5421 ms
+ok    the languages are fixed
+      < [phone] Finished start focus: Focus started: 25 minutes. What should I close? For example: Instagram and games.
+ok    does what the voice forgot
+ok    once
+      < unread_messages {"status":"That's already under way. The phone will tell you when it's done."}
+      < unread_messages {"chats_on_the_screen":"App: Chat stand-in\n[1] text \"Chats\"\n[2] text \"Ask Meta AI or Search\"\n[3] text \"All\"\n[4] text \"Unread\"\n[5] text \"Profile photo of Papa\"\n[6] text \"Papa\"\n[7] text \"movie chale kya 6 baje?\"\n[8] text \"10:20 AM\"\n[9] text \"Profile photo of Amritansh Test\"\
+ok    looks at the list of chats
+ok    the picture isn't in the words
+      < send_replies {"status":"The user has to do one step themselves now: 1 of 2: Pick Papa and press send, then tap Done. Tell them in a few words."}
+      < [phone] The user has to do one step themselves: 2 of 2: Pick Rahul Test and press send, then tap Done.
+ok    puts the replies in, one after the other
+ok    other words don't count as done
+ok    saying that it's done is enough
+ok    and tells the voice
+      replies by hand: [unread_messages {"status":"That's already under way. The phone will tell you when it's done."}, unread_messages {"chats_on_the_screen":"App: Chat stand-in\n[1] text \"Chats\"\n[2] text \"Ask Meta AI or Search\"\n[3] text \"All\"\n[4] text \"Unread\"\n[5] text \"Profile photo of Papa\"\n[6] text \"Papa\"\n[7] text \"movie chale kya 6 baje?\"\n[8] text \"10:20 AM\"\n[9] text \"Profile photo of Amritansh Test\"\n[10] text \"Amritansh Test\"\n[11] text \"movie chale kya 6 baje?\"\n[12] text \"10:20 AM\"\n[13] text \"Profile photo of Amit Test\"\n[14] text \"Amit Test\"\n[15] text \"movie chale kya 6 baje?\"\n[16] text \"10:20 AM\"\n[17] text \"Profile photo of Study group\"\n[18] text \"Study group\"\n[19] text \"Amit: main bhi aaunga\"\n[20] text \"10:24 AM\"\n[21] text \"3\"\n[22] text \"Profile photo of Rahul Test\"\n[23] text \"Rahul Test\"\n[24] text \"movie chale kya 6 baje?\"\n[25] text \"10:20 AM\"\n[26] text \"1\"\n[27] text \"Chats\"\n[28] text \"Updates\"\n[29] text \"Calls\"\n","picture":"It was just sent to you."}, send_replies {"status":"The user has to do one step themselves now: 1 of 2: Pick Papa and press send, then tap Done. Tell them in a few words."}] [[phone] The user has to do one step themselves: 2 of 2: Pick Rahul Test and press send, then tap Done.]
+      < [phone] Result of send_replies: {"sent":["Papa","Rahul Test"]} Go on with what they asked.
+      < look {"screen":"App: Chat stand-in\n[1] text \"Papa\"\n[2] text \"last seen today at 10:35 AM\"\n[3] text \"Yesterday\"\n[4] text \"bhai kal ka plan kya hai?\"\n[5] text \"9:12 PM\"\n[6] text \"dekhte hain\"\n[7] text \"9:14 PM\"\n[8] text \"Read\"\n[9] text \"Today\"\n[10] text \"movie chale kya 6 baje?
+ok    sees the screen when asked
+ok    with a picture
+      < look {"screen":"App: Chat stand-in\n[1] text \"Papa\"\n[2] text \"last seen today at 10:35 AM\"\n[3] text \"Yesterday\"\n[4] text \"bhai kal ka plan kya hai?\"\n[5] text \"9:12 PM\"\n[6] text \"dekhte hain\"\n[7] text \"9:14 PM\"\n[8] text \"Read\"\n[9] text \"Today\"\n[10] text \"movie chale kya 6 baje?
+      < look {"screen":"App: Chat stand-in\n[1] text \"Papa\"\n[2] text \"last seen today at 10:35 AM\"\n[3] text \"Yesterday\"\n[4] text \"bhai kal ka plan kya hai?\"\n[5] text \"9:12 PM\"\n[6] text \"dekhte hain\"\n[7] text \"9:14 PM\"\n[8] text \"Read\"\n[9] text \"Today\"\n[10] text \"movie chale kya 6 baje?
+ok    the eye button is there
+ok    with the eye on, it sees what you see while you talk
+ok    a dropped line comes back by itself
+ok    with its memory
+ok    goes on inside the app
+ok    and comes along when you leave
+      < bye {"result":"The conversation ends after your goodbye. Keep it to one or two words."}
+ok    bye ends it
+ok    the orb is back
+ok    the name opens it
+ok    the words around the name arrive too
+ok    something like the name only makes it listen
+ok    until it hears that it was
+      learnt from a clip: true
+ok    a refused key is said plainly
+      check-up: [OK Microphone: It hears you., OK Live voice: Connected in 0.0 seconds, with gemini-4-live., OK Orb on the screen: Allowed and switched on., FIX Listening for “Veyro”: Switched off in Settings., OK Assistant app: Veyro opens with the gesture and can see the screen., FIX Tapping in other apps: Not in this version., OK Contacts: Veyro finds people by name., FIX Battery saver: May close Veyro in the background.]
+ok    the check-up connects
+      memory after talking live 118 MB
+      --- live done
+ok    the assistant gesture opens it
+ok    and sees what was there
+      memory with the browser 126 MB
+ALL PASSED
+

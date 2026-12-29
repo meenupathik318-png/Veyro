@@ -1,0 +1,16 @@
+/tmp/settings.xml: 1 file pushed, 0 skipped. 2.2 MB/s (141 bytes in 0.000s)
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="ready" value="true" /><boolean name="wake" value="true" /></map>
+Starting: Intent { cmp=in.veyro.app/.MainActivity }
+first start: isForeground=true  orb at        437 68  642 273 
+restarted after 2 s: process 4340 -> 4403, isForeground=true  (0x80 is the microphone)
+--------- beginning of main
+--------- beginning of system
+12-29 09:32:40.776  1622  1828 I ActivityManager: Process in.veyro.app (pid 4340) has died: prcp FGS 
+12-29 09:32:40.776  1622  1828 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 1000ms
+orb at 437 68 642 273
+/sdcard/s.png: 1 file pulled, 0 skipped. 12.9 MB/s (596349 bytes in 0.044s)
+/sdcard/s.png: 1 file pulled, 0 skipped. 227.8 MB/s (647554 bytes in 0.003s)
+after the tap: isForeground=true 
+       120 273  960 451 
+       298 68  782 273 
+RESTART PASSED

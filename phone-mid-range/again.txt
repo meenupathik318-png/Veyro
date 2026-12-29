@@ -1,0 +1,19 @@
+/tmp/settings.xml: 1 file pushed, 0 skipped. 1.7 MB/s (141 bytes in 0.000s)
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="ready" value="true" /><boolean name="wake" value="true" /></map>
+Starting: Intent { cmp=in.veyro.app/.MainActivity }
+first start: isForeground=true  orb at        432 142  647 357 
+restarted after 2 s: process 9320 -> 9386, isForeground=true  (0x80 is the microphone)
+12-29 09:30:43:224 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0) from in.veyro.app
+12-29 09:33:26:256 setStreamVolume(stream:STREAM_MUSIC index:5 flags:0x0) from in.veyro.app
+12-29 09:34:33:371 setStreamVolume(stream:STREAM_MUSIC index:3 flags:0x0) from in.veyro.app
+--------- beginning of main
+12-29 09:35:51.117  9386  9386 I Veyro   : Microphone for the service
+12-29 09:35:49.128   524   611 I ActivityManager: Process in.veyro.app (pid 9320) has died: fg +50 FGS 
+12-29 09:35:49.130   524   611 W ActivityManager: Scheduling restart of crashed service in.veyro.app/.Companion in 1000ms for start-requested
+orb at 432 142 647 357
+/sdcard/s.png: 1 file pulled, 0 skipped. 104.5 MB/s (551613 bytes in 0.005s)
+/sdcard/s.png: 1 file pulled, 0 skipped. 12.1 MB/s (565270 bytes in 0.045s)
+after the tap: isForeground=true 
+       374 357  706 476 
+       286 142  794 357 
+RESTART PASSED

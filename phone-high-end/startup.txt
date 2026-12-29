@@ -1,0 +1,12 @@
+testing download/Veyro.apk
+updating over the previous version
+Status: ok
+TotalTime: 1010
+Status: ok
+TotalTime: 964
+Status: ok
+TotalTime: 952
+Status: ok
+TotalTime: 1042
+Status: ok
+TotalTime: 927

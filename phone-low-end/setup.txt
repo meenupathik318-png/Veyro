@@ -1,0 +1,10 @@
+  [x] Microphone
+  [x] Contacts
+  [x] Orb over other apps
+  [x] Seeing which app is open
+  [x] Hands: tapping and typing in apps
+  [x] Reading and answering messages
+  [x] Battery saver leaves it alone
+  [x] Assistant app
+  Everything is on.
+  Everything is on.

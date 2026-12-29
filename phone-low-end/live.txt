@@ -1,0 +1,167 @@
+--------- beginning of main
+--------- beginning of system
+12-29 09:27:41.499 I/Veyro   ( 3129): ok everyday sentences
+12-29 09:27:42.081 I/Veyro   ( 3129): ok sentences: dev 103/103
+12-29 09:27:42.448 I/Veyro   ( 3129): ok sentences: holdout 64/65
+12-29 09:27:43.995 I/Veyro   ( 3129): ok no accessibility service inside
+12-29 09:27:43.995 I/Veyro   ( 3129): ok newer version numbers
+12-29 09:27:47.899 I/Veyro   ( 3129): ok no screenshot before it's the assistant
+--------- beginning of crash
+12-29 09:27:48.311 I/Veyro   ( 3129): ok other apps are out of reach, and it says so
+12-29 09:27:52.900 I/Veyro   ( 3129): ok reads the list of chats through Android's own screen sharing
+12-29 09:27:53.800 I/Veyro   ( 3129): ok and stops looking right after
+12-29 09:27:54.183 I/Veyro   ( 3129): ok it can be the phone's assistant
+12-29 09:27:55.683 I/Veyro   ( 3129): ok the orb is on, with the microphone
+12-29 09:27:55.684 I/Veyro   ( 3129): ok speech goes to the phone's real service
+12-29 09:28:00.034 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 2 ms
+12-29 09:28:00.106 I/Veyro   ( 3129): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 74 ms
+12-29 09:28:00.313 I/Veyro   ( 3129): ok sees the app underneath, without a popup
+12-29 09:28:02.322 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 2 ms
+12-29 09:28:02.389 I/Veyro   ( 3129): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 69 ms
+12-29 09:28:02.677 I/Veyro   ( 3129): ok answers the open chat
+12-29 09:28:02.677 I/Veyro   ( 3129): ok it read the chat first
+12-29 09:28:07.142 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 0 ms
+12-29 09:28:07.189 I/Veyro   ( 3129): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 47 ms
+12-29 09:28:07.444 I/Veyro   ( 3129): ok looks away from passwords
+12-29 09:28:11.001 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 1 ms
+12-29 09:28:11.053 I/Veyro   ( 3129): Looked: in.veyro.standin 1 items, secret true, unsure false, picture, 54 ms
+12-29 09:28:11.330 I/Veyro   ( 3129): ok nor at one without a name
+12-29 09:28:13.703 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 2 ms
+12-29 09:28:13.757 I/Veyro   ( 3129): Looked: in.veyro.standin 29 items, secret false, unsure false, picture, 55 ms
+12-29 09:28:14.038 I/StandIn ( 3362): SHARED haan papa, aata hoon
+12-29 09:28:20.726 I/StandIn ( 3362): SHARED haan, 6 baje
+12-29 09:28:27.509 I/Veyro   ( 3129): ok answers the unread chats one by one
+12-29 09:28:28.346 I/Veyro   ( 3129): ok without a web view it says so
+12-29 09:28:33.948 I/StandIn ( 3362): SHARED hi kya kar raha hai
+12-29 09:28:34.860 I/StandIn ( 3362): SENT to Amritansh Test: hi kya kar raha hai
+12-29 09:28:36.726 I/Veyro   ( 3129): ok the message part
+12-29 09:28:38.699 I/Veyro   ( 3129): ok the page can be talked about
+12-29 09:28:42.672 I/Veyro   ( 3129): ok name and request in one breath
+12-29 09:28:42.672 I/Veyro   ( 3129): ok the AI got the sound of it
+12-29 09:28:44.317 I/Veyro   ( 3129): ok the microphone was taken
+12-29 09:28:45.821 I/Veyro   ( 3129): ok and it listens for its name again
+12-29 09:28:46.167 I/Veyro   ( 3129): ok the orb is there first
+12-29 09:28:47.095 I/Veyro   ( 3129): ok studying starts a round, and asks what to close
+12-29 09:28:47.345 I/Veyro   ( 3129): ok the timer takes the orb's place
+12-29 09:28:50.320 I/Veyro   ( 3129): ok a list of names is the answer
+12-29 09:28:50.321 I/Veyro   ( 3129): ok opens the page for the switch that's missing
+12-29 09:28:53.234 I/Veyro   ( 3129): ok and notices that it's on
+12-29 09:28:57.077 I/Veyro   ( 3129): ok a tap opens it
+12-29 09:28:59.007 I/Veyro   ( 3129): ok five more minutes
+12-29 09:28:59.256 I/Veyro   ( 3129): ok pause
+12-29 09:28:59.583 I/Veyro   ( 3129): ok and on
+12-29 09:29:00.302 I/Veyro   ( 3129): ok a closed app is covered
+12-29 09:29:12.242 I/Veyro   ( 3129): ok then the orb is back
+12-29 09:29:12.516 I/Veyro   ( 3129): ok makes questions from a topic
+12-29 09:29:12.528 I/Veyro   ( 3129): ok and from a photo
+12-29 09:29:12.539 I/Veyro   ( 3129): ok homework by one sentence
+12-29 09:29:12.544 I/Veyro   ( 3129): ok a doubt is kept
+12-29 09:29:12.560 I/Veyro   ( 3129): ok a reminder for every day
+12-29 09:29:12.570 I/Veyro   ( 3129): ok an exam by one sentence, and it asks for the chapters
+12-29 09:29:12.591 I/Veyro   ( 3129): ok a plain list is the answer
+12-29 09:29:12.591 I/Veyro   ( 3129): ok three chapters
+12-29 09:29:12.626 I/Veyro   ( 3129): ok several apps, one answer
+12-29 09:29:12.652 I/Veyro   ( 3129): ok a mode by its everyday name
+12-29 09:29:12.652 I/Veyro   ( 3129): ok an exam gets a plan
+12-29 09:29:24.054 I/Veyro   ( 3129): ok today's five
+12-29 09:29:24.320 I/Veyro   ( 3129): ok the answer can be shown
+12-29 09:29:26.065 I/Veyro   ( 3129): ok not yet
+12-29 09:29:31.363 I/Veyro   ( 3129): ok missed ones come back, then it's done
+12-29 09:29:32.387 I/Veyro   ( 3129): ok the voice gets one question after the other
+12-29 09:29:35.425 I/Veyro   ( 3129): ok a test can be handed in
+12-29 09:29:36.779 I/Veyro   ( 3129): ok with one left open it asks
+12-29 09:29:39.697 I/Veyro   ( 3129): ok and it's marked
+12-29 09:29:39.974 I/Veyro   ( 3129): ok the plan goes into the calendar, once
+12-29 09:29:39.985 I/Veyro   ( 3129): ok reels have to be earned
+12-29 09:29:40.027 I/Veyro   ( 3129): ok sleep
+12-29 09:29:40.281 I/Veyro   ( 3129): ok block for an hour
+12-29 09:29:40.303 I/Veyro   ( 3129): ok two hours make it longer
+12-29 09:29:40.428 I/Veyro   ( 3129): ok asks which apps
+12-29 09:29:40.459 I/Veyro   ( 3129): ok or none
+12-29 09:29:46.086 I/Veyro   ( 3129): ok closed when it's time to sleep: Gallery
+12-29 09:29:50.265 I/Veyro   ( 3129): ok and open again after it
+12-29 09:29:50.355 I/Veyro   ( 3129): ok block at night
+12-29 09:29:50.479 I/Veyro   ( 3129): ok class mode
+12-29 09:29:54.120 I/Veyro   ( 3129): ok afterwards it asks for the homework
+12-29 09:29:54.123 I/Veyro   ( 3129): ok and the next round isn't a class
+12-29 09:29:54.826 I/Veyro   ( 3129): ok and rings again as before
+12-29 09:29:56.976 I/Veyro   ( 3129): ok it wears light
+12-29 09:30:07.378 I/Veyro   ( 3129): ok everything can be read, light
+12-29 09:30:09.432 I/Veyro   ( 3129): ok it wears dark
+12-29 09:30:19.839 I/Veyro   ( 3129): ok everything can be read, dark
+12-29 09:30:23.356 I/Veyro   ( 3129): ok it wears big
+12-29 09:30:26.539 I/Veyro   ( 3129): ok everything can be read, big
+12-29 09:30:32.436 I/Veyro   ( 3129): ok joining a friend's round
+12-29 09:30:34.423 I/Veyro   ( 3129): ok one day together
+12-29 09:30:48.821 I/Veyro   ( 3129): ok a note is written
+12-29 09:30:48.822 I/StandIn ( 3362): SHARED Buy a compass and graph paper
+12-29 09:30:51.464 I/Veyro   ( 3129): Live with gemini-4-live, settings 0 without 
+12-29 09:30:51.785 I/Veyro   ( 3129): ok the orb floats
+12-29 09:30:54.300 I/Veyro   ( 3129): ok a tap opens the bar
+12-29 09:30:54.400 I/Veyro   ( 3129): ok and connects
+12-29 09:30:54.401 I/Veyro   ( 3129): ok the key stays out of the address, the setup is whole
+12-29 09:30:54.405 I/Veyro   ( 3129): ok offers hands only when it has them
+12-29 09:30:59.433 I/Veyro   ( 3129): Call set {what=volume, value=30}
+12-29 09:30:59.556 I/Veyro   ( 3129): ok a spoken request is carried out
+12-29 09:30:59.556 I/Veyro   ( 3129): ok and answered aloud
+12-29 09:31:02.748 I/Veyro   ( 3129): ok a long answer
+12-29 09:31:03.804 I/Veyro   ( 3129): ok a tap makes it stop talking
+12-29 09:31:04.558 I/Veyro   ( 3129): ok the button mutes
+12-29 09:31:07.346 I/Veyro   ( 3129): ok nothing goes out while muted
+12-29 09:31:07.488 I/Veyro   ( 3129): ok a tap on the orb unmutes
+12-29 09:31:12.437 I/Veyro   ( 3129): It only talked, so the phone does [set_mode{mode=creative}]
+12-29 09:31:13.709 I/Veyro   ( 3129): ok Urdu letters are written again and understood
+12-29 09:31:14.936 I/Veyro   ( 3129): ok the languages are fixed
+12-29 09:31:17.134 I/Veyro   ( 3129): It only talked, so the phone does [start_focus]
+12-29 09:31:18.750 I/Veyro   ( 3129): ok does what the voice forgot
+12-29 09:31:18.750 I/Veyro   ( 3129): ok once
+12-29 09:31:24.523 I/Veyro   ( 3129): Call unread_messages {everywhere=true}
+12-29 09:31:24.523 I/Veyro   ( 3129): Call unread_messages {}
+12-29 09:31:26.671 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 3 ms
+12-29 09:31:26.719 I/Veyro   ( 3129): Looked: in.veyro.standin 29 items, secret false, unsure false, picture, 52 ms
+12-29 09:31:26.732 I/Veyro   ( 3129): Call send_replies {replies=[{who=Papa, text=10 minute mein call karta hoon}, {who=Rahul Test, text=Yes, at 6}]}
+12-29 09:31:26.773 I/StandIn ( 3876): SHARED 10 minute mein call karta hoon
+12-29 09:31:26.785 I/Veyro   ( 3129): ok looks at the list of chats
+12-29 09:31:26.785 I/Veyro   ( 3129): ok the picture isn't in the words
+12-29 09:31:28.503 I/StandIn ( 3876): SHARED Yes, at 6
+12-29 09:31:30.694 I/Veyro   ( 3129): ok puts the replies in, one after the other
+12-29 09:31:32.295 I/Veyro   ( 3129): ok other words don't count as done
+12-29 09:31:33.801 I/Veyro   ( 3129): ok saying that it's done is enough
+12-29 09:31:33.801 I/Veyro   ( 3129): ok and tells the voice
+12-29 09:31:37.641 I/Veyro   ( 3129): Call look {}
+12-29 09:31:37.870 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 4 ms
+12-29 09:31:37.938 I/Veyro   ( 3129): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 72 ms
+12-29 09:31:37.996 I/Veyro   ( 3129): Call look {}
+12-29 09:31:38.011 I/Veyro   ( 3129): ok sees the screen when asked
+12-29 09:31:38.011 I/Veyro   ( 3129): ok with a picture
+12-29 09:31:38.224 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 2 ms
+12-29 09:31:38.267 I/Veyro   ( 3129): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 45 ms
+12-29 09:31:39.841 I/Veyro   ( 3129): Call look {}
+12-29 09:31:40.071 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 4 ms
+12-29 09:31:40.137 I/Veyro   ( 3129): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 70 ms
+12-29 09:31:43.429 I/Veyro   ( 3129): ok the eye button is there
+12-29 09:31:44.986 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 4 ms
+12-29 09:31:45.032 I/Veyro   ( 3129): Looked: in.veyro.standin 13 items, secret false, unsure false, picture, 50 ms
+12-29 09:31:45.132 I/Veyro   ( 3129): ok with the eye on, it sees what you see while you talk
+12-29 09:31:46.980 I/Veyro   ( 3129): Live with gemini-4-live, settings 0 without 
+12-29 09:31:47.026 I/Veyro   ( 3129): ok a dropped line comes back by itself
+12-29 09:31:47.027 I/Veyro   ( 3129): ok with its memory
+12-29 09:31:49.731 I/Veyro   ( 3129): ok goes on inside the app
+12-29 09:31:50.966 I/Veyro   ( 3129): ok and comes along when you leave
+12-29 09:31:52.520 I/Veyro   ( 3129): Call bye {}
+12-29 09:31:53.734 I/Veyro   ( 3129): Call bye {}
+12-29 09:31:53.877 I/Veyro   ( 3129): ok bye ends it
+12-29 09:31:53.981 I/Veyro   ( 3129): ok the orb is back
+12-29 09:31:56.702 I/Veyro   ( 3129): Live with gemini-4-live, settings 0 without 
+12-29 09:31:56.734 I/Veyro   ( 3129): ok the name opens it
+12-29 09:31:57.236 I/Veyro   ( 3129): ok the words around the name arrive too
+12-29 09:31:58.559 I/Veyro   ( 3129): Call set {what=volume, value=20}
+12-29 09:32:01.458 I/Veyro   ( 3129): Live with gemini-4-live, settings 0 without 
+12-29 09:32:01.510 I/Veyro   ( 3129): ok something like the name only makes it listen
+12-29 09:32:02.611 I/Veyro   ( 3129): ok until it hears that it was
+12-29 09:32:03.496 W/Veyro   ( 3129): Live ended: key, 1007 API key not valid. Please pass a valid API key.
+12-29 09:32:03.586 I/Veyro   ( 3129): ok a refused key is said plainly
+12-29 09:32:06.285 I/Veyro   ( 3129): ok the check-up connects
+12-29 09:32:23.379 I/Veyro   ( 3129): Screen described: ComponentInfo{in.veyro.standin/in.veyro.standin.Chats}, after 52 ms
+12-29 09:32:24.914 I/Veyro   ( 3129): ok the assistant gesture opens it
+12-29 09:32:26.178 I/Veyro   ( 3129): ok and sees what was there
