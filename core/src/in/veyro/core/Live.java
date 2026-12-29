@@ -41,8 +41,9 @@ public final class Live {
     }
     public static final class Setup {
         public String key = "", system = "", voice = "", model = "", handle = "", base = "wss://generativelanguage.googleapis.com";
-        /** How simple the settings must be: 0 is everything, 3 the bare minimum. */
+        /** How simple the settings must be: 0 is everything, 4 the bare minimum. And single settings Google didn't take, by name. */
         public int plain;
+        public String less = "";
         public boolean search = true;
         public List<Map<String, Object>> functions = new ArrayList<>();
         /** Names it should spell right, and the languages to expect. */
@@ -66,11 +67,12 @@ public final class Live {
     /** The model in use, and how simple the settings had to be. Remembered for next time. */
     public volatile String model = "";
     public volatile int plain;
+    public volatile String less = "";
     public volatile long tokens;
     /** The server's own words when something went wrong, for the check-up. */
     public volatile String last = "";
 
-    public Live(Setup s, Ear e) { set = s; ear = e; handle = s.handle; plain = s.plain; }
+    public Live(Setup s, Ear e) { set = s; ear = e; handle = s.handle; plain = s.plain; less = s.less; }
 
     public void start() {
         Thread r = new Thread("live") { @Override public void run() { go(); } }, w = new Thread("live out") { @Override public void run() { send(); } };
@@ -178,7 +180,7 @@ public final class Live {
             if (kind.equals("key") || kind.equals("place")) { stop(kind, why); return; }
             if (kind.equals("quota")) { synchronized (RESTING) { RESTING.put(name, System.currentTimeMillis() + (Text.p("(?i)per ?day|daily|RPD").matcher(last).find() ? 3_600_000 : 60_000)); } tried.add(name); name = null; handle = ""; continue; }
             if (kind.equals("model")) { tried.add(name); name = null; handle = ""; continue; }
-            if (kind.equals("shape")) { if (!handle.isEmpty()) { handle = ""; continue; } if (++plain <= 3) continue; plain = 0; tried.add(name); name = null; continue; }
+            if (kind.equals("shape")) { if (!handle.isEmpty()) { handle = ""; continue; } String d = plain > 0 ? null : blamed(last); if (d != null) { less += d + ","; continue; } if (++plain <= 4) continue; plain = 0; less = ""; tried.add(name); name = null; continue; }
             if (++again > 3) { stop(kind.equals("again") ? "trouble" : kind, why); return; }      // the internet, or the server's mood
             if (again == 2) handle = was ? handle : "";
             nap(new int[]{0, 250, 900, 2000}[again]);
@@ -186,6 +188,20 @@ public final class Live {
     }
     private void nap(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) { } }
     private void stop(String kind, String why) { if (!on) return; on = false; ready = false; out.add(""); ear.closed(kind, why); }
+
+    /**
+     * The setting a refusal is about. Only that one is left out then. Dropping everything at once used to throw the languages away too, and Google guessed:
+     * Hindi came back in Urdu. Null when the refusal doesn't say, or that one is gone already.
+     */
+    private String blamed(String why) {
+        String t = why.toLowerCase(java.util.Locale.ROOT).replace("_", "").replace(" ", "");
+        for (String[] x : new String[][]{{"codes", "languagecode", "bcp-47", "bcp47"}, {"words", "customvocabulary", "vocabulary"}, {"small", "mediaresolution"}, {"search", "googlesearch"}, {"ears", "activitydetection", "silenceduration", "prefixpadding", "realtimeinputconfig"}, {"window", "targettokens", "triggertokens", "slidingwindow", "contextwindow"}, {"voice", "voicename", "voiceconfig", "speechconfig", "voiceid"}})
+            for (int i = 1; i < x.length; i++) if (t.contains(x[i])) { String n = x[0].equals("codes") && has("codes") ? "languages" : x[0]; return has(n) ? null : n; }
+        return null;
+    }
+    private boolean has(String gone) { return ("," + less).contains("," + gone + ","); }
+    /** Everyday names for the languages when the Indian ones aren't known. */
+    private List<Object> codes() { List<Object> l = new ArrayList<>(); for (Object o : set.languages) l.add(has("codes") && o.equals("en-IN") ? "en-US" : o); return l; }
 
     /** What a refusal means. The wording changes, so this looks for the words that matter. */
     static String kind(int code, String why) {
@@ -241,29 +257,30 @@ public final class Live {
         Map<String, Object> s = new LinkedHashMap<>(), g = one("responseModalities", Collections.singletonList("AUDIO"));
         s.put("model", "models/" + name);
         if (plain < 1) {
-            g.put("mediaResolution", "MEDIA_RESOLUTION_HIGH");                              // few pictures, but with small print
-            if (!set.voice.isEmpty()) g.put("speechConfig", one("voiceConfig", one("prebuiltVoiceConfig", one("voiceName", set.voice))));
+            if (!has("small")) g.put("mediaResolution", "MEDIA_RESOLUTION_HIGH");                              // few pictures, but with small print
+            if (!set.voice.isEmpty() && !has("voice")) g.put("speechConfig", one("voiceConfig", one("prebuiltVoiceConfig", one("voiceName", set.voice))));
         }
         s.put("generationConfig", g);
         s.put("systemInstruction", one("parts", Collections.singletonList(one("text", set.system))));
         List<Object> tools = new ArrayList<>();
         if (!set.functions.isEmpty()) tools.add(one("functionDeclarations", set.functions));
-        if (set.search && plain < 1) tools.add(one("googleSearch", new LinkedHashMap<String, Object>()));
+        if (set.search && plain < 1 && !has("search")) tools.add(one("googleSearch", new LinkedHashMap<String, Object>()));
         if (!tools.isEmpty()) s.put("tools", tools);
-        if (plain < 3) {
+        if (plain < 4) {
             Map<String, Object> w = new LinkedHashMap<>();
-            if (plain < 1 && !set.words.isEmpty()) w.put("customVocabulary", set.words);
-            if (plain < 1 && !set.languages.isEmpty()) w.put("languageCodes", set.languages);
-            s.put("inputAudioTranscription", w); s.put("outputAudioTranscription", new LinkedHashMap<String, Object>());
+            if (plain < 1 && !set.words.isEmpty() && !has("words")) w.put("customVocabulary", set.words);
+            boolean known = plain < 2 && !set.languages.isEmpty() && !has("languages");
+            if (known) w.put("languageCodes", codes());
+            s.put("inputAudioTranscription", w); s.put("outputAudioTranscription", known ? one("languageCodes", codes()) : new LinkedHashMap<String, Object>());
         }
-        if (plain < 1) {
-            Map<String, Object> ears = one("silenceDurationMs", 700L);
+        if (plain < 2 && !has("ears")) {
+            Map<String, Object> ears = one("silenceDurationMs", 550L);                    // Google advises 500 to 800; every bit of it is waiting
             ears.put("prefixPaddingMs", 200L);
             s.put("realtimeInputConfig", one("automaticActivityDetection", ears));
         }
-        if (plain < 2) {                                                                  // the free allowance counts the whole conversation again each turn, so it's kept short
-            Map<String, Object> z = one("slidingWindow", plain < 1 ? one("targetTokens", 6000L) : new LinkedHashMap<String, Object>());
-            if (plain < 1) z.put("triggerTokens", 14000L);
+        if (plain < 3) {                                                                  // the free allowance counts the whole conversation again each turn, so it's kept short
+            Map<String, Object> z = one("slidingWindow", plain < 1 && !has("window") ? one("targetTokens", 6000L) : new LinkedHashMap<String, Object>());
+            if (plain < 1 && !has("window")) z.put("triggerTokens", 14000L);
             s.put("contextWindowCompression", z);
             s.put("sessionResumption", handle.isEmpty() ? new LinkedHashMap<String, Object>() : one("handle", handle));
         }

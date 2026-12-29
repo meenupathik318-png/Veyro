@@ -172,12 +172,26 @@ public final class Cloud {
 
     /** Words from a recording, by Groq's free Whisper: good with mixed Hindi and English. */
     public String transcribe(byte[] wav) {
+        String t = transcribe(wav, "");
+        return Script.foreign(t) ? transcribe(wav, "hi") : t;                             // Whisper likes to write Hindi as Urdu when it may choose
+    }
+    /** Only the words of a recording, in letters you'd type them in. For when the live transcription wrote them in others. */
+    public String write(byte[] wav) {
+        if (has("groq")) try { String t = transcribe(wav, "hi"); if (!t.isEmpty() && !Script.foreign(t)) return t; } catch (Refused ignored) { }
+        Map<String, Object> words = new LinkedHashMap<>(), sound = new LinkedHashMap<>(), data = new LinkedHashMap<>();
+        words.put("type", "text"); words.put("text", "Write down what is said, word for word, and nothing else. The speaker is Indian and speaks English, Hindi or both. English and mixed sentences in Latin letters, pure Hindi in Devanagari. Never Arabic letters. The app's name is Veyro. If nobody speaks, answer with a single dash.");
+        data.put("data", java.util.Base64.getEncoder().encodeToString(wav)); data.put("format", "wav");
+        sound.put("type", "input_audio"); sound.put("input_audio", data);
+        String t = chat(Collections.singletonList(message("user", Arrays.<Object>asList(words, sound))), false, "sound", 400).trim();
+        return t.equals("-") || Script.foreign(t) ? "" : t;
+    }
+    private String transcribe(byte[] wav, String language) {
         if (!has("groq")) throw new Refused("I need a free Groq key for that.");
         String edge = "veyro" + Long.toHexString(System.nanoTime());
         java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
         try {
-            for (String[] f : new String[][]{{"model", "whisper-large-v3-turbo"}, {"response_format", "json"}, {"temperature", "0"}, {"prompt", "Veyro, WhatsApp kholo aur message bhejo. YouTube, Google, reels."}})
-                o.write(("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + f[0] + "\"\r\n\r\n" + f[1] + "\r\n").getBytes(Link.UTF8));
+            for (String[] f : new String[][]{{"language", language}, {"model", "whisper-large-v3-turbo"}, {"response_format", "json"}, {"temperature", "0"}, {"prompt", "Veyro, WhatsApp kholo aur message bhejo. YouTube, Google, reels."}})
+                if (!f[1].isEmpty()) o.write(("--" + edge + "\r\nContent-Disposition: form-data; name=\"" + f[0] + "\"\r\n\r\n" + f[1] + "\r\n").getBytes(Link.UTF8));
             o.write(("--" + edge + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"request.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes(Link.UTF8));
             o.write(wav);
             o.write(("\r\n--" + edge + "--\r\n").getBytes(Link.UTF8));

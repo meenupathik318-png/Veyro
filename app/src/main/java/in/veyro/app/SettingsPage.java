@@ -38,7 +38,7 @@ final class SettingsPage extends MainActivity.Page {
         e.addView(Ui.button(a, "Try another live voice", false, new View.OnClickListener() { @Override public void onClick(View x) {
             java.util.List<String> l = java.util.Arrays.asList("", "Aoede", "Charon", "Fenrir", "Kore", "Leda", "Orus", "Puck", "Zephyr");
             String n = l.get((l.indexOf(App.get().prefs.getString("live_voice", "")) + 1) % l.size());
-            App.get().prefs.edit().putString("live_voice", n).putInt("live_plain", 0).apply();
+            App.get().prefs.edit().putString("live_voice", n).putInt("live_plain", 0).putString("live_less", "").apply();
             Talk.refreshed();
             android.widget.Toast.makeText(a, n.isEmpty() ? "Google's usual voice. Talk to Veyro to hear it." : "Voice: " + n + ". Talk to Veyro to hear it.", android.widget.Toast.LENGTH_LONG).show();
         } }), Ui.wide(a, 12));
@@ -293,7 +293,7 @@ final class SettingsPage extends MainActivity.Page {
         for (final String[] x : new String[][]{{"mix", "Both"}, {"en-IN", "English"}, {"hi-IN", "Hindi"}}) {
             LinearLayout.LayoutParams lp = Ui.share();
             lp.leftMargin = x[0].equals("mix") ? 0 : Ui.dp(a, 8);
-            languages.addView(Ui.chip(a, x[1], App.get().language().equals(x[0]), new View.OnClickListener() { @Override public void onClick(View v) { App.get().prefs.edit().putString("language", x[0]).apply(); refresh(); } }), lp);
+            languages.addView(Ui.chip(a, x[1], App.get().language().equals(x[0]), new View.OnClickListener() { @Override public void onClick(View v) { App.get().prefs.edit().putString("language", x[0]).apply(); Talk.refreshed(); refresh(); } }), lp);
         }
     }
 }

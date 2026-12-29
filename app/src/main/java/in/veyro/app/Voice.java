@@ -75,7 +75,7 @@ final class Voice implements RecognitionListener {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName())
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, App.get().prefs.getBoolean("offline_speech", false));
-        if (mix) {                                                                        // both languages in one sentence, where the phone's speech service can do it
+        if (mix && !App.get().prefs.getBoolean("one_language", false)) {                                                                        // both languages in one sentence, where the phone's speech service can do it
             ArrayList<String> both = new ArrayList<>(java.util.Arrays.asList("en-IN", "hi-IN"));
             i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[]{"hi-IN"});
             if (android.os.Build.VERSION.SDK_INT >= 34) i.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true).putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED_LANGUAGES, both)
@@ -93,7 +93,7 @@ final class Voice implements RecognitionListener {
         ear.partial(whole);
         App.MAIN.removeCallbacks(enough);
         App.MAIN.postDelayed(new Runnable() { @Override public void run() { if (listening && recognizer != null) start(); } }, 40);
-        App.MAIN.postDelayed(enough, open ? 3200 : 1700);
+        App.MAIN.postDelayed(enough, open ? 2600 : 1100);
         return true;
     }
     private static String join(String a, String b) { return a.isEmpty() ? b.trim() : (a + " " + b.trim()).trim(); }
@@ -102,7 +102,14 @@ final class Voice implements RecognitionListener {
     void cancel() { App.MAIN.removeCallbacks(enough); set(false); if (recognizer != null) recognizer.cancel(); }
     void close() { App.MAIN.removeCallbacks(enough); set(false); if (recognizer != null) { recognizer.destroy(); recognizer = null; } }
 
-    private static String first(Bundle b) { ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); return l == null || l.isEmpty() ? "" : l.get(0); }
+    /** The best guess in letters you use. Some speech services ignore which languages they may choose from: then they don't get to choose any more. */
+    private static String first(Bundle b) {
+        ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        if (l == null || l.isEmpty()) return "";
+        for (String t : l) if (!in.veyro.core.Script.foreign(t)) return t;
+        App.get().prefs.edit().putBoolean("one_language", true).apply();
+        return "";
+    }
     @Override public void onPartialResults(Bundle b) { String t = first(b); if (listening && !t.isEmpty()) { soFar = t; App.MAIN.removeCallbacks(enough); ear.partial(join(whole, t)); } }
     @Override public void onResults(Bundle b) {
         if (!listening) return;

@@ -205,7 +205,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         if (!talked) next();
     }
     @Override void refresh() { if (!voice.listening()) idle(); }
-    @Override void shown() { Talk t = Talk.on(); if (t != null && t.stage() != this) { Sheet s = Companion.sheet(); if (s != null) { s.let(); Companion.shut(); } join(t); } here = true; super.shown(); sky(); String b = brief; brief = null; if (b != null) start(b); }
+    @Override void shown() { Talk t = Talk.on(); if (t != null && t.stage() != this) { Sheet s = Companion.sheet(); if (s != null) { s.let(); Companion.shut(); } join(t); } here = true; super.shown(); sky(); String b = brief; brief = null; if (b != null) start(b); else if (t == null && Voice.allowed(a)) Talk.warm(); }
     @Override void hidden() { here = false; if (live_ != null && MainActivity.visible) Companion.carry(a); if (voice != null) { voice.cancel(); if (orb != null) idle(); drop(); } }
     /** The conversation goes on in the floating bar. */
     void leave() { live_ = null; if (question != null) { question.dismiss(); question = null; } if (orb != null) idle(); }

@@ -62,7 +62,8 @@ public final class SelfTest extends Instrumentation {
                 for (int n = 0, r; n < body.length && (r = in.read(body, n, body.length - n)) > 0; ) n += r;
                 String t = new String(body, "UTF-8"), last = t.substring(Math.max(0, t.lastIndexOf("\"user\""))), say;
                 asked.add(t);
-                if (t.contains("input_audio")) { heardBytes = t.length(); say = choice("{\"heard\":\"Vero, thoda volume kam karke 30 kar do yaar, please abhi\",\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}}],\"say\":\"30 kar diya.\",\"speak\":\"30 कर दिया.\"}"); }
+                if (t.contains("Write down what is said")) say = choice("Veyro, switch to creative mode");
+                else if (t.contains("input_audio")) { heardBytes = t.length(); say = choice("{\"heard\":\"Vero, thoda volume kam karke 30 kar do yaar, please abhi\",\"actions\":[{\"tool\":\"set_volume\",\"args\":{\"level\":30}}],\"say\":\"30 kar diya.\",\"speak\":\"30 कर दिया.\"}"); }
                 else if (head.toString().contains("/models")) say = "{\"data\":[{\"id\":\"models/gemini-3.5-flash-lite\"}]}";
                 else if (head.toString().contains("/interactions")) say = "{\"outputs\":[{\"type\":\"text\",\"text\":\"A video about how engines work.\"}]}";
                 else if (t.contains("You help a school") && t.contains("revision questions")) say = choice("{\"subject\":\"Physics, laws of motion\",\"questions\":[{\"q\":\"Why do you fall forward when a bus stops suddenly?\",\"a\":\"Inertia. Your feet stop with the bus, the rest of you keeps going.\"},{\"q\":\"What does Newton's second law say?\",\"a\":\"Force equals mass times acceleration.\"},{\"q\":\"Give the unit of force.\",\"a\":\"The newton.\"},{\"q\":\"What is momentum?\",\"a\":\"Mass times velocity.\"},{\"q\":\"Why does a gun kick back?\",\"a\":\"The bullet pushes back on the gun with the same force.\"},{\"q\":\"When is momentum conserved?\",\"a\":\"When no outside force acts.\"}]}");
@@ -864,7 +865,7 @@ public final class SelfTest extends Instrumentation {
 
     // ---------------------------------------------------------------- the live conversation
     private volatile Live_ part = Live_.VOLUME;
-    private enum Live_ { VOLUME, LONG, SEND, UNREAD, LOOK, NOTHING, NAME, FORGET, BYE }
+    private enum Live_ { VOLUME, LONG, SEND, UNREAD, LOOK, NOTHING, NAME, FORGET, URDU, BYE }
     private final List<String> results = java.util.Collections.synchronizedList(new ArrayList<String>()), notes = java.util.Collections.synchronizedList(new ArrayList<String>());
     private final java.util.Set<String> once = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
     /** The pretend model does each thing once. */
@@ -932,6 +933,7 @@ public final class SelfTest extends Instrumentation {
                     case LOOK: l.heard("What's this?"); l.call("c5", "look"); break;
                     case NAME: l.heard("Vero, set the volume to 20"); l.call("c6", "set", "what", "volume", "value", "20"); break;
                     case FORGET: l.heard("I want to "); l.heard("study"); l.speak("Good idea, studying helps.", shortly); break;
+                    case URDU: l.heard("\u0648\u0627\u0644\u06cc\u0648\u0645 "); l.heard("\u0686\u0627\u0644\u06cc\u0633 \u06a9\u0631 \u062f\u0648"); l.speak("Okay.", shortly); break;
                     case BYE: l.heard("That's all, bye"); l.call("c7", "bye"); break;
                     default: l.heard("and then he went home");
                 }
@@ -1002,6 +1004,21 @@ public final class SelfTest extends Instrumentation {
         finger(Companion.at());
         check("a tap on the orb unmutes", until(1500, () -> Talk.on() != null && !Talk.on().muted()), "still muted");
         rest(800);
+
+        // Google writes it in Urdu, and the voice does nothing: the words come from the recording, and the phone does it
+        until(9000, () -> !Talk.on().speaking());
+        java.net.ServerSocket writer = pretend(50);
+        app.cloud.at("gemini", "http://127.0.0.1:" + writer.getLocalPort());
+        notes.clear();
+        part = Live_.URDU;
+        t = SystemClock.elapsedRealtime();
+        mic.say(speech);
+        check("Urdu letters are written again and understood", until(15000, () -> notes.toString().toLowerCase().contains("creative")), notes + " trouble " + Talk.trouble);
+        log.append("      from speaking to done: ").append(SystemClock.elapsedRealtime() - t).append(" ms\n");
+        picture("live-4b-written");
+        check("the languages are fixed", String.valueOf(fake.setups.get(0)).contains("languageCodes=[en-IN, hi-IN]"), fake.setups.get(0).get("inputAudioTranscription"));
+        part = Live_.NOTHING;
+        until(9000, () -> !Talk.on().speaking());
 
         // the voice only talks, and does nothing: then the phone does it
         until(9000, () -> !Talk.on().speaking());

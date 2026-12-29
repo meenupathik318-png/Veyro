@@ -110,8 +110,11 @@ public final class LiveTools {
             + "- To answer their unread messages: call unread_messages, look at which chats have unread ones, write one reply for each that needs one, in the language and tone of that chat, then call send_replies once with all of them. Leave out chats that need no answer, like thanks, ok, codes and adverts, and say which ones. Never invent facts, prices or promises: if a reply needs something you don't know, or the last message alone isn't enough, ask them first. When there are more chats than fit on the screen, ask them to scroll and call it again.\n"
             + "- When they want more than that, say so plainly in one sentence, say the full version of Veyro can, and offer to show how to get it (full_version). For help inside an app, use look or share_screen, and tell them or point where to tap.\n";
     /** Who Veyro is, what it may do here, and what's going on. */
-    public static String system(boolean hands, String context, String replies, String before) {
+    public static String system(boolean hands, String context, String replies, String before) { return system(hands, context, replies, before, "mix"); }
+    public static String system(boolean hands, String context, String replies, String before, String language) {
         StringBuilder b = new StringBuilder(RULES.replace("%s", hands ? WITH : WITHOUT));
+        b.append("\nTheir language:\n- ").append(language.equals("en-IN") ? "They speak English with an Indian accent. What sounds like another language is English you misheard, or a Hindi word in it." : language.equals("hi-IN") ? "They speak Hindi, with English words in it." : "They speak English with an Indian accent, Hindi, or both in one sentence. What sounds like any other language is one of those two.")
+                .append(" It's never Urdu, Arabic or Punjabi.\n- Write everything you hand to a function in Latin letters, or in Devanagari for pure Hindi. Never in Arabic letters.\n- Only when they practise another language with you, or ask for one, that language counts too.\n");
         if (!replies.isEmpty()) b.append("\nHow they want their messages answered:\n").append(replies).append("\n");
         b.append("\nRight now:\n").append(context).append("\n");
         if (!before.isEmpty()) b.append("\nA little earlier you talked about:\n").append(before).append("\n");

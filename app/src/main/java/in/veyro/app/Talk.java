@@ -96,17 +96,30 @@ final class Talk implements Live.Ear {
         s.key = a.keys.get("gemini");
         s.voice = a.prefs.getString("live_voice", "");
         s.model = lastModel.isEmpty() ? a.prefs.getString("live_model", "") : lastModel;
-        s.plain = a.prefs.getInt("live_plain", 0);
+        remembered(s);
         if (server != null) s.base = server;
         String lang = a.language();
-        Collections.addAll(s.languages, lang.equals("hi-IN") ? new Object[]{"hi-IN", "en-IN"} : new Object[]{"en-IN", "hi-IN"});
+        Collections.addAll(s.languages, lang.equals("en-IN") ? new Object[]{"en-IN"} : lang.equals("hi-IN") ? new Object[]{"hi-IN", "en-IN"} : new Object[]{"en-IN", "hi-IN"});
         Collections.addAll(s.words, "Veyro", "Treatflix", "WhatsApp", "YouTube", "Instagram");
         boolean hands = Hands.ready();
         s.functions = LiveTools.functions(hands, a.pc.pc() != null, !a.video().isEmpty());
-        s.system = LiveTools.system(hands, Brain.context(true), a.prefs.getString("reply_rules", ""), a.persona.lately());
+        s.system = LiveTools.system(hands, Brain.context(true), a.prefs.getString("reply_rules", ""), a.persona.lately(), lang);
         if (SystemClock.elapsedRealtime() - handleAt < 600_000) s.handle = handle;
         live = new Live(s, this);
         live.start();
+    }
+
+    /** What Google didn't take last time. Every new version of Veyro asks again. */
+    static void remembered(Live.Setup s) {
+        android.content.SharedPreferences p = App.get().prefs;
+        if (p.getInt("live_for", 0) != BuildConfig.VERSION_CODE) p.edit().putInt("live_for", BuildConfig.VERSION_CODE).putInt("live_plain", 0).putString("live_less", "").apply();
+        s.plain = p.getInt("live_plain", 0); s.less = p.getString("live_less", "");
+    }
+    /** Dials already, because you'll probably talk in a moment: then the first word doesn't wait for the line. Hung up again when nothing comes. */
+    static void warm() {
+        if (!can() || (now != null && now.live.alive())) return;
+        now = new Talk();
+        App.MAIN.postDelayed(now.hang, 100_000);
     }
 
     // ---------------------------------------------------------------- beginning and ending
@@ -133,6 +146,7 @@ final class Talk implements Live.Ear {
         mood = "";
         fresh = true;
         named = before != null;
+        turn++; writing = waits = false; rested = true;
         you.setLength(0); her.setLength(0); line.setLength(0);
         touched = SystemClock.elapsedRealtime();
         AudioManager a = App.get().getSystemService(AudioManager.class);
@@ -208,14 +222,24 @@ final class Talk implements Live.Ear {
 
     // ---------------------------------------------------------------- hearing
     private final Gate.Out out = new Gate.Out() {
-        @Override public void send(short[] f) { live.audio(f); }
-        @Override public void pause() { live.pause(); }
+        @Override public void send(short[] f) { live.audio(f); keep(f); }
+        @Override public void pause() { live.pause(); rested = true; }
     };
+    private final ArrayDeque<short[]> recent = new ArrayDeque<>();                         // what you said last, at most 14 seconds, in case it has to be written down again
+    private boolean rested;
+    private void keep(short[] f) { synchronized (recent) { if (rested) { recent.clear(); rested = false; } recent.add(f); if (recent.size() > 350) recent.poll(); } }
+    private byte[] recording() {
+        synchronized (recent) {
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(recent.size() * Gate.FRAME * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            for (short[] f : recent) for (short x : f) b.putShort(x);
+            return Wake.wav(b.array());
+        }
+    }
     /** Sound from the wake word's microphone, until our own runs. */
     void early(short[] s) {
         synchronized (out) {
             if (!active || direct || gate == null) return;
-            for (int i = 0; i + Gate.FRAME <= s.length; i += Gate.FRAME) live.audio(java.util.Arrays.copyOfRange(s, i, i + Gate.FRAME));
+            for (int i = 0; i + Gate.FRAME <= s.length; i += Gate.FRAME) { short[] f = java.util.Arrays.copyOfRange(s, i, i + Gate.FRAME); live.audio(f); keep(f); }
             gate.midway();
         }
     }
@@ -283,7 +307,7 @@ final class Talk implements Live.Ear {
         if (byeAt > 0 && !speaking && t - byeAt > 900 && (t - spoke > 1200 || t - byeAt > 6000)) { end(); return; }
         if (held != null && live.ready()) { live.picture(held); held = null; }
         if (!speaking && !talking && live.ready()) { String n; synchronized (later) { n = later.poll(); } if (n != null) { live.text(n); touched = t; } }
-        if (you.length() > 0 && yesAt > 0 && t > yesAt) { yesAt = 0; settle(you.toString()); }
+        if (you.length() > 0 && !writing && yesAt > 0 && t > yesAt) { yesAt = 0; settle(you.toString()); }
         if (lost && jobs == 0 && !speaking && !asking && t - touched > 3500) { synchronized (later) { if (later.isEmpty()) { end(); return; } } }
         int stay = App.get().prefs.getInt("stay", 45);
         if (stay > 0 && !asking && jobs == 0 && !watching && t - touched > (muted ? 300_000 : stay * 1000L)) end();
@@ -293,31 +317,58 @@ final class Talk implements Live.Ear {
     @Override public void ready(boolean first) {
         lastModel = live.model;
         trouble = "";
-        if (server == null) App.get().prefs.edit().putString("live_model", live.model).putInt("live_plain", live.plain).apply();
-        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Live with " + live.model + ", settings " + live.plain);
+        if (server == null) App.get().prefs.edit().putString("live_model", live.model).putInt("live_plain", live.plain).putString("live_less", live.less).apply();
+        if (BuildConfig.DEBUG) android.util.Log.i("Veyro", "Live with " + live.model + ", settings " + live.plain + " without " + live.less);
     }
     @Override public void voice(byte[] pcm) {
         if (skip || !active) return;
         if (!mouth.busy()) spoke = SystemClock.elapsedRealtime();
         mouth.play(pcm);
     }
-    @Override public void guess(final String t) { App.MAIN.post(() -> { if (active && stage != null && !mouth.busy()) stage.caption(t, true); }); }
+    @Override public void guess(final String t) { App.MAIN.post(() -> { if (active && stage != null && !mouth.busy() && !odd(t)) stage.caption(t, true); }); }
+    /** In letters you don't use. Practising a language is the exception. */
+    private static boolean odd(String t) { return in.veyro.core.Script.foreign(t) && !(Learn.mode.equals("language") && Learn.chatting()); }
+    private boolean writing, waits;                                                       // the words are being written down again, and the turn ended meanwhile
+    private int turn;
+    /** Google wrote what you said in Urdu or something else. It understood you all the same; the words on the screen come from the recording then. */
+    private void rewrite() {
+        String quick = in.veyro.core.Script.quick(you.toString());
+        if (quick != null) { you.setLength(0); you.append(quick); if (stage != null) stage.caption(quick, true); return; }
+        if (writing) return;
+        writing = true;
+        final int mine = turn;
+        App.WORK.execute(() -> {
+            Hands.rest(350);                                                              // the last words may still be on their way
+            String t = "";
+            try { t = App.get().cloud.write(recording()); } catch (RuntimeException e) { android.util.Log.w("Veyro", "Couldn't write it down again", e); }
+            final String right = in.veyro.core.Persona.withoutName(t);
+            App.MAIN.post(() -> {
+                writing = false;
+                if (!active || mine != turn) return;
+                you.setLength(0); you.append(right);
+                if (stage != null && !right.isEmpty() && line.length() == 0) stage.caption(right, true);
+                if (right.isEmpty()) { if (waits) { waits = false; calls = 0; } return; }
+                if (asking || step != null) { yesAt = 0; settle(right); }
+                if (waits) { waits = false; note(); missed(); }
+            });
+        });
+    }
     @Override public void mine(final String t) {
         skip = false;
         App.MAIN.post(() -> {
             if (!active) return;
-            if (fresh) { note(); you.setLength(0); her.setLength(0); line.setLength(0); fresh = false; }
+            if (fresh) { note(); you.setLength(0); her.setLength(0); line.setLength(0); fresh = false; turn++; writing = waits = false; }
             you.append(t);
-            if (stage != null) stage.caption(you.toString().trim(), true);
+            if (odd(you.toString())) rewrite(); else if (stage != null) stage.caption(you.toString().trim(), true);
             if (asking || step != null) yesAt = SystemClock.elapsedRealtime() + 450;       // the words come in pieces
         });
     }
     @Override public void hers(final String t) {
         if (skip) return;
-        App.MAIN.post(() -> { if (!active) return; fresh = true; her.append(t); line.append(t); if (stage != null) stage.caption(line.toString().trim(), false); });
+        App.MAIN.post(() -> { if (!active) return; fresh = true; her.append(t); line.append(t); if (stage != null && !odd(line.toString())) stage.caption(line.toString().trim(), false); });
     }
     @Override public void cut() { final Mouth m = mouth; m.cut(); ducked = 0; App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append("… "); }); }
-    @Override public void over() { skip = false; mouth.done(); App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append(' '); note(); missed(); }); }
+    @Override public void over() { skip = false; mouth.done(); App.MAIN.post(() -> { fresh = true; line.setLength(0); if (her.length() > 0) her.append(' '); if (writing) { waits = true; return; } note(); missed(); }); }
     @Override public void dropped(List<String> ids) { gone.addAll(ids); for (Relay o : open) if (!o.began && ids.contains(o.id)) open.remove(o); }      // taken back before it started: it may be asked for again
     @Override public void closed(final String kind, final String why) {
         trouble = why + " (" + live.last + ")";
@@ -360,7 +411,7 @@ final class Talk implements Live.Ear {
     /** One exchange goes into the history, so the other ways of talking know about it too. */
     private void note() {
         String a = you.toString().trim(), b = her.toString().trim();
-        if (a.isEmpty() || b.isEmpty() || (a + b).equals(noted)) return;
+        if (a.isEmpty() || b.isEmpty() || (a + b).equals(noted) || writing || odd(a)) return;
         noted = a + b;
         App.get().persona.note(a, b);
         App.get().store.log(a, b, true);

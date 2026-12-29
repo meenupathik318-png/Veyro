@@ -93,7 +93,7 @@ final class Checkup {
             final CountDownLatch done = new CountDownLatch(1);
             final String[] got = {"", "It took too long to answer."};
             Live.Setup s = new Live.Setup();
-            s.key = app.keys.get("gemini"); s.system = "Say nothing."; s.model = app.prefs.getString("live_model", ""); s.plain = app.prefs.getInt("live_plain", 0);
+            s.key = app.keys.get("gemini"); s.system = "Say nothing."; s.model = app.prefs.getString("live_model", ""); Talk.remembered(s);
             if (Talk.server != null) s.base = Talk.server;
             long t = SystemClock.elapsedRealtime();
             Live x = new Live(s, new Live.Ear() {
