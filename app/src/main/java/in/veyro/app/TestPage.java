@@ -26,7 +26,7 @@ final class TestPage extends MainActivity.Page {
         drawn = p;
         over = false;
         l.removeAllViews();
-        if (p == null) { l.addView(Ui.text(a, "Mock test", 32, Ui.TEXT, true)); l.addView(Ui.text(a, "Name a subject and a chapter, and you get a timed test about it.", 16, Ui.MUTED, false), Ui.wide(a, 120)); l.addView(Ui.button(a, "Write one", true, v -> StudyPage.topic(a, "Mock test", "Which subject and chapter?", "Class 10 Physics, electricity", "Write it", x -> StudyPage.test(a, x))), Ui.wide(a, 18)); return; }
+        if (p == null) { l.addView(Ui.text(a, "Mock test", 30, Ui.TEXT, true)); l.addView(Ui.text(a, "Name a subject and a chapter, and you get a timed test about it.", 16, Ui.MUTED, false), Ui.wide(a, 10)); l.addView(Ui.button(a, "Write one", true, v -> StudyPage.topic(a, "Mock test", "Which subject and chapter?", "Class 10 Physics, electricity", "Write it", x -> StudyPage.test(a, x))), Ui.wide(a, 18)); return; }
         LinearLayout top = Ui.row(a);
         top.addView(Ui.text(a, p.title, 24, Ui.TEXT, true), Ui.share());
         clock = Ui.text(a, "", 24, Ui.TEXT, true);
@@ -34,7 +34,7 @@ final class TestPage extends MainActivity.Page {
         top.addView(clock);
         l.addView(top, Ui.wide(a, 10));
         LinearLayout all = Ui.column(a);
-        l.addView(all, Ui.wide(a, 98));
+        l.addView(all, Ui.wide(a, 20));
         for (int i = 0; i < p.items.size(); i++) question(all, p.items.get(i), i);
         l.addView(Ui.button(a, "Hand it in", true, v -> { int open = 0; for (Tutor.Item x : p.items) if (x.chosen < 0) open++; if (open == 0) finish(); else Ui.ask(a, "Hand it in?", open + (open == 1 ? " question is" : " questions are") + " still open.", "Hand it in", this::finish, "Go on", null, false); }), Ui.wide(a, 24));
     }
@@ -59,7 +59,7 @@ final class TestPage extends MainActivity.Page {
     private void paint(Tutor.Item x, List<TextView> all) {
         for (int k = 0; k < 4; k++) {
             boolean me = x.chosen == k, good = over && x.right == k, bad = over && me && !good;
-            all.get(k).setBackground(Ui.press(good ? 0xff1f4d44 : bad ? 0xff5a2b3a : me ? 0xff31508f : Ui.CARD, Ui.dp(a, 18), good ? Ui.GREEN : bad ? Ui.ROSE : me ? Ui.SKY : 0));
+            all.get(k).setBackground(Ui.press(good ? Ui.soft(Ui.GREEN) : bad ? Ui.soft(Ui.ROSE) : me ? Ui.TINT : Ui.CARD, Ui.dp(a, 14), good ? Ui.GREEN : bad ? Ui.ROSE : me ? Ui.SKY : Ui.LINE));
             all.get(k).setSelected(me);
         }
     }

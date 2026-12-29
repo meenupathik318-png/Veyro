@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0a1022</color>
+    <color name="bg">#0d1118</color>
     <style name="Veyro" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>
-        <item name="android:colorAccent">#7cc4ff</item>
-        <item name="android:colorPrimary">#141d38</item>
+        <item name="android:colorAccent">#74b4ff</item>
+        <item name="android:colorPrimary">#171c26</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:alertDialogTheme">@style/Veyro.Dialog</item>
     </style>
     <style name="Veyro.Dialog" parent="android:Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#7cc4ff</item>
-        <item name="android:colorBackground">#131c36</item>
+        <item name="android:colorAccent">#74b4ff</item>
+        <item name="android:colorBackground">#1a202c</item>
     </style>
     <style name="Veyro.Sheet" parent="Veyro">
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -26,5 +26,17 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <!-- What's there before the app has drawn anything. The dark one is in values-night. -->
+    <style name="Veyro.Page" parent="Veyro.Light" />
+    <color name="page">#f4f6fa</color>
+    <style name="Veyro.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorBackground">@color/page</item>
+        <item name="android:colorAccent">#1463dc</item>
+        <item name="android:colorPrimary">#ffffff</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 </resources>

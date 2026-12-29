@@ -68,7 +68,7 @@ final class Pointer extends View {
         cx -= at[0]; cy -= at[1];
         if (t > 240 && t < 720) {
             float r = (t - 240) / 480f;
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3 * d); p.setColor(Ui.SKY); p.setAlpha((int) (255 * (1 - r)));
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3 * d); p.setColor(Night.SKY); p.setAlpha((int) (255 * (1 - r)));
             g.drawCircle(cx, cy, (6 + 26 * r) * d, p);
         }
         g.save();
@@ -80,7 +80,7 @@ final class Pointer extends View {
         long now = android.os.SystemClock.uptimeMillis();
         if (now < until) {
             float r = (t % 1300) / 1300f;
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4 * d); p.setColor(Ui.AMBER); p.setAlpha((int) (235 * (1 - r)));
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4 * d); p.setColor(Night.AMBER); p.setAlpha((int) (235 * (1 - r)));
             g.drawCircle(cx, cy, (14 + 34 * r) * d, p);
         }
         if (t < 740 || now < until) postInvalidateOnAnimation();

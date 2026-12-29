@@ -32,9 +32,8 @@ final class SkyView extends View {
         for (int i = 0; i < stars.length; i++) stars[i] = r.nextFloat();
         refresh();
     }
-    static int pretend = -1;                                                               // the tests look at every hour
     /** 0 night, 1 dawn, 2 day, 3 dusk. */
-    static int part() { if (pretend >= 0) return pretend; int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h < 5 || h >= 20 ? 0 : h < 8 ? 1 : h < 17 ? 2 : 3; }
+    static int part() { int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h < 5 || h >= 20 ? 0 : h < 8 ? 1 : h < 17 ? 2 : 3; }
     /** Where the horizon is, in dp from the top. sky: a part of the day, or -1 for now. */
     void show(float horizon, float fade, int sky) { if (line == horizon && this.fade == fade && forced == sky) return; line = horizon; this.fade = fade; forced = sky; refresh(); shade(); invalidate(); }
     void refresh() { int k = forced >= 0 ? forced : part(); if (kind == k) return; kind = k; ask(); shade(); invalidate(); }
@@ -45,7 +44,7 @@ final class SkyView extends View {
         int[] s = SKIES[kind];
         float y = dp(line);
         air = new LinearGradient(0, 0, 0, y, new int[]{s[0], s[1], s[2]}, new float[]{0, .55f, 1}, Shader.TileMode.CLAMP);
-        sink = new LinearGradient(0, y + dp(fade) * .12f, 0, y + dp(fade), new int[]{Ui.BG & 0xffffff, Ui.BG & 0xffffff | 0x2a000000, Ui.BG & 0xffffff | 0x9a000000, Ui.BG & 0xffffff | 0xe8000000, Ui.BG}, new float[]{0, .28f, .62f, .84f, 1}, Shader.TileMode.CLAMP);
+        sink = new LinearGradient(0, y + dp(fade) * .12f, 0, y + dp(fade), new int[]{Night.BG & 0xffffff, Night.BG & 0xffffff | 0x2a000000, Night.BG & 0xffffff | 0x9a000000, Night.BG & 0xffffff | 0xe8000000, Night.BG}, new float[]{0, .28f, .62f, .84f, 1}, Shader.TileMode.CLAMP);
     }
 
     /** The clouds in the colours of this hour: worked out once, on the side. */
@@ -79,7 +78,7 @@ final class SkyView extends View {
 
     @Override protected void onDraw(Canvas g) {
         float w = getWidth(), y = dp(line);
-        g.drawColor(Ui.BG);
+        g.drawColor(Night.BG);
         p.setShader(air);
         g.drawRect(0, 0, w, y + dp(fade), p);
         p.setShader(null);

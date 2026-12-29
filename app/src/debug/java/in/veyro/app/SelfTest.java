@@ -615,10 +615,7 @@ public final class SelfTest extends Instrumentation {
         rest(700);
         check("and rings again as before", app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() == filter && app.getSystemService(android.media.AudioManager.class).getRingerMode() == ringer, filter + " " + app.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() + ", " + ringer + " " + app.getSystemService(android.media.AudioManager.class).getRingerMode());
 
-        // the other hours of the day
-        front();
-        for (int i : new int[]{0, 1, 3}) { SkyView.pretend = i; page("study"); page("home"); rest(900); quick("hour-" + i); }
-        SkyView.pretend = -1;
+        looks(app);
 
         // together with a friend: this phone twice, over the real message board when there's internet
         if (resolves("ntfy.sh")) {
@@ -1290,6 +1287,50 @@ tell(BIG);
         try (FileOutputStream o = new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null), name + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 90, o); }
     }
     private void page(final String name) throws Exception { runOnMainSync(new Runnable() { @Override public void run() { ((MainActivity) screen).open(name); } }); picture(name); }
+    /** Every page in the light and in the dark, and with big letters: can everything be read? */
+    private void looks(App app) throws Exception {
+        for (String look : new String[]{"light", "dark", "big"}) {
+            if (look.equals("big")) { command("settings put system font_scale 1.3"); rest(1500); }
+            else app.prefs.edit().putString("look", look).apply();
+            runOnMainSync(() -> { if (!screen.isDestroyed()) screen.finish(); });
+            rest(700);
+            screen = null;
+            front();
+            check("it wears " + look, look.equals("big") || Ui.look.light == look.equals("light"), Ui.look.light);
+            StringBuilder faint = new StringBuilder();
+            for (String p : look.equals("big") ? new String[]{"home", "study", "focus", "settings"} : new String[]{"home", "study", "focus", "settings", "voice", "orb", "messages", "key", "look", "pc", "data", "memory", "block", "cards", "exams", "homework", "doubts", "friends", "notes", "test"}) {
+                runOnMainSync(() -> ((MainActivity) screen).open(p));
+                rest(p.equals("home") || p.equals("focus") ? 900 : 350);
+                quick("look-" + look + "-" + p);
+                runOnMainSync(() -> read(screen.getWindow().getDecorView(), Ui.BG, p, faint));
+            }
+            check("everything can be read, " + look, faint.length() == 0, faint);
+        }
+        command("settings put system font_scale 1.0");
+        app.prefs.edit().remove("look").apply();
+        rest(1500);
+        runOnMainSync(() -> { if (!screen.isDestroyed()) screen.finish(); });
+        rest(700);
+        screen = null;
+        front();
+    }
+    /** Words need to stand out from what's behind them: 4.5 to 1, large ones 3 to 1. */
+    private static void read(android.view.View v, int behind, String page, StringBuilder faint) {
+        if (!v.isShown() || v instanceof SunView) return;
+        android.graphics.drawable.Drawable d = v.getBackground();
+        if (d instanceof android.graphics.drawable.RippleDrawable && ((android.graphics.drawable.RippleDrawable) d).getNumberOfLayers() > 0) d = ((android.graphics.drawable.RippleDrawable) d).getDrawable(0);
+        int c = d instanceof android.graphics.drawable.ColorDrawable ? ((android.graphics.drawable.ColorDrawable) d).getColor() : d instanceof android.graphics.drawable.GradientDrawable && ((android.graphics.drawable.GradientDrawable) d).getColor() != null ? ((android.graphics.drawable.GradientDrawable) d).getColor().getDefaultColor() : 0;
+        if ((c >>> 24) > 200) behind = c;
+        if (v instanceof android.widget.TextView && !(v instanceof android.widget.Switch)) {
+            android.widget.TextView t = (android.widget.TextView) v;
+            String words = t.length() > 0 ? t.getText().toString() : t.getHint() == null ? "" : t.getHint().toString();
+            double a = light(t.length() > 0 ? t.getCurrentTextColor() : t.getCurrentHintTextColor()), b = light(behind), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+            if (!words.isEmpty() && r < (t.getTextSize() / t.getResources().getDisplayMetrics().scaledDensity >= 24 ? 3 : 4.5)) faint.append(page).append(": ").append(words, 0, Math.min(24, words.length())).append(String.format(java.util.Locale.US, " %.1f; ", r));
+        }
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) read(((android.view.ViewGroup) v).getChildAt(i), behind, page, faint);
+    }
+    private static double light(int c) { double l = 0; double[] w = {.0722, .7152, .2126}; for (int i = 0; i < 3; i++) { double x = (c >> 8 * i & 255) / 255.0; l += w[i] * (x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); } return l; }
+
     private void front() {
         if (screen != null && !screen.isFinishing() && !screen.isDestroyed()) { getTargetContext().startActivity(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(1500); return; }
         screen = startActivitySync(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(600); }

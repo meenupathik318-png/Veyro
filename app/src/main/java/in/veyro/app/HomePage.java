@@ -15,23 +15,20 @@ import android.widget.TextView;
 import in.veyro.core.FocusEngine;
 import java.util.List;
 
-/** Above the clouds: the orb, what's next for you, and the conversation. */
+/** The orb, what's next for you, what you use most, and the conversation. */
 final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Screen, Job.Watcher, Talk.Stage {
     private MainActivity a;
     private Voice voice;
     private OrbView orb;
-    private LinearLayout talk, ideas, head, mode;
+    private LinearLayout talk, ideas, lines, quick, head, mode;
     private ScrollView scroll;
-    private TextView hint;
+    private TextView hint, hello;
     private ImageView mic, end;
     private TextView partly, mineLine, hersLine;
     private Talk live_;
     private android.app.Dialog question;
     private boolean asking, talked, flat;
-    private int top;
     private String drawn = "";
-
-    void room(int t) { top = t; if (head != null) head.setPadding(0, t + Ui.dp(a, 14), 0, 0); }
 
     @Override View build(final MainActivity a) {
         this.a = a;
@@ -43,30 +40,32 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         all.setOrientation(flat ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 
         LinearLayout up = Ui.column(a);
-        up.setGravity(Gravity.CENTER_HORIZONTAL);
+        up.setGravity(flat ? Gravity.CENTER : Gravity.CENTER_HORIZONTAL);
+        int side = Ui.dp(a, 20);
         head = Ui.column(a);
-        head.setGravity(Gravity.CENTER_HORIZONTAL);
+        head.setPadding(side, Ui.dp(a, 12), side, 0);
+        hello = Ui.text(a, "", 26, Ui.TEXT, true);
+        hello.setMaxLines(1);
+        hello.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        hello.setPadding(Ui.dp(a, 4), 0, 0, 0);
+        if (android.os.Build.VERSION.SDK_INT >= 28) hello.setAccessibilityHeading(true);
+        head.addView(hello);
         mode = Rows.choice(a, new String[]{"Creative", "Productive"}, App.get().focus.status().blocking ? 1 : 0, this::mode);
-        head.addView(mode, new LinearLayout.LayoutParams((int) (Ui.dp(a, 236) * Math.min(1.3f, Math.max(1, a.getResources().getConfiguration().fontScale))), -2));
+        head.addView(mode, Ui.wide(a, 14));
         up.addView(head, new LinearLayout.LayoutParams(-1, -2));
-        room(top);
         orb = new OrbView(a);
         orb.setContentDescription("Talk to Veyro");
         orb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         orb.setDefaultFocusHighlightEnabled(false);
         orb.setOnClickListener(this::press);
-        orb.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (b != ob || t != ot) sky(); });
         up.addView(orb, new LinearLayout.LayoutParams(1, 1));
-        hint = Ui.text(a, "", 19, 0xffffffff, true);
+        hint = Ui.text(a, "", 18, Ui.TEXT, true);
         hint.setGravity(Gravity.CENTER);
-        hint.setShadowLayer(Ui.dp(a, 6), 0, Ui.dp(a, 1), 0x66060b28);
-        hint.setPadding(Ui.dp(a, 24), 0, Ui.dp(a, 24), Ui.dp(a, 10));
         up.addView(hint, new LinearLayout.LayoutParams(-1, -2));
         all.addView(up, flat ? new LinearLayout.LayoutParams(0, -1, 1) : new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout low = Ui.column(a);
-        if (flat) low.setPadding(0, top, 0, 0);
-        int p = Ui.dp(a, 24);
+        int p = side;
         scroll = new ScrollView(a) {
             @Override protected void onLayout(boolean c, int l, int t, int r, int b) { super.onLayout(c, l, t, r, b); if (!talked) post(HomePage.this::fit); }
         };
@@ -78,13 +77,19 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         talk.setGravity(Gravity.CENTER_VERTICAL);
         talk.setPadding(p, 0, p, Ui.dp(a, 4));
         ideas = Ui.column(a);
+        lines = Ui.column(a);
+        ideas.addView(lines);
+        quick = Rows.beside(a, Rows.tile(a, R.drawable.ic_timer, "Focus", null, v -> a.open("focus")), Rows.tile(a, R.drawable.ic_camera, "Homework", null, v -> StudyPage.help(a)), Rows.tile(a, R.drawable.ic_eye, "My screen", null, v -> say("What's on my screen?")));
+        ideas.addView(quick, Ui.wide(a, 10));
         talk.addView(ideas, new LinearLayout.LayoutParams(-1, -2));
         scroll.addView(talk);
         low.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout bar = Ui.row(a);
-        bar.setBackground(Ui.round(0xff17223f, Ui.dp(a, 32), 0));
-        bar.setPadding(Ui.dp(a, 6), Ui.dp(a, 5), Ui.dp(a, 6), Ui.dp(a, 5));
+        android.graphics.drawable.GradientDrawable box = Ui.surface(a);
+        box.setCornerRadius(Ui.dp(a, 28));
+        bar.setBackground(box);
+        bar.setPadding(Ui.dp(a, 6), Ui.dp(a, 4), Ui.dp(a, 5), Ui.dp(a, 4));
         final Ui.OnText send = new Ui.OnText() { @Override public void entered(String t) { voice.cancel(); if (live_ != null) live_.type(t); else Brain.handle(a, t, HomePage.this); } };
         final EditText field = Ui.field(a, "Ask or tell Veyro", send);
         field.setBackground(null);
@@ -92,11 +97,11 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         bar.addView(field, Ui.share());
         final ImageView go = Ui.icon(a, R.drawable.ic_send, Ui.INK, "Send", v -> Ui.submit(field, send));
         go.setVisibility(View.GONE);
-        int s = Ui.dp(a, 50);
+        int s = Ui.dp(a, 48);
         go.setBackground(Ui.press(Ui.SKY, s / 2f, 0));
         bar.addView(go, new LinearLayout.LayoutParams(s, s));
         mic = Ui.icon(a, R.drawable.ic_mic, Ui.INK, "Talk to Veyro", this::press);
-        mic.setBackground(Ui.press(Ui.TEXT, s / 2f, 0));
+        mic.setBackground(Ui.press(Ui.SKY, s / 2f, 0));
         bar.addView(mic, new LinearLayout.LayoutParams(s, s));
         end = Ui.icon(a, R.drawable.ic_close, Ui.TEXT, "End the conversation", new View.OnClickListener() { @Override public void onClick(View v) { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (live_ != null) live_.end(); } });
         end.setVisibility(View.GONE);
@@ -114,9 +119,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         idle();
         return all;
     }
-    /** The orb rests on the horizon, wherever that is on this phone. */
-    private void sky() { if (a == null || a.sky == null || orb == null || orb.getHeight() == 0 || !here) return; float d = a.getResources().getDisplayMetrics().density; float line = (orb.getTop() + orb.getHeight() * .80f) / d, words = hint.getBottom() / d; a.sky.show(line, flat ? 150 : Math.max(120, (words - line) * 1.75f), -1); }
-    private boolean here;
+    private void say(String t) { if (live_ != null) live_.type(t); else Brain.handle(a, t, this); }
 
     private void mode(int n) {
         String m = n == 1 ? FocusEngine.PRODUCTIVE : FocusEngine.CREATIVE;
@@ -130,83 +133,91 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         final App app = App.get();
         in.veyro.core.Study st = app.study;
         FocusEngine.Status s = app.focus.status();
-        java.util.List<Object[]> l = new java.util.ArrayList<>();                          // icon, colour, name, note, what a tap does
+        java.util.List<Object[]> l = new java.util.ArrayList<>();                          // icon, name, note, the word on the button, what it does
         String newest = Update.ready();
-        if (!newest.isEmpty()) l.add(new Object[]{R.drawable.ic_reload, Ui.GREEN, "Veyro " + newest + " is ready", "Tap to get it", (Runnable) () -> a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Update.GET)))});
+        if (!newest.isEmpty()) l.add(new Object[]{R.drawable.ic_reload, "Veyro " + newest + " is ready", "A new version for you", "Get it", (Runnable) () -> a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Update.GET)))});
         int left = SettingsPage.stepsLeft(a);
-        boolean teach = left == 0 && app.ready() && app.wakes() && Wake.marks() == null;    // the best cure for "it doesn't hear its name"
-        if (left > 0 || teach) l.add(new Object[]{R.drawable.ic_spark, Ui.AMBER, teach ? "Teach Veyro how you say its name" : !app.cloud.configured() ? "Give Veyro its AI brain" : left + (left == 1 ? " step left" : " steps left") + " to set up", teach ? "Three times, that's all" : !app.cloud.configured() ? "Free, with your own Google key" : "So it can hear, see and close apps", (Runnable) () -> { if (teach) Lesson.open(a); else a.open("settings"); }});
-        if (s.active) l.add(new Object[]{R.drawable.ic_sun, Ui.SKY, FocusEngine.mins(s.left) + (s.onBreak() ? " of break left" : " of focus left"), s.task.isEmpty() ? Island.word(s) : s.task, (Runnable) () -> a.open("focus")});
+        boolean teach = left == 0 && app.ready() && app.wakes() && Wake.marks() == null, key = app.cloud.configured();      // the best cure for "it doesn't hear its name"
+        if (left > 0 || teach) l.add(new Object[]{R.drawable.ic_spark, teach ? "Teach Veyro its name" : !key ? "Give Veyro its AI brain" : left + (left == 1 ? " step left" : " steps left"), teach ? "Say it three times, that's all" : !key ? "Free, with your own Google key" : "To set Veyro up fully", teach ? "Start" : "Set up", (Runnable) () -> { if (teach) Lesson.open(a); else a.open(key ? "settings" : "key"); }});
+        if (s.active) l.add(new Object[]{R.drawable.ic_timer, FocusEngine.mins(s.left) + (s.onBreak() ? " of break left" : " of focus left"), s.task.isEmpty() ? Island.word(s) : s.task, "Open", (Runnable) () -> a.open("focus")});
         List<Object[]> due = app.store.reminders();
-        if (!due.isEmpty() && (Long) due.get(0)[0] * 1000 - System.currentTimeMillis() < 12 * 3_600_000L) l.add(new Object[]{R.drawable.ic_timer, Ui.PEACH, String.valueOf(due.get(0)[1]), Doer.when((Long) due.get(0)[0] * 1000), (Runnable) () -> a.open("memory")});
+        if (!due.isEmpty() && (Long) due.get(0)[0] * 1000 - System.currentTimeMillis() < 12 * 3_600_000L) l.add(new Object[]{R.drawable.ic_timer, String.valueOf(due.get(0)[1]), Doer.when((Long) due.get(0)[0] * 1000), "Open", (Runnable) () -> a.open("memory")});
         if (st.questions() > 0 && !st.dailyDone()) {
             java.util.Set<String> decks = new java.util.LinkedHashSet<>();
             List<in.veyro.core.Study.Card> five = st.daily();
             for (in.veyro.core.Study.Card c : five) decks.add(c.deck.split(",")[0]);
-            if (!five.isEmpty()) l.add(new Object[]{R.drawable.ic_cards, Ui.AMBER, five.size() + (five.size() == 1 ? " question" : " questions") + " for today", Doer.join(new java.util.ArrayList<>(decks)) + ", about 2 minutes", (Runnable) () -> StudyPage.quiz(a, "", true)});
+            if (!five.isEmpty()) l.add(new Object[]{R.drawable.ic_cards, five.size() + (five.size() == 1 ? " question" : " questions") + " for today", Doer.join(new java.util.ArrayList<>(decks)) + ", 2 minutes", "Start", (Runnable) () -> StudyPage.quiz(a, "", true)});
         }
         List<in.veyro.core.Study.Homework> h = st.homework();
-        if (!h.isEmpty()) l.add(new Object[]{R.drawable.ic_list, Ui.SKY, Learn.name(h.get(0)), (h.get(0).due == 0 ? "Homework" : "Due " + st.when(h.get(0).due)) + (h.size() > 1 ? ", " + (h.size() - 1) + " more" : ""), (Runnable) () -> a.open("homework")});
+        if (!h.isEmpty()) l.add(new Object[]{R.drawable.ic_list, Learn.name(h.get(0)), (h.get(0).due == 0 ? "Homework" : "Due " + st.when(h.get(0).due)) + (h.size() > 1 ? ", " + (h.size() - 1) + " more" : ""), "Open", (Runnable) () -> a.open("homework")});
         List<in.veyro.core.Study.Exam> e = st.exams();
-        if (!e.isEmpty()) { String today = "Tap to see the plan"; for (in.veyro.core.Study.Step x : st.plan()) if (x.day == st.today()) { today = "Today: " + x.what + ", " + x.minutes + " min"; break; } l.add(new Object[]{R.drawable.ic_calendar, Ui.ROSE, e.get(0).subject + " exam " + st.when(e.get(0).day), today, (Runnable) () -> a.open("exams")}); }
-        String[][] more = {{"I want to study", "Start a focus round, and close what distracts you"}, {"Turn my notes into questions", "From a photo, a text or just a topic"}, {"What's on my screen?", "Ask about anything you're looking at"}, {"Message mummy that I'll be late", "Written for you, sent after your yes"}};
-        int[] signs = {R.drawable.ic_sun, R.drawable.ic_cards, R.drawable.ic_eye, R.drawable.ic_chat}, tints = {Ui.SKY, Ui.AMBER, Ui.VIOLET, Ui.GREEN};
-        for (int i = 0; i < more.length && l.size() < 4; i++) {
-            if ((i == 0 && s.active) || (i == 1 && st.questions() > 0)) continue;
-            final String t = more[i][0]; final int n = i;
-            l.add(new Object[]{signs[i], tints[i], t, more[i][1], (Runnable) () -> { if (n == 1) { a.open("cards"); return; } if (live_ != null) live_.type(t); else Brain.handle(a, t, HomePage.this); }});
+        if (!e.isEmpty()) { String today = "Tap to see the plan"; for (in.veyro.core.Study.Step x : st.plan()) if (x.day == st.today()) { today = "Today: " + x.what + ", " + x.minutes + " min"; break; } l.add(new Object[]{R.drawable.ic_calendar, e.get(0).subject + " exam " + st.when(e.get(0).day), today, "Plan", (Runnable) () -> a.open("exams")}); }
+        if (st.questions() == 0) l.add(new Object[]{R.drawable.ic_cards, "Turn notes into questions", "From a photo, a text or a topic", "Try", (Runnable) () -> a.open("cards")});
+        l.add(new Object[]{R.drawable.ic_chat, "Message mummy that I'll be late", "Written for you, sent after your yes", "Try", (Runnable) () -> say("Message mummy that I'll be late")});
+        StringBuilder all = new StringBuilder();
+        for (Object[] x : l) all.append(x[1]).append(x[2]);
+        if (all.toString().equals(drawn)) return;
+        drawn = all.toString();
+        lines.removeAllViews();
+        for (Object[] x : l.subList(0, Math.min(3, l.size()))) {
+            View.OnClickListener go = v -> ((Runnable) x[4]).run();
+            LinearLayout r = Rows.row(a, (Integer) x[0], (String) x[1], (String) x[2], go);
+            r.removeViewAt(r.getChildCount() - 1);
+            boolean first = lines.getChildCount() == 0;                                    // one clear thing to do; the others wait behind it
+            TextView b = Ui.button(a, (String) x[3], first, go);
+            b.setTextSize(16);
+            b.setMinHeight(Ui.dp(a, 42));
+            b.setPadding(Ui.dp(a, 15), 0, Ui.dp(a, 15), 0);
+            r.addView(b, new LinearLayout.LayoutParams(-2, -2));
+            Rows.add(lines, r);
         }
-        StringBuilder key = new StringBuilder();
-        for (Object[] x : l) key.append(x[2]).append(x[3]);
-        if (key.toString().equals(drawn)) return;
-        drawn = key.toString();
-        ideas.removeAllViews();
-        for (Object[] x : l) Rows.add(ideas, Rows.row(a, (Integer) x[0], (Integer) x[1], (String) x[2], (String) x[3], v -> ((Runnable) x[4]).run()));
         scroll.post(this::fit);
     }
 
-    /** Only as many lines as there's room for, never a cut one. */
+    /** Only as many lines as there's room for, never a cut one. The three quick buttons come right after the first. */
     private void fit() {
-        int room = scroll.getHeight() - Ui.dp(a, 6);
-        for (int i = 0; i < ideas.getChildCount(); i += 2) {
-            View r = ideas.getChildAt(i);
-            int h = r.getHeight() > 0 ? r.getHeight() : Ui.dp(a, 65);
-            boolean yes = room >= h - 2;
-            room -= yes ? h + Ui.dp(a, 1) : 100_000;
-            for (View x : new View[]{r, i > 0 ? ideas.getChildAt(i - 1) : null}) if (x != null && x.getVisibility() != (yes ? View.VISIBLE : View.GONE)) x.setVisibility(yes ? View.VISIBLE : View.GONE);
-        }
+        int room = scroll.getHeight() - talk.getPaddingTop() - talk.getPaddingBottom(), one = Ui.dp(a, 66), low = Ui.dp(a, 76) + Ui.dp(a, 10);
+        for (int i = 0; i < lines.getChildCount(); i += 2) if (lines.getChildAt(i).getHeight() > 0) one = Math.max(one, lines.getChildAt(i).getHeight());
+        if (quick.getHeight() > 0) low = quick.getHeight() + Ui.dp(a, 10);
+        boolean tiles = room >= one + low;
+        int n = Math.max(1, (room - (tiles ? low : 0)) / (one + Ui.dp(a, 1)));
+        if (quick.getVisibility() != (tiles ? View.VISIBLE : View.GONE)) quick.setVisibility(tiles ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < lines.getChildCount(); i++) { int v = (i + 1) / 2 < n ? View.VISIBLE : View.GONE; if (lines.getChildAt(i).getVisibility() != v) lines.getChildAt(i).setVisibility(v); }
     }
     /** A big orb to start with; once you're talking it makes room for the words. */
     private void size() {
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        int big = Math.min(Ui.dp(a, 350), (int) (flat ? m.heightPixels * .47f : Math.min(m.widthPixels * .86f, m.heightPixels * .385f))), d = talked && !flat ? big * 6 / 10 : big;
+        float words = Math.max(1, a.getResources().getConfiguration().fontScale);
+        int big = flat ? (int) (m.heightPixels * .42f) : Math.min(Math.min(Ui.dp(a, 270), (int) (m.widthPixels * .68f)), m.heightPixels - Ui.dp(a, 440 * words)), d = Math.max(Ui.dp(a, 132), talked && !flat ? Math.min(big, Ui.dp(a, 170)) : big);
         LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) orb.getLayoutParams();
         l.width = l.height = d;
         l.gravity = Gravity.CENTER_HORIZONTAL;
         l.topMargin = -Math.round(d * .10f);
         l.bottomMargin = -Math.round(d * .10f);                                             // the light around it may reach under its neighbours
         orb.setLayoutParams(l);
-        hint.setPadding(Ui.dp(a, 24), Ui.dp(a, 8), Ui.dp(a, 24), Ui.dp(a, 8));
+        hint.setPadding(Ui.dp(a, 24), Ui.dp(a, 6), Ui.dp(a, 24), Ui.dp(a, 12));
     }
 
     private void idle() {
-        if (a.sky != null) a.sky.refresh();
+        int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        String me = App.get().name().trim();
+        hello.setText((h < 4 || h >= 17 ? "Good evening" : h < 12 ? "Good morning" : "Good afternoon") + (me.isEmpty() ? "" : ", " + me.split("\\s+")[0]));
         if (live_ == null) {
             orb.setPalette("idle");
             orb.setLevel(0);
             mic.setImageResource(R.drawable.ic_mic);
             mic.setContentDescription("Talk to Veyro");
-            mic.setBackground(Ui.press(Ui.TEXT, Ui.dp(a, 25), 0));
+            mic.setBackground(Ui.press(Ui.SKY, Ui.dp(a, 24), 0));
             mic.setImageTintList(ColorStateList.valueOf(Ui.INK));
             end.setVisibility(View.GONE);
-            hint.setText(Companion.listeningForName() ? "Tap, or say \u201cVeyro\u201d" : "Tap and talk");
+            hint.setText(Companion.listeningForName() ? "Tap to talk, or say \u201cVeyro\u201d" : "Tap to talk");
         }
         Rows.choose(mode, App.get().focus.status().blocking ? 1 : 0);
         if (!talked) next();
     }
     @Override void refresh() { if (!voice.listening()) idle(); }
-    @Override void shown() { Talk t = Talk.on(); if (t != null && t.stage() != this) { Sheet s = Companion.sheet(); if (s != null) { s.let(); Companion.shut(); } join(t); } here = true; super.shown(); sky(); String b = brief; brief = null; if (b != null) start(b); else if (t == null && Voice.allowed(a)) Talk.warm(); }
-    @Override void hidden() { here = false; if (live_ != null && MainActivity.visible) Companion.carry(a); if (voice != null) { voice.cancel(); if (orb != null) idle(); drop(); } }
+    @Override void shown() { Talk t = Talk.on(); if (t != null && t.stage() != this) { Sheet s = Companion.sheet(); if (s != null) { s.let(); Companion.shut(); } join(t); } super.shown(); String b = brief; brief = null; if (b != null) start(b); else if (t == null && Voice.allowed(a)) Talk.warm(); }
+    @Override void hidden() { if (live_ != null && MainActivity.visible) Companion.carry(a); if (voice != null) { voice.cancel(); if (orb != null) idle(); drop(); } }
     /** The conversation goes on in the floating bar. */
     void leave() { live_ = null; if (question != null) { question.dismiss(); question = null; } if (orb != null) idle(); }
     private void join(Talk t) { live_ = t; end.setVisibility(View.VISIBLE); t.stage(this); }
@@ -233,10 +244,10 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
 
     private TextView line(String text, boolean mine, boolean ok) {
         if (text == null || text.isEmpty()) return null;
-        if (!talked) { talked = true; talk.setGravity(Gravity.BOTTOM); ideas.setVisibility(View.GONE); size(); }
-        TextView t = Ui.text(a, text, mine ? 17 : 19, mine ? Ui.TEXT : ok ? 0xffeaf3fc : Ui.AMBER, false);
+        if (!talked) { talked = true; talk.setGravity(Gravity.BOTTOM); ideas.setVisibility(View.GONE); if (!flat) hello.setVisibility(View.GONE); size(); }
+        TextView t = Ui.text(a, text, mine ? 17 : 18, ok || mine ? Ui.TEXT : Ui.AMBER, false);
         int p = Ui.dp(a, 15);
-        if (mine) { t.setPadding(p, p * 2 / 3, p, p * 2 / 3); t.setBackground(Ui.round(0x24ffffff, Ui.dp(a, 20), 0)); } else t.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 28), Ui.dp(a, 4));
+        if (mine) { t.setPadding(p, p * 2 / 3, p, p * 2 / 3); t.setBackground(Ui.round(Ui.TINT, Ui.dp(a, 18), 0)); } else t.setPadding(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 28), Ui.dp(a, 4));
         t.setTextIsSelectable(true);
         t.setMaxWidth((int) (a.getResources().getDisplayMetrics().widthPixels * (mine ? .8f : .92f)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
@@ -282,7 +293,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         hint.setText(m.equals("connecting") ? "Connecting…" : m.equals("speaking") ? "Tap the orb to interrupt" : m.equals("thinking") ? "Thinking" : m.equals("executing") ? "Working on it" : m.equals("muted") ? "Muted. Tap the orb to talk" : "I'm listening");
         mic.setImageResource(off ? R.drawable.ic_mic_off : R.drawable.ic_mic);
         mic.setImageTintList(ColorStateList.valueOf(off ? 0xffffffff : Ui.INK));
-        mic.setBackground(Ui.press(off ? 0xffe2603f : Ui.TEXT, Ui.dp(a, 25), 0));
+        mic.setBackground(Ui.press(off ? 0xffd9482b : Ui.SKY, Ui.dp(a, 24), 0));
         mic.setContentDescription(off ? "Unmute" : "Mute");
     }
     @Override public void caption(String t, boolean mine) {

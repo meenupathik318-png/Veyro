@@ -88,7 +88,7 @@ final class Checkup {
             l.add(new Line("Microphone", why.isEmpty() ? "It hears you." : why, why.isEmpty(), "Look", v -> a.startActivity(new Intent(Settings.ACTION_PRIVACY_SETTINGS))));
         }
         // the live connection, really tried
-        if (!app.cloud.has("gemini")) l.add(new Line("Live voice", "Needs your free Google key.", false, "Add", v -> a.open("settings")));
+        if (!app.cloud.has("gemini")) l.add(new Line("Live voice", "Needs your free Google key.", false, "Add", v -> a.open("key")));
         else {
             final CountDownLatch done = new CountDownLatch(1);
             final String[] got = {"", "It took too long to answer."};

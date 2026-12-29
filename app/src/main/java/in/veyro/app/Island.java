@@ -98,7 +98,7 @@ final class Island extends FrameLayout {
         if (System.currentTimeMillis() - touched > 9000) fold();
     }
 
-    static int color(FocusEngine.Status s) { return s.onBreak() ? Ui.GREEN : s.paused ? Ui.AMBER : s.strict.equals(FocusEngine.HARD) ? Ui.PEACH : Ui.SKY; }
+    static int color(FocusEngine.Status s) { return s.onBreak() ? Night.GREEN : s.paused ? Night.AMBER : s.strict.equals(FocusEngine.HARD) ? Night.PEACH : Night.SKY; }
     static String word(FocusEngine.Status s) { return s.task.equals(Klass.NAME) && !s.paused ? "Class" : s.paused ? "Paused" : s.onBreak() ? "Break" : s.strict.equals(FocusEngine.HARD) ? "Hard focus" : s.cycles > 1 ? "Round " + s.cycle + " of " + s.cycles : "Focus"; }
 
     /** The ring that empties, with a bright head. */
@@ -128,7 +128,7 @@ final class Island extends FrameLayout {
             float d = getResources().getDisplayMetrics().density, m = ease(morph), x = getWidth() / 2f, y = getHeight() / 2f, w = (52 + (146 - 52) * m) * d, h = 50 * d;
             if (m < .02f) return;
             FocusEngine.Status s = App.get().focus.status();
-            int color = over >= 0 ? Ui.GREEN : color(s);
+            int color = over >= 0 ? Night.GREEN : color(s);
             float a = Math.min(1, m * 1.6f), l = x - w / 2;
             RectF r = new RectF(l, y - h / 2, x + w / 2, y + h / 2);
             p.setStyle(Paint.Style.FILL);
@@ -146,8 +146,8 @@ final class Island extends FrameLayout {
             float in = Math.max(0, Math.min(1, (m - .4f) / .6f)), cx = l + 26 * d, rr = 13 * d;
             if (over >= 0) {
                 float grow = Math.min(1, over * 4), tick = Math.max(0, Math.min(1, (over - .16f) * 5));
-                ring(g, p, cx, y, rr, 3.2f * d, 0, Ui.GREEN, 1);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.2f * d); p.setColor(Ui.GREEN); p.setAlpha(255);
+                ring(g, p, cx, y, rr, 3.2f * d, 0, Night.GREEN, 1);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.2f * d); p.setColor(Night.GREEN); p.setAlpha(255);
                 g.drawArc(cx - rr, y - rr, cx + rr, y + rr, -90, 360 * grow, false, p);
                 android.graphics.Path t = new android.graphics.Path();
                 t.moveTo(cx - 5.4f * d, y + .4f * d);
@@ -156,7 +156,7 @@ final class Island extends FrameLayout {
                 if (two > 0) t.lineTo(cx - 1.6f * d + 7.4f * d * two, y + 4.2f * d - 8.2f * d * two);
                 if (tick > 0) g.drawPath(t, p);
                 float burst = Math.max(0, Math.min(1, (over - .2f) * 2.6f));
-                if (burst > 0 && burst < 1) for (int i = 0; i < 10; i++) { double z = i * Math.PI / 5 + .3; float q = rr + (6 + 15 * (1 - (1 - burst) * (1 - burst))) * d; p.setStyle(Paint.Style.FILL); p.setColor(i % 2 == 0 ? Ui.GREEN : Ui.AMBER); p.setAlpha((int) (255 * (1 - burst))); g.drawCircle(cx + q * (float) Math.cos(z), y + q * (float) Math.sin(z), 1.9f * d * (1 - burst * .5f), p); }
+                if (burst > 0 && burst < 1) for (int i = 0; i < 10; i++) { double z = i * Math.PI / 5 + .3; float q = rr + (6 + 15 * (1 - (1 - burst) * (1 - burst))) * d; p.setStyle(Paint.Style.FILL); p.setColor(i % 2 == 0 ? Night.GREEN : Night.AMBER); p.setAlpha((int) (255 * (1 - burst))); g.drawCircle(cx + q * (float) Math.cos(z), y + q * (float) Math.sin(z), 1.9f * d * (1 - burst * .5f), p); }
             } else ring(g, p, cx, y, rr, 3.2f * d, (s.total == 0 ? 1 : s.left / (float) s.total) * in, color, in);
             if (in > 0) {
                 float tx = l + 53 * d, up = (1 - in) * 5 * d;
@@ -167,7 +167,7 @@ final class Island extends FrameLayout {
                 p.setAlpha((int) (255 * in));
                 g.drawText(over >= 0 ? "Well done" : word(s), tx, y - 6.5f * d + up, p);
                 p.setTextSize(19.5f * d);
-                p.setColor(Ui.TEXT);
+                p.setColor(Night.TEXT);
                 p.setAlpha((int) (255 * in));
                 g.drawText(over >= 0 ? "Complete" : Companion.clock(s.left), tx, y + 13.5f * d + up, p);
             }
@@ -197,18 +197,18 @@ final class Island extends FrameLayout {
         LinearLayout top = Ui.row(c), words = Ui.column(c);
         big = new Ring(c);
         top.addView(big, new LinearLayout.LayoutParams(Ui.dp(c, 68), Ui.dp(c, 68)));
-        time = Ui.text(c, "", 38, Ui.TEXT, true);
+        time = Ui.text(c, "", 38, Night.TEXT, true);
         time.setFontFeatureSettings("tnum");
-        task = Ui.text(c, "", 15, Ui.MUTED, false);
+        task = Ui.text(c, "", 15, Night.MUTED, false);
         task.setMaxLines(2);
         words.addView(time);
         words.addView(task, Ui.wide(c, 2));
         words.setPadding(Ui.dp(c, 16), 0, 0, 0);
         top.addView(words, Ui.share());
-        top.addView(Ui.icon(c, R.drawable.ic_close, Ui.MUTED, "Close", v -> fold()), new LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44)));
+        top.addView(Ui.icon(c, R.drawable.ic_close, Night.MUTED, "Close", v -> fold()), new LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 44)));
         card.addView(top);
         card.addView(new LinearLayout(c), Ui.wide(c, 14));
-        closed = Ui.text(c, "", 14.5f, Ui.MUTED, false);
+        closed = Ui.text(c, "", 14.5f, Night.MUTED, false);
         card.addView(closed, Ui.wide(c, 12));
         drawn = "";
         fill();
@@ -244,8 +244,8 @@ final class Island extends FrameLayout {
         if (s.onBreak()) r.addView(pill(R.drawable.ic_play, "Skip the break", true, () -> f.skipBreak()), Ui.share());
         else if (!hard) r.addView(pill(s.paused ? R.drawable.ic_play : R.drawable.ic_pause, s.paused ? "Resume" : "Pause", true, () -> { if (f.status().paused) f.resume(); else f.pause(); }), Ui.share());
         if (!s.onBreak()) { LinearLayout.LayoutParams g = hard ? Ui.share() : new LinearLayout.LayoutParams(Ui.dp(c, 70), Ui.dp(c, 50)); g.leftMargin = hard ? 0 : Ui.dp(c, 8); r.addView(pill(0, hard ? "+5 minutes" : "+5", false, () -> f.extend(5)), g); }
-        r.addView(round(R.drawable.ic_mic, Ui.TEXT, "Talk to Veyro", v -> { fold(); host.talk(); }), side(c));
-        if (!hard) r.addView(round(R.drawable.ic_stop, Ui.ROSE, "End focus", v -> act(() -> { fold(); f.stop(); })), side(c));
+        r.addView(round(R.drawable.ic_mic, Night.TEXT, "Talk to Veyro", v -> { fold(); host.talk(); }), side(c));
+        if (!hard) r.addView(round(R.drawable.ic_stop, Night.ROSE, "End focus", v -> act(() -> { fold(); f.stop(); })), side(c));
         String names = Learn.closed();
         int bank = App.get().limits.earns() ? App.get().limits.bank() : 0;
         closed.setText((hard ? "It runs until the time is up. " : "") + (names.isEmpty() ? "No apps are closed. Tell me which ones." : names + (names.contains(",") || names.contains(" and ") ? " are closed" : " is closed")) + (bank > 60 ? ". Earned: " + FocusEngine.mins(bank) : ""));

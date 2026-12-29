@@ -352,7 +352,7 @@ public final class Companion extends Service implements Sheet.Host {
         if (t == null || t.length() == 0 || sheet.carded()) { if (words != null) { Overlay.remove(words); words = null; } return true; }
         int size = Ui.dp(this, Sheet.ORB), y = Math.max(0, App.get().prefs.getInt("orb_y", Ui.dp(this, 2)));
         if (words == null) {
-            TextView v = Ui.text(Overlay.context(), "", 17, Ui.TEXT, false);
+            TextView v = Ui.text(Overlay.context(), "", 17, Night.TEXT, false);
             Sheet.dress(v);
             v.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             wordsAt = Overlay.params(-2, -2, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
@@ -463,7 +463,7 @@ public final class Companion extends Service implements Sheet.Host {
         l.setGravity(Gravity.CENTER_HORIZONTAL);
         l.setPadding(Ui.dp(this, 28), Ui.dp(this, 74), Ui.dp(this, 28), Ui.dp(this, 48));
         l.addView(new OrbView(this), new LinearLayout.LayoutParams(Ui.dp(this, 210), Ui.dp(this, 210)));
-        TextView t = Ui.text(this, head, 30, Ui.TEXT, true);
+        TextView t = Ui.text(this, head, 30, Night.TEXT, true);
         t.setGravity(Gravity.CENTER);
         l.addView(t, Ui.wide(this, 122));
         TextView d = Ui.text(this, note, 17, 0xffc9d3ee, false);

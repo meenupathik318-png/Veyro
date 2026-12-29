@@ -291,24 +291,24 @@ public final class Web extends Activity implements Sheet.Host {
         super.onCreate(b);
         MainActivity.edgeToEdge(this);
         frame = new FrameLayout(this);
-        frame.setBackgroundColor(Ui.BG);
+        frame.setBackgroundColor(Night.BG);
         final LinearLayout all = Ui.column(this);
         LinearLayout top = Ui.column(this);
-        place = Ui.text(this, "", 15, Ui.MUTED, true);
+        place = Ui.text(this, "", 15, Night.MUTED, true);
         place.setSingleLine(true);
         place.setGravity(Gravity.CENTER);
         place.setMinHeight(Ui.dp(this, 40));
         place.setPadding(Ui.dp(this, 20), 0, Ui.dp(this, 20), 0);
         top.addView(place, new LinearLayout.LayoutParams(-1, -2));
         line = new View(this);
-        line.setBackgroundColor(Ui.SKY);
+        line.setBackgroundColor(Night.SKY);
         line.setPivotX(0);
         line.setScaleX(0);
         top.addView(line, new LinearLayout.LayoutParams(-1, Ui.dp(this, 2)));
         all.addView(top);
 
         page = new WebView(this);
-        page.setBackgroundColor(Ui.BG);
+        page.setBackgroundColor(Night.BG);
         WebSettings s = page.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -357,7 +357,7 @@ public final class Web extends Activity implements Sheet.Host {
         if (!Overlay.allowed(this) && Job.running) take();
         if (opening != null) opening.countDown();
     }
-    private void tool(int icon, String name, View.OnClickListener click) { tools.addView(Ui.icon(this, icon, Ui.TEXT, name, click), new LinearLayout.LayoutParams(0, Ui.dp(this, 52), 1)); }
+    private void tool(int icon, String name, View.OnClickListener click) { tools.addView(Ui.icon(this, icon, Night.TEXT, name, click), new LinearLayout.LayoutParams(0, Ui.dp(this, 52), 1)); }
     private FrameLayout.LayoutParams under() {
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 16), Ui.dp(this, 480)), -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         p.bottomMargin = bottom + Ui.dp(this, 4);
@@ -387,7 +387,7 @@ public final class Web extends Activity implements Sheet.Host {
         }
         @Override public void onPageStarted(WebView v, String url, Bitmap i) {
             boolean blank = url.startsWith("about:");
-            v.setBackgroundColor(blank ? Ui.BG : 0xffffffff);                              // paper white, as websites expect
+            v.setBackgroundColor(blank ? Night.BG : 0xffffffff);                              // paper white, as websites expect
             if (blank) { where(url); return; }
             trouble = ""; began = SystemClock.uptimeMillis(); progress = 0; where(url); String b = blocked(url); if (b != null) { v.stopLoading(); stop(b + " is blocked until this focus block ends."); } }
         @Override public void onPageFinished(WebView v, String url) { progress = 100; bar(); where(url); }

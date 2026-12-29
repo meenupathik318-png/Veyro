@@ -79,16 +79,16 @@ final class WelcomePage extends MainActivity.Page {
         l.removeAllViews();
         final Step s = steps.get(at);
         LinearLayout dots = Ui.row(a);
-        for (int i = 0; i < steps.size(); i++) { View v = new View(a); v.setBackground(Ui.round(i <= at ? 0xffffffff : 0x55ffffff, Ui.dp(a, 3), 0)); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(a, 5), 1); p.leftMargin = i == 0 ? 0 : Ui.dp(a, 6); dots.addView(v, p); }
+        for (int i = 0; i < steps.size(); i++) { View v = new View(a); v.setBackground(Ui.round(i <= at ? Ui.SKY : Ui.RAISED, Ui.dp(a, 3), 0)); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(a, 5), 1); p.leftMargin = i == 0 ? 0 : Ui.dp(a, 6); dots.addView(v, p); }
         l.addView(dots, Ui.wide(a, 6));
         OrbView o = new OrbView(a);
         if (checking) o.setPalette("thinking");
-        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(Ui.dp(a, 250), Ui.dp(a, 250));
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(Ui.dp(a, 230), Ui.dp(a, 230));
         op.gravity = Gravity.CENTER_HORIZONTAL;
         l.addView(o, op);
-        TextView t = Ui.text(a, s.title, 30, Ui.TEXT, true), d = Ui.text(a, checking ? "I found your key and I'm checking it." : s.text, 17, 0xffd3dcf4, false);
+        TextView t = Ui.text(a, s.title, 30, Ui.TEXT, true), d = Ui.text(a, checking ? "I found your key and I'm checking it." : s.text, 17, Ui.MUTED, false);
         d.setLineSpacing(0, 1.14f);
-        l.addView(t, Ui.wide(a, 26));
+        l.addView(t, Ui.wide(a, 10));
         l.addView(d, Ui.wide(a, 10));
         if (!wrong.isEmpty()) l.addView(Ui.text(a, wrong, 15.5f, Ui.PEACH, false), Ui.wide(a, 12));
         if (at == 0) {
@@ -102,13 +102,13 @@ final class WelcomePage extends MainActivity.Page {
             LinearLayout box = Ui.column(a);
             List<String> apps = Learn.app(in.veyro.core.Kinds.ALL);
             for (final String p : apps.subList(0, Math.min(14, apps.size()))) {
-                LinearLayout r = Ui.toggle(a, App.get().apps.name(p), null, App.get().focus.blockedApps().contains(p), (b, on) -> { try { if (on) App.get().focus.blockApp(p); else App.get().focus.unblockApp(p); } catch (Refused ignored) { } });
+                LinearLayout r = Rows.toggle(a, 0, App.get().apps.name(p), null, App.get().focus.blockedApps().contains(p), (b, on) -> { try { if (on) App.get().focus.blockApp(p); else App.get().focus.unblockApp(p); } catch (Refused ignored) { } });
                 android.widget.ImageView i = new android.widget.ImageView(a);
                 i.setImageDrawable(App.get().apps.icon(p));
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Ui.dp(a, 32), Ui.dp(a, 32));
                 ip.rightMargin = Ui.dp(a, 14);
                 r.addView(i, 0, ip);
-                Rows.add(box, r);
+                Rows.add(box, r, 62);
             }
             if (apps.isEmpty()) box.addView(Ui.text(a, "I see no games or social apps here. Good for you.", 16, Ui.MUTED, false));
             l.addView(box, Ui.wide(a, 14));

@@ -15,8 +15,9 @@ import java.util.Map;
 final class FocusPage extends MainActivity.Page {
     private MainActivity a;
     private SunView sun;
+    private SkyView sky;
     private LinearLayout controls, tasks, week, plans, more;
-    private TextView goal;
+    private TextView goal, session;
     private String drawn = "";
     private int minutes = 25, kind;                                                        // 0 one round, 1 Pomodoro, 2 deep work
     private String strict = FocusEngine.EASY;
@@ -28,24 +29,30 @@ final class FocusPage extends MainActivity.Page {
         drawn = "";
         strict = (String) App.get().focus.pref("strict");
         minutes = App.get().prefs.getInt("minutes", 25);
-        LinearLayout l = Ui.column(a);
+        LinearLayout l = MainActivity.page(a, "Focus");
         sun = new SunView(a);
+        sky = new SkyView(a);
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
-        int high = Math.min(Ui.dp(a, 348), (int) (m.heightPixels * (m.widthPixels > m.heightPixels ? .8f : .42f)));
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, high);
-        sp.leftMargin = sp.rightMargin = -Ui.dp(a, 20);                                   // its light reaches to the edges of the screen
-        l.addView(sun, sp);
+        int high = Math.min(Ui.dp(a, 300), (int) (m.heightPixels * (m.widthPixels > m.heightPixels ? .72f : .37f)));
+        android.widget.FrameLayout day = new android.widget.FrameLayout(a);                // the day in a frame of its own
+        day.setBackground(Ui.round(Night.BG, Ui.dp(a, 24), 0));
+        day.setClipToOutline(true);
+        day.addView(sky, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        day.addView(sun, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        l.addView(day, new LinearLayout.LayoutParams(-1, high));
+        ((LinearLayout.LayoutParams) day.getLayoutParams()).topMargin = Ui.dp(a, 10);
         sun.addOnLayoutChangeListener((v, x, t, r, bt, ox, ot, or, ob) -> { if (bt != ob) sky(); });
         controls = Ui.column(a);
-        l.addView(controls, Ui.wide(a, 88));
+        l.addView(controls, Ui.wide(a, 16));
+        session = Rows.head(l, "");
         more = Ui.column(a);
-        l.addView(more, Ui.wide(a, 18));
+        l.addView(more, Ui.wide(a, 10));
         LinearLayout t = Ui.card(a);
         t.addView(Ui.title(a, "Tasks"));
         tasks = Ui.column(a);
         t.addView(tasks, Ui.wide(a, 4));
         t.addView(Ui.field(a, "Add a task", new Ui.OnText() { @Override public void entered(final String s) { attempt(new Act() { @Override public void go() { App.get().focus.addTask(s); } }); } }), Ui.wide(a, 8));
-        l.addView(t, Ui.wide(a, 24));
+        l.addView(t, Ui.wide(a, 14));
         LinearLayout w = Ui.card(a);
         w.addView(Ui.title(a, "This week"));
         goal = Ui.text(a, "", 15, Ui.MUTED, false);
@@ -62,7 +69,7 @@ final class FocusPage extends MainActivity.Page {
         return MainActivity.scroll(a, l);
     }
     /** Day while you work, dusk on a break. The horizon is where the sun rises and sets. */
-    private void sky() { if (!here || sun.getHeight() == 0) return; FocusEngine.Status s = App.get().focus.status(); int[] at = new int[2]; sun.getLocationInWindow(at); a.sky.show((a.top() + Ui.dp(a, 12) + sun.getHeight() - Ui.dp(a, 34)) / a.getResources().getDisplayMetrics().density, 215, s.active ? s.onBreak() ? 3 : 2 : -1); }
+    private void sky() { if (!here || sun.getHeight() == 0) return; FocusEngine.Status s = App.get().focus.status(); sky.show((sun.getHeight() - Ui.dp(a, 34)) / a.getResources().getDisplayMetrics().density, 420, s.active ? s.onBreak() ? 3 : 2 : -1); }
 
     interface Act { void go(); }
     private void attempt(Act x) { try { x.go(); } catch (Refused e) { android.widget.Toast.makeText(a, e.getMessage(), android.widget.Toast.LENGTH_LONG).show(); } refresh(); }
@@ -91,7 +98,8 @@ final class FocusPage extends MainActivity.Page {
             final String name = (String) t.get("text");
             CheckBox c = new CheckBox(a);
             c.setText(name);
-            c.setTextSize(16);
+            c.setTextSize(17);
+            c.setTypeface(Ui.PLAIN);
             c.setTextColor(Boolean.TRUE.equals(t.get("done")) ? Ui.MUTED : Ui.TEXT);
             c.setMinHeight(Ui.dp(a, 48));
             c.setChecked(Boolean.TRUE.equals(t.get("done")));
@@ -121,43 +129,34 @@ final class FocusPage extends MainActivity.Page {
         boolean hard = s.strict.equals(FocusEngine.HARD);
         String names = Learn.closed();
         int n = f.blockedApps().size() + (App.get().prefs.getBoolean("block_sites", false) ? f.blockedSites().size() : 0);
+        session.setText(s.active ? "In this session" : "While you focus");
         if (s.active) {
             LinearLayout r = Ui.row(a);
             LinearLayout.LayoutParams gap = Ui.share();
             gap.leftMargin = Ui.dp(a, 10);
             if (s.onBreak()) r.addView(Ui.button(a, "Skip the break", true, on(() -> f.skipBreak())), Ui.share());
             else {
-                if (!hard) { LinearLayout.LayoutParams two = Ui.share(); two.weight = 1.45f; r.addView(Ui.button(a, s.paused ? "Resume" : "Pause", true, on(() -> { if (f.status().paused) f.resume(); else f.pause(); })), two); }
+                if (!hard) { LinearLayout.LayoutParams two = Ui.share(); two.weight = 1.3f; r.addView(Ui.button(a, s.paused ? "Resume" : "Pause", true, on(() -> { if (f.status().paused) f.resume(); else f.pause(); })), two); }
                 r.addView(Ui.button(a, "+5 min", false, on(() -> f.extend(5))), hard ? Ui.share() : gap);
             }
+            if (!hard) { LinearLayout.LayoutParams g = Ui.share(); g.leftMargin = Ui.dp(a, 10); TextView e = Ui.button(a, "End", false, on(() -> f.stop())); e.setContentDescription("End this session"); r.addView(e, g); }
             controls.addView(r);
             if (hard) { TextView t = Ui.text(a, "Hard focus: it runs until the time is up.", 15, Ui.PEACH, false); t.setGravity(Gravity.CENTER); controls.addView(t, Ui.wide(a, 12)); }
-            Rows.add(more, Rows.row(a, R.drawable.ic_block, Ui.ROSE, n == 0 ? "No apps are closed" : n == 1 ? "1 app is closed" : n + " apps are closed", n == 0 ? "Choose the ones that distract you" : names, v -> a.open("block")));
-            if (lim.earns()) Rows.add(more, Rows.row(a, R.drawable.ic_gift, Ui.AMBER, "Then " + FocusEngine.mins(Math.max(60, s.total / 5)) + " of reels", "You earn them with this round" + (lim.bank() > 60 ? ". Saved up: " + FocusEngine.mins(lim.bank()) : ""), v -> rewards(a)));
-            if (!hard) Rows.add(more, Rows.row(a, R.drawable.ic_stop, Ui.MUTED, "End this session", null, on(() -> f.stop())));
+            Rows.add(more, Rows.row(a, R.drawable.ic_block, n == 0 ? "No apps are closed" : n == 1 ? "1 app is closed" : n + " apps are closed", n == 0 ? "Choose the ones that distract you" : names, v -> a.open("block")));
+            if (lim.earns()) Rows.add(more, Rows.row(a, R.drawable.ic_gift, "Then " + FocusEngine.mins(Math.max(60, s.total / 5)) + " of reels", "You earn them with this round" + (lim.bank() > 60 ? ". Saved up: " + FocusEngine.mins(lim.bank()) : ""), v -> rewards(a)));
             return;
         }
         sun.choose(kind == 1 ? (int) (long) (Long) f.pref("work_min") : kind == 2 ? 50 : minutes, kind == 0 ? m -> { minutes = m; App.get().prefs.edit().putInt("minutes", m).apply(); refresh(); } : m -> { kind = 0; minutes = m; refresh(); });
         controls.addView(Rows.choice(a, new String[]{"One round", "Pomodoro", "Deep work"}, kind, i -> { kind = i; refresh(); }));
-        TextView what = Ui.text(a, kind == 0 ? "One stretch, then you're done." : kind == 1 ? "4 rounds of 25 minutes, with 5 minutes of rest between them." : "2 rounds of 50 minutes, with 10 minutes of rest between them.", 15, 0xffc9d3ee, false);
+        TextView what = Ui.text(a, kind == 0 ? "One stretch, then you're done." : kind == 1 ? "4 rounds of 25 minutes, with 5 minutes of rest between them." : "2 rounds of 50 minutes, with 10 minutes of rest between them.", 15, Ui.MUTED, false);
         what.setGravity(Gravity.CENTER);
         controls.addView(what, Ui.wide(a, 10));
         controls.addView(Ui.button(a, "Start", true, on(() -> begin(kind == 0 ? f.start(minutes, strict, null) : kind == 1 ? f.pomodoro(null, null, null, 4, strict, null) : f.preset("deep work", strict)))), Ui.wide(a, 16));
         boolean missing = n > 0 && !Permit.blocking(a);
-        Rows.add(more, Rows.row(a, R.drawable.ic_block, missing ? Ui.AMBER : Ui.ROSE, n == 0 ? "What should close?" : missing ? "One switch is missing" : "Closes " + (n == 1 ? "1 app" : n + " apps"), n == 0 ? "Pick the apps that distract you" : missing ? "Tap, and turn Veyro on in the list" : names, v -> { if (missing) Permit.open(a); else a.open("block"); }));
-        LinearLayout h = Ui.toggle(a, "No stopping early", "Hard focus runs until the time is up", strict.equals(FocusEngine.HARD), (b, yes) -> { strict = yes ? FocusEngine.HARD : FocusEngine.EASY; App.get().focus.setPref("strict", strict); });
-        Rows.add(more, sign(h, R.drawable.ic_lock, Ui.PEACH));
-        Rows.add(more, Rows.row(a, R.drawable.ic_gift, Ui.AMBER, lim.earns() ? "You earn your reels" : lim.daily() > 0 ? lim.daily() + " minutes of reels a day" : "Reels and sleep", lim.earns() ? FocusEngine.mins(lim.bank()) + " saved up. 25 minutes of focus give 5" : "Earn them, limit them, or close them at night", v -> rewards(a)));
-    }
-    static View sign(LinearLayout toggle, int icon, int color) {
-        android.widget.ImageView i = new android.widget.ImageView(toggle.getContext());
-        i.setImageResource(icon);
-        i.setImageTintList(android.content.res.ColorStateList.valueOf(color));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(toggle.getContext(), 25), Ui.dp(toggle.getContext(), 25));
-        p.rightMargin = Ui.dp(toggle.getContext(), 17);
-        toggle.addView(i, 0, p);
-        toggle.setPadding(Ui.dp(toggle.getContext(), 4), Ui.dp(toggle.getContext(), 6), 0, Ui.dp(toggle.getContext(), 6));
-        return toggle;
+        Rows.add(more, Rows.row(a, R.drawable.ic_block, n == 0 ? "What should close?" : missing ? "One switch is missing" : "Closes " + (n == 1 ? "1 app" : n + " apps"), n == 0 ? "Pick the apps that distract you" : missing ? "Tap, and turn Veyro on in the list" : names, v -> { if (missing) Permit.open(a); else a.open("block"); }));
+        LinearLayout h = Rows.toggle(a, R.drawable.ic_lock, "No stopping early", "Hard focus runs until the time is up", strict.equals(FocusEngine.HARD), (b, yes) -> { strict = yes ? FocusEngine.HARD : FocusEngine.EASY; App.get().focus.setPref("strict", strict); });
+        Rows.add(more, h);
+        Rows.add(more, Rows.row(a, R.drawable.ic_gift, lim.earns() ? "You earn your reels" : lim.daily() > 0 ? lim.daily() + " minutes of reels a day" : "Reels and sleep", lim.earns() ? FocusEngine.mins(lim.bank()) + " saved up. 25 minutes of focus give 5" : "Earn them, limit them, or close them at night", v -> rewards(a)));
     }
     private void begin(FocusEngine.Status s) {
         a.askNotifications();
@@ -203,8 +202,8 @@ final class FocusPage extends MainActivity.Page {
             LinearLayout c = Ui.column(a);
             c.setGravity(Gravity.CENTER_HORIZONTAL);
             View bar = new View(a);
-            bar.setBackground(Ui.round(m[i] >= g ? Ui.GREEN : m[i] > 0 ? Ui.SKY : Ui.LINE, Ui.dp(a, 5), 0));
-            c.addView(bar, new LinearLayout.LayoutParams(Ui.dp(a, 20), Math.max(Ui.dp(a, 5), Ui.dp(a, 84) * m[i] / Math.max(1, most))));
+            bar.setBackground(Ui.round(m[i] >= g ? Ui.SKY : m[i] > 0 ? Ui.mix(Ui.SKY, Ui.CARD, .45f) : Ui.RAISED, Ui.dp(a, 5), 0));
+            c.addView(bar, new LinearLayout.LayoutParams(Ui.dp(a, 22), Math.max(Ui.dp(a, 5), Ui.dp(a, 84) * m[i] / Math.max(1, most))));
             TextView n = Ui.text(a, names[(today + i + 1) % 7], 13, i == 6 ? Ui.TEXT : Ui.MUTED, i == 6);
             n.setGravity(Gravity.CENTER);
             c.addView(n, Ui.wide(a, 6));

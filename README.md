@@ -94,4 +94,4 @@ If Android says "Restricted setting" when you switch something on by hand: open 
 
 Every push is built and tested by GitHub Actions; the results land on the `builds` branch.
 
-The wake word runs on Google's speech embedding network (Apache 2.0, as packaged by openWakeWord). The small classifier for "Veyro" was trained on made-up voices (Piper), with recordings from MS-SNSD, AudioMNIST and ESC-50 as examples of everything that isn't the name. The typeface is Anek by Ek Type (SIL Open Font License).
+The wake word runs on Google's speech embedding network (Apache 2.0, as packaged by openWakeWord). The small classifier for "Veyro" was trained on made-up voices (Piper), with recordings from MS-SNSD, AudioMNIST and ESC-50 as examples of everything that isn't the name. The typeface is Anek by Ek Type (SIL Open Font License), and some of the signs come from Lucide (ISC licence).

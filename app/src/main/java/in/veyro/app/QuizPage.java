@@ -29,7 +29,7 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
         LinearLayout l = Ui.column(a);
         steps = Ui.row(a);
         l.addView(steps, Ui.wide(a, 6));
-        deck = Ui.text(a, "", 16, 0xffc9d6f6, false);
+        deck = Ui.text(a, "", 16, Ui.MUTED, false);
         l.addView(deck, Ui.wide(a, 14));
         orb = new OrbView(a);
         orb.setContentDescription("Answer aloud");
@@ -39,11 +39,11 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
         LinearLayout.LayoutParams o = new LinearLayout.LayoutParams(Ui.dp(a, 178), Ui.dp(a, 178));
         o.gravity = Gravity.CENTER_HORIZONTAL;
         l.addView(orb, o);
-        question = Ui.text(a, "", 27, Ui.TEXT, true);
+        question = Ui.text(a, "", 25, Ui.TEXT, true);
         question.setLineSpacing(0, 1.08f);
         question.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        l.addView(question, Ui.wide(a, 30));
-        said = Ui.text(a, "", 18, 0xffb4c4ec, false);
+        l.addView(question, Ui.wide(a, 14));
+        said = Ui.text(a, "", 18, Ui.MUTED, false);
         l.addView(said, Ui.wide(a, 16));
         card = Ui.column(a);
         l.addView(card, Ui.wide(a, 18));
@@ -66,7 +66,7 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
     private void aloud() {
         if (!Voice.allowed(a)) { a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 6); return; }
         Study.Card c = Learn.round == null ? null : Learn.round.now();
-        if (!Talk.can() || c == null) { said.setText(App.get().cloud.has("gemini") ? "The live voice isn't reachable right now. Type your answer." : "Answering aloud needs your free Google key. Add it on the You page."); return; }
+        if (!Talk.can() || c == null) { said.setText(App.get().cloud.has("gemini") ? "The live voice isn't reachable right now. Type your answer." : "Answering aloud needs your free Google key. Add it on the You page, under Google key."); return; }
         live = Talk.start(this, null, null);
         Companion.update(a);
         Learn.mode("quiz", "");
@@ -85,7 +85,7 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
         steps.removeAllViews();
         for (int i = 0; r != null && i < r.total; i++) {
             View v = new View(a);
-            v.setBackground(Ui.round(i < r.done() ? Ui.GREEN : i == r.done() && c != null ? Ui.AMBER : 0x4d8fa6dd, Ui.dp(a, 3), 0));
+            v.setBackground(Ui.round(i < r.done() ? Ui.SKY : i == r.done() && c != null ? Ui.mix(Ui.SKY, Ui.BG, .5f) : Ui.RAISED, Ui.dp(a, 3), 0));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(a, 5), 1);
             p.leftMargin = i == 0 ? 0 : Ui.dp(a, r.total > 8 ? 4 : 6);
             steps.addView(v, p);

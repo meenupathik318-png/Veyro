@@ -101,19 +101,19 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         pull(orb, true); pull(bar, false);
 
         // ---- subtitles, where there's no window for them
-        words = Ui.text(c, "", 17, Ui.TEXT, false);
+        words = Ui.text(c, "", 17, Night.TEXT, false);
         dress(words);
         words.setVisibility(GONE);
 
         // ---- the card
         card = Ui.column(c);
         card.setClickable(true);
-        card.setBackground(Ui.round(Ui.SHEET, Ui.dp(c, 28), Ui.EDGE));
+        card.setBackground(Ui.round(Night.SHEET, Ui.dp(c, 28), Night.EDGE));
         int p = Ui.dp(c, 18);
         card.setPadding(p, p, p, Ui.dp(c, 14));
-        title = Ui.text(c, "", 17, Ui.TEXT, true);
+        title = Ui.text(c, "", 17, Night.TEXT, true);
         card.addView(title, Ui.wide(c, 0));
-        text = Ui.text(c, "", 17, Ui.TEXT, false);
+        text = Ui.text(c, "", 17, Night.TEXT, false);
         text.setTextIsSelectable(false);
         text.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         final int tall = c.getResources().getDisplayMetrics().heightPixels * 2 / 5;
@@ -125,7 +125,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         final Ui.OnText send = t -> { type(false); say(t); };
         field = Ui.field(c, "Ask or tell Veyro anything", send);
         typeRow.addView(field, Ui.share());
-        typeRow.addView(Ui.icon(c, R.drawable.ic_send, Ui.SKY, "Send", v -> Ui.submit(field, send)), new LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)));
+        typeRow.addView(Ui.icon(c, R.drawable.ic_send, Night.SKY, "Send", v -> Ui.submit(field, send)), new LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)));
         typeRow.setVisibility(GONE);
         card.addView(typeRow, Ui.wide(c, 4));
         buttons = Ui.row(c);
@@ -136,7 +136,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         orb.setPalette("idle");
     }
     private ImageView button(int icon, String name, OnClickListener click) {
-        ImageView v = Ui.icon(getContext(), icon, Ui.TEXT, name, click);
+        ImageView v = Ui.icon(getContext(), icon, Night.TEXT, name, click);
         bar.addView(v, new LayoutParams(Ui.dp(getContext(), 46), Ui.dp(getContext(), 46)));
         return v;
     }
@@ -197,8 +197,8 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
             mute.setImageResource(m ? R.drawable.ic_mic_off : R.drawable.ic_mic);
             mute.setContentDescription(m ? "Unmute" : "Mute");
             mute.setBackground(Ui.press(m ? 0xffe2603f : 0, Ui.dp(getContext(), 23), 0));
-            eye.setImageTintList(android.content.res.ColorStateList.valueOf(talk.watching() ? Ui.INK : Ui.TEXT));
-            eye.setBackground(Ui.press(talk.watching() ? Ui.AMBER : 0, Ui.dp(getContext(), 23), 0));
+            eye.setImageTintList(android.content.res.ColorStateList.valueOf(talk.watching() ? Night.INK : Night.TEXT));
+            eye.setBackground(Ui.press(talk.watching() ? Night.AMBER : 0, Ui.dp(getContext(), 23), 0));
             eye.setContentDescription(talk.watching() ? "Stop seeing the screen" : "Let Veyro see the screen");
         }
         host.place();
@@ -354,7 +354,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         lastBusy = System.currentTimeMillis();
         orb.setPalette(ok ? "speaking" : "error");
         boolean settings = !ok && ((BuildConfig.HANDS && t.contains(Doer.NEEDS)) || t.contains("You page"));
-        if (settings) { caption("", 0); card("", t, Ui.button(getContext(), "Open Veyro's settings", true, v -> { App.open(getContext(), "settings"); host.close(); })); }      // it says where to go, so it takes you there
+        if (settings) { caption("", 0); card("", t, Ui.button(getContext(), "Open Veyro's settings", true, v -> { App.open(getContext(), t.contains("key") ? "key" : "settings"); host.close(); })); }      // it says where to go, so it takes you there
         else if (t.length() > 190) { caption("", 0); card("", t, Ui.button(getContext(), "Close", false, v -> { Voice.hush(); host.close(); })); }
         else caption(t, -1);
         Voice.say(getContext(), t, () -> {

@@ -20,7 +20,7 @@ final class ListPage extends MainActivity.Page {
         this.a = a;
         l = MainActivity.page(a, kind.equals("cards") ? "Revise" : kind.equals("doubts") ? "Doubt box" : kind.equals("homework") ? "Homework" : kind.equals("exams") ? "Exams" : kind.equals("friends") ? "With a friend" : "Notes");
         top = Ui.column(a);
-        l.addView(top, Ui.wide(a, 6));
+        l.addView(top, Ui.wide(a, 10));
         list = Ui.column(a);
         l.addView(list, Ui.wide(a, 16));
         switch (kind) {
@@ -65,29 +65,30 @@ final class ListPage extends MainActivity.Page {
     @Override void refresh() {
         final Study s = App.get().study;
         list.removeAllViews();
+        list.setBackground(null);
         switch (kind) {
             case "cards":
-                for (final Study.Deck d : s.decks()) Rows.add(list, Rows.with(a, R.drawable.ic_cards, d.due > 0 ? Ui.AMBER : Ui.GREEN, d.name, d.total + (d.total == 1 ? " question, " : " questions, ") + (d.due == 0 ? "none due today" : d.due + " due") + (d.known > 0 ? ", " + d.known + " known well" : ""), v -> StudyPage.quiz(a, d.name, false), R.drawable.ic_close, "Delete " + d.name, v -> Ui.ask(a, "Delete \u201c" + d.name + "\u201d?", d.total + " questions will be gone.", "Delete", () -> s.removeDeck(d.name), "Keep", null, false)));
+                for (final Study.Deck d : s.decks()) Rows.add(list, Rows.with(a, R.drawable.ic_cards, d.name, d.total + (d.total == 1 ? " question, " : " questions, ") + (d.due == 0 ? "none due today" : d.due + " due") + (d.known > 0 ? ", " + d.known + " known well" : ""), v -> StudyPage.quiz(a, d.name, false), R.drawable.ic_close, "Delete " + d.name, v -> Ui.ask(a, "Delete \u201c" + d.name + "\u201d?", d.total + " questions will be gone.", "Delete", () -> s.removeDeck(d.name), "Keep", null, false)));
                 none("Take a photo of a page and you get questions about it. They come back after 1, 2, 4, 8 and 16 days, until you know them.");
                 break;
             case "doubts":
                 if (s.doubts(true).size() > 0) list.addView(Ui.button(a, "Clear them with Veyro", false, v -> StudyPage.begin(a, "doubts", "")), Ui.wide(a, 0));
                 LinearLayout in = Ui.column(a);
-                for (final Study.Doubt d : s.doubts(true)) Rows.add(in, Rows.with(a, R.drawable.ic_question, Ui.SKY, d.text, android.text.format.DateUtils.getRelativeTimeSpanString(d.at, System.currentTimeMillis(), 60_000).toString(), v -> explain(d), R.drawable.ic_check, "Cleared: " + d.text, v -> s.clear(d.id, "")));
+                for (final Study.Doubt d : s.doubts(true)) Rows.add(in, Rows.with(a, R.drawable.ic_question, d.text, android.text.format.DateUtils.getRelativeTimeSpanString(d.at, System.currentTimeMillis(), 60_000).toString(), v -> explain(d), R.drawable.ic_check, "Cleared: " + d.text, v -> s.clear(d.id, "")));
                 if (in.getChildCount() > 0) list.addView(in, Ui.wide(a, 8));
                 none("Say \u201cI have a doubt: why is the sky blue?\u201d at any time, also in the middle of a focus round. It waits here until you have time.");
                 break;
             case "homework":
-                for (final Study.Homework h : s.homework()) Rows.add(list, Rows.with(a, R.drawable.ic_list, h.due != 0 && h.due <= s.today() + 1 ? Ui.ROSE : Ui.SKY, Learn.name(h), h.due == 0 ? "No day set" : "Due " + s.when(h.due), null, R.drawable.ic_check, "Done: " + h.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didHomework(h.id, true); }));
+                for (final Study.Homework h : s.homework()) Rows.add(list, Rows.with(a, R.drawable.ic_list, Learn.name(h), h.due == 0 ? "No day set" : "Due " + s.when(h.due), null, R.drawable.ic_check, "Done: " + h.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didHomework(h.id, true); }));
                 none("Say \u201cmaths homework page 42, due tomorrow\u201d. You get a reminder the evening before.");
                 break;
             case "exams": exams(s); break;
             case "friends":
-                for (final Room.Friend f : App.get().room.friends()) Rows.add(list, Rows.with(a, R.drawable.ic_user, f.meToday && f.themToday ? Ui.GREEN : Ui.SKY, f.name.isEmpty() ? "Waiting for " + Room.pretty(f.code) : f.name, (f.streak == 0 ? "No streak yet" : f.streak + (f.streak == 1 ? " day" : " days in a row")) + (f.meToday && f.themToday ? ", both done today" : f.themToday ? ", waiting for you today" : f.meToday ? ", you're done today" : ""), v -> together(f.code), R.drawable.ic_close, "Remove " + f.name, v -> { App.get().room.forget(f.code); refresh(); }));
+                for (final Room.Friend f : App.get().room.friends()) Rows.add(list, Rows.with(a, R.drawable.ic_user, f.name.isEmpty() ? "Waiting for " + Room.pretty(f.code) : f.name, (f.streak == 0 ? "No streak yet" : f.streak + (f.streak == 1 ? " day" : " days in a row")) + (f.meToday && f.themToday ? ", both done today" : f.themToday ? ", waiting for you today" : f.meToday ? ", you're done today" : ""), v -> together(f.code), R.drawable.ic_close, "Remove " + f.name, v -> { App.get().room.forget(f.code); refresh(); }));
                 none("Start a round and send the invitation. Your friend says the code to their Veyro, and both phones run the same timer. When both finish, your streak grows.\n\nThe phones leave each other encrypted notes on ntfy.sh, a free public message board. Only the two of you can read them.");
                 break;
             default:
-                for (final Study.Note n : s.notes()) Rows.add(list, Rows.with(a, R.drawable.ic_book, Ui.VIOLET, n.title, n.text.replace('\n', ' '), v -> note(n), R.drawable.ic_close, "Delete " + n.title, v -> s.remove("notes", n.id)));
+                for (final Study.Note n : s.notes()) Rows.add(list, Rows.with(a, R.drawable.ic_book, n.title, n.text.replace('\n', ' '), v -> note(n), R.drawable.ic_close, "Delete " + n.title, v -> s.remove("notes", n.id)));
                 none("Paste the link of a lecture, or share it to Veyro. You get short notes and questions for your revision.");
         }
     }
@@ -95,7 +96,7 @@ final class ListPage extends MainActivity.Page {
 
     private void explain(final Study.Doubt d) { Learn.mode("doubts", ""); HomePage.talk(a, "They want this doubt cleared (id " + d.id + "): " + d.text + "\n" + in.veyro.core.Tutor.how("doubts", ""), null); }
     private void note(final Study.Note n) {
-        TextView t = Ui.text(a, n.text, 16.5f, 0xffdde5f8, false);
+        TextView t = Ui.text(a, n.text, 16.5f, Ui.TEXT, false);
         t.setLineSpacing(Ui.dp(a, 4), 1.1f);
         t.setTextIsSelectable(true);
         Ui.ask(a, n.title, t, "Done", null, "Share", () -> Learn.share(a, "*" + n.title + "*\n" + n.text), false);
@@ -105,7 +106,7 @@ final class ListPage extends MainActivity.Page {
     private void exams(final Study s) {
         List<Study.Exam> l = s.exams();
         LinearLayout in = Ui.column(a);
-        for (final Study.Exam e : l) Rows.add(in, Rows.with(a, R.drawable.ic_calendar, Ui.ROSE, e.subject, Study.date(e.day, "EEE d MMM") + ", " + s.when(e.day) + (e.chapters.isEmpty() ? "" : ". " + e.done.size() + " of " + e.chapters.size() + " chapters done"), v -> exam(e), R.drawable.ic_close, "Remove " + e.subject, v -> s.remove("exams", e.id)));
+        for (final Study.Exam e : l) Rows.add(in, Rows.with(a, R.drawable.ic_calendar, e.subject, Study.date(e.day, "EEE d MMM") + ", " + s.when(e.day) + (e.chapters.isEmpty() ? "" : ". " + e.done.size() + " of " + e.chapters.size() + " chapters done"), v -> exam(e), R.drawable.ic_close, "Remove " + e.subject, v -> s.remove("exams", e.id)));
         if (in.getChildCount() > 0) list.addView(in);
         if (l.isEmpty()) { none("Tell it the subject, the date and the chapters. You get a plan for every day until then, and what you miss moves on to the next days."); return; }
         LinearLayout r = Ui.row(a);
@@ -124,8 +125,8 @@ final class ListPage extends MainActivity.Page {
         LinearLayout box = null;
         for (final Study.Step x : s.plan()) {
             if (x.day != day) { day = x.day; list.addView(Ui.text(a, x.day == s.today() ? "Today" : x.day == s.today() + 1 ? "Tomorrow" : Study.date(x.day, "EEEE d MMM"), 15, x.day == s.today() ? Ui.SKY : Ui.MUTED, true), Ui.wide(a, 18)); box = Ui.column(a); list.addView(box, Ui.wide(a, 2)); }
-            if (x.last) Rows.add(box, Rows.row(a, R.drawable.ic_spark, Ui.AMBER, x.what, x.subject + ", " + x.minutes + " min", null));
-            else Rows.add(box, Rows.with(a, R.drawable.ic_book, Ui.SKY, x.what, x.subject + ", " + x.minutes + " min", v -> { try { App.get().focus.start(x.minutes, null, Arrays.asList(x.subject + ", " + x.what)); a.open("focus"); } catch (Refused e) { StudyPage.fail(a, e.getMessage()); } }, R.drawable.ic_check, "Done: " + x.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didChapter(x.exam, x.what, true); }));
+            if (x.last) Rows.add(box, Rows.row(a, R.drawable.ic_spark, x.what, x.subject + ", " + x.minutes + " min", null));
+            else Rows.add(box, Rows.with(a, R.drawable.ic_book, x.what, x.subject + ", " + x.minutes + " min", v -> { try { App.get().focus.start(x.minutes, null, Arrays.asList(x.subject + ", " + x.what)); a.open("focus"); } catch (Refused e) { StudyPage.fail(a, e.getMessage()); } }, R.drawable.ic_check, "Done: " + x.what, v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); s.didChapter(x.exam, x.what, true); }));
         }
     }
     private void exam(final Study.Exam old) {

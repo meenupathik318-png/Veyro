@@ -52,6 +52,7 @@ final class Lesson {
         box = new Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar);
         box.setContentView(l);
         box.setOnDismissListener(d -> { over = true; Wake.lesson = false; Companion.relearn(); a.changed(); });
+        if (box.getWindow() != null) Ui.bars(box.getWindow());
         if (box.getWindow() != null) box.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         box.show();
         ask("Say \u201cVeyro\u201d", "The way you'd call it, from where the phone usually is.");
