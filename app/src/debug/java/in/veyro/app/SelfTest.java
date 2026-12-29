@@ -1007,7 +1007,7 @@ public final class SelfTest extends Instrumentation {
 
         // Google writes it in Urdu, and the voice does nothing: the words come from the recording, and the phone does it
         until(9000, () -> !Talk.on().speaking());
-        java.net.ServerSocket writer = pretend(50);
+        java.net.ServerSocket writer = pretend(200);
         app.cloud.at("gemini", "http://127.0.0.1:" + writer.getLocalPort());
         notes.clear();
         part = Live_.URDU;
