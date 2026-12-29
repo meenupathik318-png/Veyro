@@ -30,7 +30,10 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
         steps = Ui.row(a);
         l.addView(steps, Ui.wide(a, 6));
         deck = Ui.text(a, "", 16, Ui.MUTED, false);
-        l.addView(deck, Ui.wide(a, 14));
+        LinearLayout top = Ui.row(a);
+        top.addView(deck, Ui.share());
+        top.addView(Ui.icon(a, R.drawable.ic_close, Ui.MUTED, "Leave the quiz", v -> a.open("study")), new LinearLayout.LayoutParams(Ui.dp(a, 48), Ui.dp(a, 48)));
+        l.addView(top, Ui.wide(a, 4));
         orb = new OrbView(a);
         orb.setContentDescription("Answer aloud");
         orb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -44,11 +47,13 @@ final class QuizPage extends MainActivity.Page implements Talk.Stage {
         question.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         l.addView(question, Ui.wide(a, 14));
         said = Ui.text(a, "", 18, Ui.MUTED, false);
-        l.addView(said, Ui.wide(a, 16));
+        said.setVisibility(View.GONE);                                                     // takes no room while there's nothing in it
+        said.addTextChangedListener(new android.text.TextWatcher() { @Override public void beforeTextChanged(CharSequence x, int i, int n, int m) { } @Override public void onTextChanged(CharSequence x, int i, int n, int m) { } @Override public void afterTextChanged(android.text.Editable x) { said.setVisibility(x.length() > 0 ? View.VISIBLE : View.GONE); } });
+        l.addView(said, Ui.wide(a, 12));
         card = Ui.column(a);
-        l.addView(card, Ui.wide(a, 18));
+        l.addView(card, Ui.wide(a, 16));
         below = Ui.column(a);
-        l.addView(below, Ui.wide(a, 18));
+        l.addView(below, Ui.wide(a, 16));
         return MainActivity.scroll(a, l);
     }
 

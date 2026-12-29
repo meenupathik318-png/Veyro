@@ -466,7 +466,7 @@ public final class Companion extends Service implements Sheet.Host {
         TextView t = Ui.text(this, head, 30, Night.TEXT, true);
         t.setGravity(Gravity.CENTER);
         l.addView(t, Ui.wide(this, 122));
-        TextView d = Ui.text(this, note, 17, 0xffc9d3ee, false);
+        TextView d = Ui.text(this, note, 17, 0xffd5dcea, false);
         d.setGravity(Gravity.CENTER);
         l.addView(d, Ui.wide(this, 10));
         View gap = new View(this);

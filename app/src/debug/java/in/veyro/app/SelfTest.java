@@ -1290,10 +1290,10 @@ tell(BIG);
     /** Every page in the light and in the dark, and with big letters: can everything be read? */
     private void looks(App app) throws Exception {
         for (String look : new String[]{"light", "dark", "big"}) {
-            if (look.equals("big")) { command("settings put system font_scale 1.3"); rest(1500); }
-            else app.prefs.edit().putString("look", look).apply();
             runOnMainSync(() -> { if (!screen.isDestroyed()) screen.finish(); });
-            rest(700);
+            rest(1200);
+            if (look.equals("big")) { command("settings put system font_scale 1.3"); rest(1500); }      // nothing is open, or Android makes a new copy the test doesn't know
+            else app.prefs.edit().putString("look", look).apply();
             screen = null;
             front();
             check("it wears " + look, look.equals("big") || Ui.look.light == look.equals("light"), Ui.look.light);
@@ -1306,11 +1306,11 @@ tell(BIG);
             }
             check("everything can be read, " + look, faint.length() == 0, faint);
         }
+        runOnMainSync(() -> { if (!screen.isDestroyed()) screen.finish(); });
+        rest(1200);
         command("settings put system font_scale 1.0");
         app.prefs.edit().remove("look").apply();
         rest(1500);
-        runOnMainSync(() -> { if (!screen.isDestroyed()) screen.finish(); });
-        rest(700);
         screen = null;
         front();
     }

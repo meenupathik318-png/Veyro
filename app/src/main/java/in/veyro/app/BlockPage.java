@@ -105,7 +105,7 @@ final class BlockPage extends MainActivity.Page {
             android.widget.TextView t = Ui.text(a, App.get().apps.name(p), 17, Ui.TEXT, false);
             t.setPadding(Ui.dp(a, 14), 0, 0, 0);
             r.addView(t, Ui.share());
-            final Switch s = new Switch(a);
+            final Switch s = Ui.knob(a);
             s.setChecked(blocked.contains(p));
             s.setContentDescription("Block " + App.get().apps.name(p));
             s.setMinHeight(Ui.dp(a, 48));

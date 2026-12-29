@@ -65,7 +65,7 @@ final class SetPage extends MainActivity.Page {
         pick(new String[]{"Both", "English", "Hindi"}, Math.max(0, java.util.Arrays.asList(speak).indexOf(App.get().language())), i -> { App.get().prefs.edit().putString("language", speak[i]).apply(); Talk.refreshed(); });
         note("If only one language is chosen, Veyro mixes up fewer words. Typed Hinglish always works.");
         LinearLayout g = group("Conversation");
-        toggle(g, "live", "Talk live", "Hears you while you speak and answers at once. What you say goes to Google's live AI with your own free key. Off: the phone's own speech service listens first, which is slower.", true);
+        toggle(g, "live", "Talk live", "Answers at once, and you can interrupt it. Uses Google's live AI with your free key. Off is slower.", true);
         toggle(g, "speak", "Speak replies", null, true);
         toggle(g, "hands_free", "Keep the conversation going", "Listens again after each answer, until you stay quiet.", true);
         Rows.head(l, "When it's quiet, end after");
@@ -97,7 +97,7 @@ final class SetPage extends MainActivity.Page {
         LinearLayout g = group("");
         Rows.add(g, Rows.toggle(a, 0, "Keep the orb on my screen", "Over every app. Tap it to talk, drag it to move.", App.get().ready(), (b, on) -> SettingsPage.ready(a, on)), 16);
         Rows.add(g, Rows.toggle(a, 0, "Wake up when I say \u201cVeyro\u201d", "The name is recognised on this phone. Listens while the screen is on, and uses some battery." + (android.os.Build.VERSION.SDK_INT < 29 ? " On this Android version other apps can't record sound meanwhile." : ""), App.get().wakes(), (b, on) -> { App.get().prefs.edit().putBoolean("wake", on).apply(); Companion.update(a); Companion.ears(); }), 16);
-        toggle(g, "ai_ears", "Let the AI hear the request", "What you say right after the name goes to your AI as sound, so nothing gets lost. Off: the phone's own speech service writes it down.", true);
+        toggle(g, "ai_ears", "Let the AI hear the request", "Understands better what you say right after the name. Off: the phone's speech service writes it down.", true);
         Rows.head(l, "How easily the name wakes it");
         number("wake_ease", 1, new int[]{0, 1, 2}, "Strict", "Normal", "Easy");
         note("Wakes up by itself? Choose Strict. Doesn't hear you? Teach it your voice first, then try Easy.");
@@ -136,7 +136,8 @@ final class SetPage extends MainActivity.Page {
     private void look() {
         final String[] all = {"", "light", "dark"};
         l.addView(head("Colours"), Ui.wide(a, 10));
-        pick(new String[]{"Same as phone", "Light", "Dark"}, Math.max(0, java.util.Arrays.asList(all).indexOf(App.get().prefs.getString("look", ""))), i -> { if (all[i].equals(App.get().prefs.getString("look", ""))) return; App.get().prefs.edit().putString("look", all[i]).apply(); a.recreate(); });
+        pick(new String[]{"Automatic", "Light", "Dark"}, Math.max(0, java.util.Arrays.asList(all).indexOf(App.get().prefs.getString("look", ""))), i -> { if (all[i].equals(App.get().prefs.getString("look", ""))) return; App.get().prefs.edit().putString("look", all[i]).apply(); a.recreate(); });
+        note("Automatic follows your phone: dark when it is dark.");
         LinearLayout g = group("Motion");
         toggle(g, "calm", "Calm motion", "Keeps the clouds still. Uses the least battery.", false);
     }

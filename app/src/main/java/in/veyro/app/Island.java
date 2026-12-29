@@ -134,7 +134,7 @@ final class Island extends FrameLayout {
             p.setStyle(Paint.Style.FILL);
             for (int i = 3; i > 0; i--) { p.setShader(null); p.setColor(0xff000614); p.setAlpha((int) (20 * a)); g.drawRoundRect(r.left - i * 1.6f * d, r.top - i * .6f * d, r.right + i * 1.6f * d, r.bottom + i * 2.2f * d, h / 2 + i * 2 * d, h / 2 + i * 2 * d, p); }      // a soft shadow, also on white pages
             p.setAlpha((int) (250 * a));
-            p.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xff1c2b56, 0xff0a1022, Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0, r.top, 0, r.bottom, 0xff222b3b, Night.BG, Shader.TileMode.CLAMP));
             g.drawRoundRect(r, h / 2, h / 2, p);
             p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
@@ -256,8 +256,8 @@ final class Island extends FrameLayout {
         t.setTextSize(16);
         t.setMinHeight(Ui.dp(getContext(), 50));
         t.setPadding(Ui.dp(getContext(), 10), 0, Ui.dp(getContext(), 10), 0);
-        if (!main) t.setBackground(Ui.press(0xff26325a, Ui.dp(getContext(), 25), 0));
+        if (!main) t.setBackground(Ui.press(Night.RAISED, Ui.dp(getContext(), 25), 0));
         return t;
     }
-    private View round(int icon, int color, String name, OnClickListener click) { View v = Ui.icon(getContext(), icon, color, name, click); v.setBackground(Ui.press(0xff26325a, Ui.dp(getContext(), 25), 0)); return v; }
+    private View round(int icon, int color, String name, OnClickListener click) { View v = Ui.icon(getContext(), icon, color, name, click); v.setBackground(Ui.press(Night.RAISED, Ui.dp(getContext(), 25), 0)); return v; }
 }

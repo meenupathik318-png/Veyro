@@ -55,6 +55,7 @@ final class Rows {
     /** A switch as such a line. icon 0: none. */
     static LinearLayout toggle(Context c, int icon, String name, String note, boolean on, android.widget.CompoundButton.OnCheckedChangeListener then) {
         LinearLayout r = Ui.toggle(c, name, note, on, then);
+        ((TextView) ((LinearLayout) r.getChildAt(0)).getChildAt(0)).setTypeface(Ui.BOLD);
         if (icon != 0) { LinearLayout.LayoutParams p = square(c); p.rightMargin = Ui.dp(c, 14); r.addView(sign(c, icon), 0, p); }
         r.setPadding(Ui.dp(c, icon != 0 ? 14 : 16), Ui.dp(c, 4), Ui.dp(c, 12), Ui.dp(c, 4));
         r.setMinimumHeight(Ui.dp(c, note == null ? 58 : 66));

@@ -147,7 +147,7 @@ final class Sheet extends LinearLayout implements Voice.Ear, Brain.Screen, Job.W
         t.setMaxLines(6);
         t.setMaxWidth(Ui.dp(c, 400));
         t.setPadding(Ui.dp(c, 18), Ui.dp(c, 10), Ui.dp(c, 18), Ui.dp(c, 11));
-        t.setBackground(Ui.round(0xff0d1530, Ui.dp(c, 22), 0));
+        t.setBackground(Ui.round(Night.BG, Ui.dp(c, 22), 0));
         t.setLineSpacing(0, 1.08f);
     }
     /** below: the bar is at the bottom of the screen, so everything else goes above it. */

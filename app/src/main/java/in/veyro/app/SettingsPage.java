@@ -41,7 +41,7 @@ final class SettingsPage extends MainActivity.Page {
         app.removeAllViews();
         door(app, R.drawable.ic_key, "Google key", x.cloud.configured() ? "On, and free" : "Needed for the AI brain", "key");
         String k = x.prefs.getString("look", "");
-        door(app, R.drawable.ic_look, "Appearance", k.equals("light") ? "Light" : k.equals("dark") ? "Dark" : "Same as phone", "look");
+        door(app, R.drawable.ic_look, "Appearance", k.equals("light") ? "Light" : k.equals("dark") ? "Dark" : "Follows your phone", "look");
         door(app, R.drawable.ic_pc, "Your PC", x.pc.pc() != null ? "Paired with " + x.pc.pc().name : "Not paired", "pc");
         door(app, R.drawable.ic_shield, "Privacy and data", "What stays here, and what goes to the AI", "data");
         Rows.add(app, Rows.row(a, R.drawable.ic_user, "Your name", x.name().isEmpty() ? "Tell Veyro what to call you" : x.name(), v -> name()));

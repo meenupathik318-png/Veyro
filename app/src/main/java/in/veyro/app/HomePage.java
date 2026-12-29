@@ -112,7 +112,7 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
             @Override public void afterTextChanged(android.text.Editable e) { }
         });
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
-        bp.setMargins(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 12));
+        bp.setMargins(side, Ui.dp(a, 8), side, Ui.dp(a, 12));
         low.addView(bar, bp);
         all.addView(low, flat ? new LinearLayout.LayoutParams(0, -1, 1) : new LinearLayout.LayoutParams(-1, 0, 1));
         size();

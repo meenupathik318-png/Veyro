@@ -183,13 +183,31 @@ final class Ui {
     }
     static void submit(EditText e, OnText done) { String t = e.getText().toString().trim(); if (!t.isEmpty()) { e.setText(""); done.entered(t); } }
 
+    /** A switch that looks the same on every Android: a white knob in a bar that turns blue. */
+    static Switch knob(Context c) {
+        final Switch s = new Switch(c);
+        Look k = of(c);
+        GradientDrawable knob = round(0xffffffff, dp(c, 11), 0), bar = round(0xffffffff, dp(c, 14), 0);
+        knob.setSize(dp(c, 22), dp(c, 22));
+        bar.setSize(dp(c, 48), dp(c, 28));
+        int in = dp(c, 3);
+        s.setThumbDrawable(new android.graphics.drawable.InsetDrawable(knob, in));
+        s.setThumbTintList(null);
+        s.setTrackDrawable(bar);
+        s.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{k.light ? k.sky : 0xff3f86e0, k.light ? 0xff8b98ad : 0xff566175}));
+        s.setSwitchMinWidth(dp(c, 48));
+        s.setShowText(false);
+        s.setTextOn("");
+        s.setTextOff("");
+        return s;
+    }
     static LinearLayout toggle(Context c, String name, String note, boolean on, final CompoundButton.OnCheckedChangeListener change) {
         LinearLayout r = row(c), words = column(c);
         words.setPadding(0, dp(c, 7), 0, dp(c, 7));
         words.addView(text(c, name, 17, of(c).text, false));
         if (note != null) words.addView(text(c, note, 15, of(c).muted, false));
         r.addView(words, share());
-        final Switch s = new Switch(c);
+        final Switch s = knob(c);
         s.setChecked(on);
         s.setContentDescription(name);
         s.setMinHeight(dp(c, 48));

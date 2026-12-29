@@ -74,7 +74,7 @@ final class ListPage extends MainActivity.Page {
             case "doubts":
                 if (s.doubts(true).size() > 0) list.addView(Ui.button(a, "Clear them with Veyro", false, v -> StudyPage.begin(a, "doubts", "")), Ui.wide(a, 0));
                 LinearLayout in = Ui.column(a);
-                for (final Study.Doubt d : s.doubts(true)) Rows.add(in, Rows.with(a, R.drawable.ic_question, d.text, android.text.format.DateUtils.getRelativeTimeSpanString(d.at, System.currentTimeMillis(), 60_000).toString(), v -> explain(d), R.drawable.ic_check, "Cleared: " + d.text, v -> s.clear(d.id, "")));
+                for (final Study.Doubt d : s.doubts(true)) Rows.add(in, Rows.with(a, R.drawable.ic_question, d.text.isEmpty() ? "" : Character.toUpperCase(d.text.charAt(0)) + d.text.substring(1), android.text.format.DateUtils.getRelativeTimeSpanString(d.at, System.currentTimeMillis(), 60_000).toString(), v -> explain(d), R.drawable.ic_check, "Cleared: " + d.text, v -> s.clear(d.id, "")));
                 if (in.getChildCount() > 0) list.addView(in, Ui.wide(a, 8));
                 none("Say \u201cI have a doubt: why is the sky blue?\u201d at any time, also in the middle of a focus round. It waits here until you have time.");
                 break;

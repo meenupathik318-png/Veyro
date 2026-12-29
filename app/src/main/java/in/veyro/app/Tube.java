@@ -105,9 +105,6 @@ public final class Tube extends Activity {
         me = this;
         final LinearLayout all = Ui.column(this);
         FrameLayout root = new FrameLayout(this);
-        SkyView sky = new SkyView(this);
-        sky.show(286, 120, -1);
-        root.addView(sky, new FrameLayout.LayoutParams(-1, -1));
         root.addView(all, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout top = Ui.row(this);
         top.setPadding(Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 10));
@@ -115,12 +112,12 @@ public final class Tube extends Activity {
         field = Ui.field(this, "What do you want to learn?", this::find);
         field.setOnEditorActionListener((v, id, k) -> { String t = field.getText().toString().trim(); if (!t.isEmpty()) find(t); return true; });
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-        field.setBackground(Ui.round(0xe61e2a50, Ui.dp(this, 25), 0));
+        field.setBackground(Ui.round(Night.RAISED, Ui.dp(this, 25), 0));
         top.addView(field, new LinearLayout.LayoutParams(0, Ui.dp(this, 50), 1));
         time = Ui.text(this, "", 15.5f, Night.TEXT, true);                                    // the round goes on while you watch
         time.setFontFeatureSettings("tnum");
         time.setGravity(Gravity.CENTER);
-        time.setBackground(Ui.press(0xff1c2b56, Ui.dp(this, 25), 0));
+        time.setBackground(Ui.press(Night.RAISED, Ui.dp(this, 25), 0));
         time.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
         time.setContentDescription("Focus timer");
         time.setOnClickListener(v -> App.open(this, "focus"));
@@ -184,7 +181,7 @@ public final class Tube extends Activity {
         if (page != null) { page.setVisibility(View.GONE); if (!query.isEmpty()) page.loadUrl("about:blank"); }
         query = "";
         start.addView(Ui.text(this, "YouTube, only the useful part", 26, Night.TEXT, true));
-        TextView t = Ui.text(this, "Search for what you want to learn. There's no home page and there are no Shorts, and a video that isn't for studying doesn't open.", 16, 0xffd3dcf4, false);
+        TextView t = Ui.text(this, "Search for what you want to learn. There's no home page and there are no Shorts, and a video that isn't for studying doesn't open.", 16, Night.MUTED, false);
         t.setLineSpacing(0, 1.12f);
         start.addView(t, Ui.wide(this, 10));
         if (page == null) { start.addView(Ui.text(this, "This phone has no Android System WebView, which this page needs. Get it from the Play Store.", 16, Night.AMBER, false), Ui.wide(this, 20)); return; }
@@ -192,13 +189,15 @@ public final class Tube extends Activity {
         for (Study.Step s : App.get().study.plan()) if (ideas.size() < 4 && !s.last) ideas.add(s.subject + " " + s.what);
         for (Study.Deck d : App.get().study.decks()) if (ideas.size() < 5) ideas.add(d.name.replace(",", ""));
         if (ideas.isEmpty()) ideas.addAll(Arrays.asList("Laws of motion one shot", "Trigonometry basics", "Human eye and the colourful world", "English grammar tenses"));
+        Rows.head(start, "Ideas for you");
         LinearLayout l = Ui.column(this);
-        l.setPadding(0, Ui.dp(this, 128), 0, 0);
-        for (final String i : ideas) { LinearLayout r = Rows.row(this, R.drawable.ic_search, i, null, v -> { field.setText(i); find(i); }); l.addView(r); }
+        for (final String i : ideas) { LinearLayout r = Rows.row(this, R.drawable.ic_search, i, null, v -> { field.setText(i); find(i); }); Rows.add(l, r); }
         android.widget.ScrollView s = new android.widget.ScrollView(this);
         s.setVerticalScrollBarEnabled(false);
         s.addView(l);
-        start.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0, 1);
+        sp.topMargin = Ui.dp(this, 10);
+        start.addView(s, sp);
     }
     private void find(String words) {
         if (page == null || words.isEmpty()) return;
