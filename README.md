@@ -4,7 +4,7 @@ A voice assistant for your Android phone that helps you study. Small, private an
 
 Say "Veyro", tap the orb or use the assistant gesture, and talk. In English, Hindi or both at once. It hears you while you speak, answers right away with a voice, and you can interrupt it. While you talk it does things: opens and plays, sets alarms and reminders, writes your messages, looks at your screen when you ask, compares prices on websites with its own pointer, blocks distracting apps while you focus. With the version with hands it also taps and types in your apps, reads your unread chats and answers them one by one, each after your yes.
 
-![Veyro on a phone: the home page, the floating timer, the focus page, the study page, a quiz, and a reply waiting for a yes](docs/veyro.webp)
+![Veyro on a phone: home, study, a focus round, the same in the dark, and a quiz](docs/veyro.webp)
 
 ## Things to say
 
