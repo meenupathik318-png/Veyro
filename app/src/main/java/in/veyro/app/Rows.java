@@ -84,7 +84,7 @@ final class Rows {
         t.setOnClickListener(v -> { v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); click.onClick(v); });
         t.setDefaultFocusHighlightEnabled(false);
         TextView n = Ui.text(c, name, note == null ? 15.5f : 17, Ui.of(c).text, true);
-        n.setSingleLine(true);
+        n.setMaxLines(note == null ? 1 : 2);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         if (note == null) {
             t.setGravity(android.view.Gravity.CENTER);
@@ -102,13 +102,13 @@ final class Rows {
             t.addView(sign(c, icon), square(c));
             t.addView(n, Ui.wide(c, 12));
             TextView m = Ui.text(c, note, 15, Ui.of(c).muted, false);
-            m.setSingleLine(true);
+            m.setMaxLines(2);
             m.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(m, Ui.wide(c, 2));
         }
         return t;
     }
-    static LinearLayout beside(Context c, View... all) { LinearLayout r = Ui.row(c); for (View v : all) { LinearLayout.LayoutParams p = Ui.share(); p.leftMargin = r.getChildCount() == 0 ? 0 : Ui.dp(c, 10); r.addView(v, p); } return r; }
+    static LinearLayout beside(Context c, View... all) { LinearLayout r = Ui.row(c); for (View v : all) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1); p.leftMargin = r.getChildCount() == 0 ? 0 : Ui.dp(c, 10); r.addView(v, p); } return r; }
 
     /** Two or three choices in one bar. */
     static LinearLayout choice(final Context c, final String[] names, int at, final java.util.function.IntConsumer picked) {

@@ -140,7 +140,8 @@ final class HomePage extends MainActivity.Page implements Voice.Ear, Brain.Scree
         boolean teach = left == 0 && app.ready() && app.wakes() && Wake.marks() == null, key = app.cloud.configured();      // the best cure for "it doesn't hear its name"
         if (left > 0 || teach) l.add(new Object[]{R.drawable.ic_spark, teach ? "Teach Veyro its name" : !key ? "Give Veyro its AI brain" : left + (left == 1 ? " step left" : " steps left"), teach ? "Say it three times, that's all" : !key ? "Free, with your own Google key" : "To set Veyro up fully", teach ? "Start" : "Set up", (Runnable) () -> { if (teach) Lesson.open(a); else a.open(key ? "settings" : "key"); }});
         if (s.active) l.add(new Object[]{R.drawable.ic_timer, FocusEngine.mins(s.left) + (s.onBreak() ? " of break left" : " of focus left"), s.task.isEmpty() ? Island.word(s) : s.task, "Open", (Runnable) () -> a.open("focus")});
-        List<Object[]> due = app.store.reminders();
+        List<Object[]> due = new java.util.ArrayList<>(app.store.reminders());
+        due.removeIf(x -> String.valueOf(x[1]).startsWith("Homework: ") && !st.homework().isEmpty());      // it has a line of its own
         if (!due.isEmpty() && (Long) due.get(0)[0] * 1000 - System.currentTimeMillis() < 12 * 3_600_000L) l.add(new Object[]{R.drawable.ic_timer, String.valueOf(due.get(0)[1]), Doer.when((Long) due.get(0)[0] * 1000), "Open", (Runnable) () -> a.open("memory")});
         if (st.questions() > 0 && !st.dailyDone()) {
             java.util.Set<String> decks = new java.util.LinkedHashSet<>();

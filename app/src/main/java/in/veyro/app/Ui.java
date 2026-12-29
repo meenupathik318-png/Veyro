@@ -191,7 +191,9 @@ final class Ui {
         knob.setSize(dp(c, 22), dp(c, 22));
         bar.setSize(dp(c, 48), dp(c, 28));
         int in = dp(c, 3);
-        s.setThumbDrawable(new android.graphics.drawable.InsetDrawable(knob, in));
+        android.graphics.drawable.LayerDrawable thumb = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{knob});
+        thumb.setLayerInset(0, in, in, in, in);                                            // an InsetDrawable would count as padding and push it over the edge
+        s.setThumbDrawable(thumb);
         s.setThumbTintList(null);
         s.setTrackDrawable(bar);
         s.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{k.light ? k.sky : 0xff3f86e0, k.light ? 0xff8b98ad : 0xff566175}));
